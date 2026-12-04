@@ -1,7 +1,8 @@
+window.DamageCalculator = window.DamageCalculator || {};
 (() => {
 function getCalc(){
   const lib=window.calc||window.Calc;
-  if(!lib||typeof lib.calculate!=="function")throw Error("@smogon/calcを読み込めませんでした。");
+  if(!lib||typeof lib.calculate!=="function")throw Error("@smogon/calcの読み込みに失敗しました。ページを再読み込みしてください。");
   return lib;
 }
 function calculateDamage(input){
@@ -18,5 +19,5 @@ function calculateDamage(input){
   if(!hp)throw Error("防御側の最大HPを取得できませんでした。");
   return{min,max,hp,minPercent:min/hp*100,maxPercent:max/hp*100,description:min===0&&max===0?"ダメージは0です。":result.fullDesc()};
 }
-window.DamageCalculator={calculateDamage};
+window.DamageCalculator.calculateDamage=calculateDamage;
 })();
