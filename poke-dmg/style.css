@@ -57,3 +57,6 @@ a { color: #a9bdff; }
   .stat-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .stat-control { padding: 9px; }
 }
+
+/* Compact stat rows */
+.level-field{max-width:180px}.stat-table{display:grid;gap:5px;margin:12px 0 16px}.stat-header,.stat-row{display:grid;grid-template-columns:42px 62px minmax(70px,1fr) 25px 58px;gap:8px;align-items:center}.stat-header{padding:0 8px 4px;color:#8f9aab;font-size:10px;text-align:center}.stat-row{min-height:43px;padding:5px 8px;border:1px solid #343b49;border-radius:9px;background:#141923}.stat-name{color:#d5dae3;font-size:13px;font-weight:800}.stat-actual{color:#f0c64d;font-size:14px;font-weight:800;text-align:center}.stat-slider{min-height:auto;height:22px;padding:0;border:0;background:transparent;accent-color:#f0c64d;cursor:pointer}.ev-value{color:#c4cbd7;font-size:11px;text-align:center}.nature-multiplier{min-height:32px;padding:3px 4px;border-radius:6px;font-size:11px;text-align:center}.nature-empty{display:block}@media(max-width:380px){.stat-header,.stat-row{grid-template-columns:32px 52px minmax(55px,1fr) 20px 52px;gap:5px;padding-right:5px;padding-left:5px}}
