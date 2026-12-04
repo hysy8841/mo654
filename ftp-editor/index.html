@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1e1e1e">
+  <title>FTP Editor | mo654.com</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
+</head>
+<body>
+  <section id="loginView" class="login-view hidden">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark">⌘</div>
+      <h1>FTP Editor</h1>
+      <p>mo654.com のファイルを編集</p>
+      <label for="passwordInput">パスワード</label>
+      <input id="passwordInput" type="password" autocomplete="current-password" required>
+      <button class="primary-button" type="submit">ログイン</button>
+      <p id="loginError" class="error-text" role="alert"></p>
+    </form>
+  </section>
+
+  <main id="appView" class="app hidden">
+    <header class="topbar">
+      <button id="menuButton" class="icon-button menu-button" aria-label="ファイル一覧を開く">☰</button>
+      <div class="brand"><span class="brand-icon">⌘</span><span>FTP Editor</span></div>
+      <div class="top-actions">
+        <span id="connectionState" class="connection"><i></i> 接続中</span>
+        <button id="saveButton" class="icon-button save-button" title="保存 (Ctrl+S)" aria-label="保存">保存</button>
+        <button id="moreButton" class="icon-button" aria-label="その他">⋮</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-heading"><span>エクスプローラー</span><button id="refreshButton" class="small-icon" title="再読み込み">↻</button></div>
+        <div class="root-label">⌄ &nbsp; htdocs</div>
+        <div id="fileTree" class="file-tree"></div>
+      </aside>
+      <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+      <section class="editor-area">
+        <div id="tabBar" class="tab-bar"></div>
+        <div id="editorHost" class="editor-host">
+          <div id="welcome" class="welcome">
+            <div class="welcome-symbol">⌘</div>
+            <h2>FTP Editor</h2>
+            <p>左のファイル一覧からファイルを開いてください。</p>
+            <span>Ctrl + S で保存</span>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer class="statusbar"><span id="currentPath">準備完了</span><span id="statusRight">FTP · mo654.com</span></footer>
+  </main>
+
+  <div id="contextMenu" class="context-menu hidden">
+    <button data-action="new-file">新しいファイル</button>
+    <button data-action="new-folder">新しいフォルダ</button>
+    <button data-action="rename">名前を変更</button>
+    <button data-action="delete" class="danger">削除</button>
+    <button data-action="logout">ログアウト</button>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
