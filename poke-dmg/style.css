@@ -43,3 +43,17 @@ input::placeholder { color: #737d8e; }
 footer { padding: 12px 0; color: #778092; text-align: center; font-size: 11px; }
 a { color: #a9bdff; }
 @media (max-width: 380px) { .app { padding-right: 11px; padding-left: 11px; } .battle-card { padding: 13px; } .three { gap: 6px; } .field > span { font-size: 11px; } }
+
+
+/* SP sliders and calculated in-game stat previews */
+.stat-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0 16px; }
+.stat-control { display: flex; flex-direction: column; gap: 7px; min-width: 0; padding: 10px; border: 1px solid #343b49; border-radius: 10px; background: #141923; }
+.stat-heading { display: flex; flex-direction: column; gap: 3px; color: #c3c9d4; font-size: 12px; font-weight: 700; }
+.stat-heading b { color: #f0c64d; font-size: 18px; }
+.stat-slider { min-height: auto; height: 22px; padding: 0; border: 0; background: transparent; accent-color: #f0c64d; cursor: pointer; }
+.slider-scale { display: flex; justify-content: space-between; align-items: center; color: #7f899a; font-size: 10px; }
+.slider-scale output { color: #f3f4f6; font-size: 12px; font-weight: 800; }
+@media (max-width: 480px) {
+  .stat-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stat-control { padding: 9px; }
+}
