@@ -1,26 +1,13 @@
-/* Adapter for @smogon/calc.
- * Generation 9 rules are used as a temporary approximation, not Champions rules.
- */
 (() => {
-  function getCalc() {
-    const library = window.calc || window.Calc;
-    if (!library || typeof library.calculate !== "function") {
-      throw new Error("@smogon/calcを読み込めませんでした。ページを再読み込みしてください。");
-    }
-    return library;
-  }
-
-  function calculateDamage(input) {
-    const library=getCalc(), gen=library.Generations?.get?library.Generations.get(9):9;
-    const attacker=new library.Pokemon(gen,input.attacker.en,{level:input.attacker.level,nature:"Serious",evs:input.attacker.evs});
-    const defender=new library.Pokemon(gen,input.defender.en,{level:input.defender.level,nature:"Serious",evs:input.defender.evs});
-    for(const [stat,multiplier] of Object.entries(input.attacker.multipliers||{})) attacker.stats[stat]=Math.floor(attacker.stats[stat]*multiplier);
-    for(const [stat,multiplier] of Object.entries(input.defender.multipliers||{})) defender.stats[stat]=Math.floor(defender.stats[stat]*multiplier);
-    const move=new library.Move(gen,input.move.en), result=library.calculate(gen,attacker,defender,move);
-    const [min,max]=result.range(), hp=defender.stats?.hp;
-    if(!hp) throw new Error("防御側の最大HPを取得できませんでした。");
-    return {min,max,hp,minPercent:min/hp*100,maxPercent:max/hp*100,description:result.fullDesc()};
-  }
-
-  window.DamageCalculator = { calculateDamage };
+function getCalc(){const lib=window.calc||window.Calc;if(!lib||typeof lib.calculate!=="function")throw Error("@smogon/calcを読み込めませんでした。");return lib;}
+function calculateDamage(input){const lib=getCalc(),gen=lib.Generations?.get?lib.Generations.get(9):9;
+const make=data=>new lib.Pokemon(gen,data.en,{level:50,nature:"Serious",evs:data.evs,item:data.item,ability:data.ability});
+const attacker=make(input.attacker),defender=make(input.defender);
+for(const [s,m] of Object.entries(input.attacker.multipliers||{}))attacker.stats[s]=Math.floor(attacker.stats[s]*m);
+for(const [s,m] of Object.entries(input.defender.multipliers||{}))defender.stats[s]=Math.floor(defender.stats[s]*m);
+const result=lib.calculate(gen,attacker,defender,new lib.Move(gen,input.move.en)),damage=result.damage;let min,max;
+if(Array.isArray(damage)&&damage.length&&damage.every(x=>x===0)){min=0;max=0;}else [min,max]=result.range();
+const hp=defender.stats.hp;if(!hp)throw Error("防御側の最大HPを取得できませんでした。");
+return{min,max,hp,minPercent:min/hp*100,maxPercent:max/hp*100,description:min===0&&max===0?"ダメージは0です。":result.fullDesc()};}
+window.DamageCalculator={calculateDamage};
 })();
