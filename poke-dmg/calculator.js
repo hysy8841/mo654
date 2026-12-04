@@ -1,5 +1,5 @@
 /* Adapter for @smogon/calc.
- * This currently targets Generation 9 mechanics only, not Pokémon Champions.
+ * Generation 9 rules are used as a temporary approximation, not Champions rules.
  */
 (() => {
   function getCalc() {
@@ -26,15 +26,14 @@
     const move = new library.Move(gen, input.move.en);
     const result = library.calculate(gen, attacker, defender, move);
     const [min, max] = result.range();
-    const defenderHp = defender.stats?.hp;
-    if (!defenderHp) {
-      throw new Error("防御側のHPを取得できませんでした。");
-    }
+    const hp = defender.stats?.hp;
+    if (!hp) throw new Error("防御側の最大HPを取得できませんでした。");
     return {
       min,
       max,
-      minPercent: min / defenderHp * 100,
-      maxPercent: max / defenderHp * 100,
+      hp,
+      minPercent: min / hp * 100,
+      maxPercent: max / hp * 100,
       description: result.fullDesc()
     };
   }
