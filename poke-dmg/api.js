@@ -1,100 +1,12 @@
-/* PokéAPI name/data adapter.
- * Translation tables are sourced from PokéAPI's own CSV data files.
- * The selected resource's details are then retrieved from the REST API.
- */
 (() => {
-  const API = "https://pokeapi.co/api/v2";
-  const RAW = "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv";
-  const CACHE_KEY = "poke-dmg-name-index-v1";
-  let indexesPromise;
-
-  function parseCsvLine(line) {
-    const cells = [];
-    let value = "";
-    let quoted = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (ch === '"') {
-        if (quoted && line[i + 1] === '"') { value += '"'; i++; }
-        else quoted = !quoted;
-      } else if (ch === "," && !quoted) {
-        cells.push(value); value = "";
-      } else value += ch;
-    }
-    cells.push(value);
-    return cells;
-  }
-
-  async function getNameIndexes() {
-    if (indexesPromise) return indexesPromise;
-    indexesPromise = (async () => {
-      const saved = localStorage.getItem(CACHE_KEY);
-      if (saved) {
-        try { return JSON.parse(saved); } catch { localStorage.removeItem(CACHE_KEY); }
-      }
-      const [speciesResponse, moveResponse] = await Promise.all([
-        fetch(`${RAW}/pokemon_species_names.csv`),
-        fetch(`${RAW}/move_names.csv`)
-      ]);
-      if (!speciesResponse.ok || !moveResponse.ok) throw new Error("日本語名データを取得できませんでした。");
-      const [speciesCsv, moveCsv] = await Promise.all([speciesResponse.text(), moveResponse.text()]);
-      const species = {};
-      const moves = {};
-      for (const line of speciesCsv.split(/\r?\n/).slice(1)) {
-        if (!line) continue;
-        const [id, languageId, name] = parseCsvLine(line);
-        if (languageId === "1") species[name] = Number(id);
-      }
-      for (const line of moveCsv.split(/\r?\n/).slice(1)) {
-        if (!line) continue;
-        const [id, languageId, name] = parseCsvLine(line);
-        if (languageId === "1") moves[name] = Number(id);
-      }
-      const indexes = { species, moves };
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify(indexes)); } catch {}
-      return indexes;
-    })();
-    try { return await indexesPromise; }
-    catch (error) { indexesPromise = null; throw error; }
-  }
-
-  async function fetchJson(url) {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`APIエラー: ${response.status}`);
-    return response.json();
-  }
-
-  async function findSpecies(japaneseName) {
-    const indexes = await getNameIndexes();
-    const id = indexes.species[japaneseName.trim()];
-    if (!id) throw new Error(`「${japaneseName}」が見つかりません。正式な日本語名で入力してください。`);
-    const species = await fetchJson(`${API}/pokemon-species/${id}/`);
-    const variety = species.varieties.find(entry => entry.is_default) || species.varieties[0];
-    const pokemon = await fetchJson(variety.pokemon.url);
-    return {
-      id: species.id,
-      ja: species.names.find(entry => entry.language.name === "ja")?.name || japaneseName,
-      en: pokemon.name,
-      stats: Object.fromEntries(pokemon.stats.map(entry => [entry.stat.name, entry.base_stat])),
-      types: pokemon.types.map(entry => entry.type.name)
-    };
-  }
-
-  async function findMove(japaneseName) {
-    const indexes = await getNameIndexes();
-    const id = indexes.moves[japaneseName.trim()];
-    if (!id) throw new Error(`技「${japaneseName}」が見つかりません。正式な日本語名で入力してください。`);
-    const move = await fetchJson(`${API}/move/${id}/`);
-    return {
-      id: move.id,
-      ja: move.names.find(entry => entry.language.name === "ja")?.name || japaneseName,
-      en: move.name,
-      power: move.power,
-      accuracy: move.accuracy,
-      type: move.type.name,
-      damageClass: move.damage_class.name
-    };
-  }
-
-  window.PokeData = { findSpecies, findMove };
+const API="https://pokeapi.co/api/v2",RAW="https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv",CACHE="poke-dmg-index-v2";let promise;
+function csv(line){let a=[],v="",q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'){if(q&&line[i+1]==='"'){v+='"';i++;}else q=!q;}else if(c===","&&!q){a.push(v);v="";}else v+=c;}a.push(v);return a;}
+async function indexes(){if(promise)return promise;promise=(async()=>{try{let c=localStorage.getItem(CACHE);if(c)return JSON.parse(c);}catch{}const files=["pokemon_species_names.csv","move_names.csv","item_names.csv","ability_names.csv"],rs=await Promise.all(files.map(f=>fetch(RAW+"/"+f)));if(rs.some(r=>!r.ok))throw Error("日本語候補データを取得できませんでした。");const texts=await Promise.all(rs.map(r=>r.text())),tables=texts.map(t=>{let o={};for(const line of t.split(/\r?\n/).slice(1)){if(!line)continue;const [id,lang,name]=csv(line);if(lang==="1")o[name]=Number(id);}return o;});const data={species:tables[0],moves:tables[1],items:tables[2],abilities:tables[3]};try{localStorage.setItem(CACHE,JSON.stringify(data));}catch{}return data;})();try{return await promise;}catch(e){promise=null;throw e;}}
+async function json(url){const r=await fetch(url);if(!r.ok)throw Error("APIエラー: "+r.status);return r.json();}
+function jaName(table,id){for(const [name,value] of Object.entries(table))if(value===id)return name;return null;}
+async function suggestions(type,q="",limit=40){const data=await indexes(),table=data[type],query=q.trim().toLowerCase();return Object.keys(table||{}).filter(n=>!query||n.toLowerCase().includes(query)).slice(0,limit);}
+async function findSpecies(name){const ix=await indexes(),id=ix.species[name.trim()];if(!id)throw Error("ポケモン名を候補から選択してください。");const sp=await json(API+"/pokemon-species/"+id+"/"),v=sp.varieties.find(x=>x.is_default)||sp.varieties[0],p=await json(v.pokemon.url),moves=p.moves.map(x=>{const id=Number(x.move.url.match(/\/(\d+)\/$/)?.[1]);return jaName(ix.moves,id);}).filter(Boolean);return{id:sp.id,ja:sp.names.find(x=>x.language.name==="ja")?.name||name,en:p.name,stats:Object.fromEntries(p.stats.map(x=>[x.stat.name,x.base_stat])),types:p.types.map(x=>x.type.name),moves:[...new Set(moves)].sort()};}
+async function findMove(name){const ix=await indexes(),id=ix.moves[name.trim()];if(!id)throw Error("技名を候補から選択してください。");const m=await json(API+"/move/"+id+"/");return{id,ja:m.names.find(x=>x.language.name==="ja")?.name||name,en:m.name,power:m.power,accuracy:m.accuracy,type:m.type.name,damageClass:m.damage_class.name};}
+async function findNamed(type,name){const ix=await indexes(),id=ix[type][name.trim()];if(!id)throw Error("候補から選択してください。");const d=await json(API+"/"+(type==="items"?"item":"ability")+"/"+id+"/");return{id,ja:d.names.find(x=>x.language.name==="ja")?.name||name,en:d.name};}
+window.PokeData={suggestions,findSpecies,findMove,findItem:n=>findNamed("items",n),findAbility:n=>findNamed("abilities",n)};
 })();
