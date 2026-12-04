@@ -45,18 +45,5 @@ a { color: #a9bdff; }
 @media (max-width: 380px) { .app { padding-right: 11px; padding-left: 11px; } .battle-card { padding: 13px; } .three { gap: 6px; } .field > span { font-size: 11px; } }
 
 
-/* SP sliders and calculated in-game stat previews */
-.stat-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0 16px; }
-.stat-control { display: flex; flex-direction: column; gap: 7px; min-width: 0; padding: 10px; border: 1px solid #343b49; border-radius: 10px; background: #141923; }
-.stat-heading { display: flex; flex-direction: column; gap: 3px; color: #c3c9d4; font-size: 12px; font-weight: 700; }
-.stat-heading b { color: #f0c64d; font-size: 18px; }
-.stat-slider { min-height: auto; height: 22px; padding: 0; border: 0; background: transparent; accent-color: #f0c64d; cursor: pointer; }
-.slider-scale { display: flex; justify-content: space-between; align-items: center; color: #7f899a; font-size: 10px; }
-.slider-scale output { color: #f3f4f6; font-size: 12px; font-weight: 800; }
-@media (max-width: 480px) {
-  .stat-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .stat-control { padding: 9px; }
-}
 
-/* Compact stat rows */
-.level-field{max-width:180px}.stat-table{display:grid;gap:5px;margin:12px 0 16px}.stat-header,.stat-row{display:grid;grid-template-columns:42px 62px minmax(70px,1fr) 25px 58px;gap:8px;align-items:center}.stat-header{padding:0 8px 4px;color:#8f9aab;font-size:10px;text-align:center}.stat-row{min-height:43px;padding:5px 8px;border:1px solid #343b49;border-radius:9px;background:#141923}.stat-name{color:#d5dae3;font-size:13px;font-weight:800}.stat-actual{color:#f0c64d;font-size:14px;font-weight:800;text-align:center}.stat-slider{min-height:auto;height:22px;padding:0;border:0;background:transparent;accent-color:#f0c64d;cursor:pointer}.ev-value{color:#c4cbd7;font-size:11px;text-align:center}.nature-multiplier{min-height:32px;padding:3px 4px;border-radius:6px;font-size:11px;text-align:center}.nature-empty{display:block}@media(max-width:380px){.stat-header,.stat-row{grid-template-columns:32px 52px minmax(55px,1fr) 20px 52px;gap:5px;padding-right:5px;padding-left:5px}}
+.stat-table{display:grid;gap:5px;margin:14px 0 18px}.stat-header,.stat-row{display:grid;grid-template-columns:42px 62px minmax(65px,1fr) 24px 58px;gap:8px;align-items:center}.stat-header{padding:0 8px 4px;color:#8f9aab;font-size:10px;text-align:center}.stat-row{min-height:43px;padding:5px 8px;border:1px solid #343b49;border-radius:9px;background:#141923}.stat-name{color:#d5dae3;font-size:13px;font-weight:800}.stat-actual{color:#f0c64d;font-size:14px;font-weight:800;text-align:center}.stat-slider{min-height:auto;height:22px;padding:0;border:0;background:transparent;accent-color:#f0c64d;cursor:pointer}.ev-value{color:#c4cbd7;font-size:11px;text-align:center}.nature-multiplier{min-height:32px;padding:3px 4px;border-radius:6px;font-size:11px;text-align:center}.nature-empty{display:block}@media(max-width:380px){.stat-header,.stat-row{grid-template-columns:30px 50px minmax(45px,1fr) 18px 50px;gap:4px;padding-right:5px;padding-left:5px}.stat-header{font-size:9px}}
