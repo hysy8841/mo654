@@ -1,6 +1,6 @@
 (() => {
 const API="https://pokeapi.co/api/v2",RAW="https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv",CACHE="poke-dmg-index-v3";let promise;
-const norm=s=>String(s??"").normalize("NFKC").toLowerCase().replace(/[ァ-ン]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\u30F4]/g,"ゔ");
+const norm=s=>String(s??"").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCodePoint(c.codePointAt(0)-0x60));
 function csv(line){let a=[],v="",q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'){if(q&&line[i+1]==='"'){v+='"';i++;}else q=!q;}else if(c===","&&!q){a.push(v);v="";}else v+=c;}a.push(v);return a;}
 async function indexes(){if(promise)return promise;promise=(async()=>{try{let c=localStorage.getItem(CACHE);if(c)return JSON.parse(c);}catch{}const files=["pokemon_species_names.csv","move_names.csv","item_names.csv","ability_names.csv"],rs=await Promise.all(files.map(f=>fetch(RAW+"/"+f)));if(rs.some(r=>!r.ok))throw Error("日本語候補データを取得できませんでした。");const texts=await Promise.all(rs.map(r=>r.text())),tables=texts.map(t=>{let o={};for(const line of t.split(/\r?\n/).slice(1)){if(!line)continue;const [id,lang,name]=csv(line);if(lang==="1")o[name]=Number(id);}return o;});const data={species:tables[0],moves:tables[1],items:tables[2],abilities:tables[3]};try{localStorage.setItem(CACHE,JSON.stringify(data));}catch{}return data;})();try{return await promise;}catch(e){promise=null;throw e;}}
 async function json(url){const r=await fetch(url);if(!r.ok)throw Error("APIエラー: "+r.status);return r.json();}
