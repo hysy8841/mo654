@@ -13,7 +13,7 @@ if($action==='list'){
 }
 if($action==='read'){
     $limit=(int)($config['max_file_bytes']??1048576);$size=@ftp_size($conn,$target);if($size<0||$size>$limit)respond(['ok'=>false,'error'=>'ファイルが存在しないか、サイズ上限を超えています。'],400);
-    $stream=fopen('php://temp','r+');if(!@ftp_fget($conn,$stream,$target,FTP_BINARY)){fclose($stream);respond(['ok'=>false,'error'=>'ファイルを読み込めません。'],500);}rewind($stream);$content=stream_get_contents($stream);fclose($stream);if(!mb_check_encoding($content,'UTF-8'))respond(['ok'=>false,'error'=>'UTF-8以外のファイルは現在編集できません。'],415);
+    $stream=fopen('php://temp','r+');if(!@ftp_fget($conn,$stream,$target,FTP_BINARY)){fclose($stream);respond(['ok'=>false,'error'=>'ファイルを読み込めません。'],500);}rewind($stream);$content=stream_get_contents($stream);fclose($stream);if(function_exists('mb_check_encoding')&&!mb_check_encoding($content,'UTF-8'))respond(['ok'=>false,'error'=>'UTF-8以外のファイルは現在編集できません。'],415);
     finish_ftp($conn,['ok'=>true,'content'=>$content,'mtime'=>file_mtime($conn,$target)]);
 }
 if($action==='save'){
