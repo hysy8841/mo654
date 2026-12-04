@@ -1,123 +1,21 @@
 (() => {
-  const $ = id => document.getElementById(id);
-  const selected = { attacker: null, defender: null, move: null };
-  const statBindings = [
-    ["attacker","hp","hp","hp"],["attacker","atk","attack","atk"],["attacker","def","defense","def"],["attacker","spa","special-attack","spa"],["attacker","spd","special-defense","spd"],["attacker","spe","speed","spe"],
-    ["defender","hp","hp","hp"],["defender","atk","attack","atk"],["defender","def","defense","def"],["defender","spa","special-attack","spa"],["defender","spd","special-defense","spd"],["defender","spe","speed","spe"]
-  ];
-
-  async function resolve(kind, value, hintId) {
-    const hint = $(hintId);
-    hint.textContent = "PokeAPIのデータを確認しています…";
-    hint.classList.remove("error");
-    try {
-      const data = kind === "move" ? await PokeData.findMove(value) : await PokeData.findSpecies(value);
-      selected[kind] = data;
-      hint.textContent = kind === "move"
-        ? `${data.ja} / ${data.en}・威力 ${data.power ?? "—"}・${data.damageClass}`
-        : `${data.ja} / ${data.en}・タイプ: ${data.types.join(" / ")}`;
-      return data;
-    } catch (error) {
-      selected[kind] = null;
-      hint.textContent = error.message;
-      hint.classList.add("error");
-      throw error;
-    }
-  }
-
-  function number(id, fallback = 0) {
-    const value = Number($(id).value);
-    if (!Number.isFinite(value)) return fallback;
-    return Math.round(Math.max(0, Math.min(32, value)) * 252 / 32);
-  }
-
-  function actualStat(base, level, sp, stat, multiplier = 1) {
-    if (!base || !level) return "—";
-    const ev = Math.round(sp * 252 / 32);
-    const core = Math.floor(((2 * base + 31 + Math.floor(ev / 4)) * level) / 100);
-    return stat === "hp" ? core + level + 10 : Math.floor((core + 5) * multiplier);
-  }
-  function getMultiplier(side, key) {
-    const el = $(side + "-" + key + "-nature");
-    return el ? Number(el.value) : 1;
-  }
-  function updateStatPreviews() {
-    for (const [side,key,baseKey,stat] of statBindings) {
-      const slider=$(side+"-"+key+"-ev");
-      $(side+"-"+key+"-ev-value").textContent=slider.value;
-      const pokemon=selected[side], multiplier=stat==="hp"?1:getMultiplier(side,key);
-      $(side+"-"+key+"-actual").textContent=pokemon ? actualStat(pokemon.stats[baseKey],Number($(side+"-level").value)||50,Number(slider.value),stat,multiplier) : "—";
-    }
-  }
-  function bindStatControls() {
-    for (const [side,key] of statBindings) {
-      $(side+"-"+key+"-ev").addEventListener("input",updateStatPreviews);
-      const nature=$(side+"-"+key+"-nature");
-      if(nature) nature.addEventListener("change",updateStatPreviews);
-    }
-    for(const id of ["attacker-level","defender-level"]) {
-      $(id).addEventListener("input",updateStatPreviews);
-      $(id).addEventListener("change",updateStatPreviews);
-    }
-    for(const [side,nameId,hintId] of [["attacker","attacker-name","attacker-hint"],["defender","defender-name","defender-hint"]]) {
-      $(nameId).addEventListener("change",async()=>{
-        const name=$(nameId).value.trim();
-        if(!name){selected[side]=null;updateStatPreviews();return;}
-        try{await resolve(side,name,hintId);updateStatPreviews();}catch{updateStatPreviews();}
-      });
-    }
-    updateStatPreviews();
-  }
-
-  function showError(message) {
-    $("result-card").innerHTML = `<p class="error">${message}</p>`;
-  }
-
-  async function calculate() {
-    const button = $("calculate-button");
-    button.disabled = true;
-    button.textContent = "計算中…";
-    try {
-      const attackerName = $("attacker-name").value.trim();
-      const defenderName = $("defender-name").value.trim();
-      const moveName = $("move-name").value.trim();
-      if (!attackerName || !defenderName || !moveName) throw new Error("攻撃側・防御側のポケモンと技を入力してください。");
-      const [attacker, defender, move] = await Promise.all([
-        selected.attacker?.ja === attackerName ? selected.attacker : resolve("attacker", attackerName, "attacker-hint"),
-        selected.defender?.ja === defenderName ? selected.defender : resolve("defender", defenderName, "defender-hint"),
-        selected.move?.ja === moveName ? selected.move : resolve("move", moveName, "move-hint")
-      ]);
-      const result = DamageCalculator.calculateDamage({
-        attacker: {
-          en: attacker.en,
-          level: Number($("attacker-level").value) || 50,
-          nature: "Serious",
-          evs: { hp:number("attacker-hp-ev"),atk:number("attacker-atk-ev"),def:number("attacker-def-ev"),spa:number("attacker-spa-ev"),spd:number("attacker-spd-ev"),spe:number("attacker-spe-ev") },
-          multipliers:{atk:getMultiplier("attacker","atk"),def:getMultiplier("attacker","def"),spa:getMultiplier("attacker","spa"),spd:getMultiplier("attacker","spd"),spe:getMultiplier("attacker","spe")}
-        },
-        defender: {
-          en: defender.en,
-          level: Number($("defender-level").value) || 50,
-          nature: "Serious",
-          evs: { hp:number("defender-hp-ev"),atk:number("defender-atk-ev"),def:number("defender-def-ev"),spa:number("defender-spa-ev"),spd:number("defender-spd-ev"),spe:number("defender-spe-ev") },
-          multipliers:{atk:getMultiplier("defender","atk"),def:getMultiplier("defender","def"),spa:getMultiplier("defender","spa"),spd:getMultiplier("defender","spd"),spe:getMultiplier("defender","spe")}
-        },
-        move
-      });
-      $("result-card").innerHTML = `
-        <p class="result-title">${attacker.ja} の ${move.ja} → ${defender.ja}</p>
-        <p class="damage-number">${result.min}～${result.max}</p>
-        <p class="damage-percent">${Number(result.minPercent).toFixed(1)}% ～ ${Number(result.maxPercent).toFixed(1)}%</p>
-        <p class="result-detail">${result.description}</p>
-      `;
-    } catch (error) {
-      showError(error.message || "計算に失敗しました。");
-    } finally {
-      button.disabled = false;
-      button.textContent = "ダメージを計算";
-    }
-  }
-
-  bindStatControls();
-  $("calculate-button").addEventListener("click", calculate);
+const $=id=>document.getElementById(id),sides=["attacker","defender"],stats=[["hp","HP","hp"],["atk","A","attack"],["def","B","defense"],["spa","C","special-attack"],["spd","D","special-defense"],["spe","S","speed"]];
+const selected={attacker:null,defender:null,move:null,attackerItem:null,defenderItem:null,attackerAbility:null,defenderAbility:null};
+function rows(side){$(side+"-stats").innerHTML='<div class="stat-header"><span>能力</span><span>実数値</span><span>努力値</span><span></span><span>補正</span></div>'+stats.map(([k,label])=>'<div class="stat-row"><span class="stat-name">'+label+'</span><output class="stat-actual" id="'+side+'-'+k+'-actual">—</output><input class="stat-slider" id="'+side+'-'+k+'-ev" type="range" min="0" max="32" step="1" value="'+(side==="defender"&&k==="hp"?32:side==="attacker"&&k==="spa"?32:0)+'"><output class="ev-value" id="'+side+'-'+k+'-ev-value">0</output>'+(k==="hp"?'<span class="nature-empty"></span>':'<select class="nature-multiplier" id="'+side+'-'+k+'-nature"><option value="1.1">1.1</option><option value="1" selected>1.0</option><option value="0.9">0.9</option></select>')+'</div>').join("");}
+function mult(side,k){return k==="hp"?1:Number($(side+"-"+k+"-nature").value);}
+function ev(side,k){return Math.round(Number($(side+"-"+k+"-ev").value)*252/32);}
+function statValue(base,sp,k,m){const core=Math.floor(((2*base+31+Math.floor(Math.round(sp*252/32)/4))*50)/100);return k==="hp"?core+60:Math.floor((core+5)*m);}
+function updateStats(){for(const side of sides)for(const [k,,base] of stats){const slider=$(side+"-"+k+"-ev");$(side+"-"+k+"-ev-value").textContent=slider.value;const p=selected[side];$(side+"-"+k+"-actual").textContent=p?statValue(p.stats[base],Number(slider.value),k,mult(side,k)):"—";}}
+async function fill(type,id,q="",limit=40){try{$(id).innerHTML=(await PokeData.suggestions(type,q,limit)).map(n=>'<option value="'+n.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'"></option>').join("");}catch{}}
+async function resolvePokemon(side){const name=$(side+"-name").value.trim(),hint=$(side+"-hint");if(!name){selected[side]=null;updateStats();return;}hint.textContent="データ取得中…";try{const p=await PokeData.findSpecies(name);selected[side]=p;hint.textContent=p.ja+" / "+p.en+"・"+p.types.join(" / ");updateStats();if(side==="attacker"){$("move-name").value="";selected.move=null;$("move-hint").textContent="覚える技を入力して候補から選択してください。";$("move-suggestions").innerHTML=p.moves.map(n=>'<option value="'+n.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'"></option>').join("");}}catch(e){selected[side]=null;hint.textContent=e.message;updateStats();}}
+async function resolveMove(){const name=$("move-name").value.trim();if(!selected.attacker||!name)return;if(!selected.attacker.moves.includes(name)){selected.move=null;$("move-hint").textContent="このポケモンが覚える技から選択してください。";return;}try{selected.move=await PokeData.findMove(name);$("move-hint").textContent=selected.move.ja+" / "+selected.move.en+"・威力 "+(selected.move.power??"—");}catch(e){selected.move=null;$("move-hint").textContent=e.message;}}
+async function resolveExtra(side,kind){const name=$(side+"-"+kind).value.trim(),key=side+kind[0].toUpperCase()+kind.slice(1);if(!name){selected[key]=null;return;}selected[key]=kind==="item"?await PokeData.findItem(name):await PokeData.findAbility(name);}
+function bind(){for(const side of sides){$(side+"-name").addEventListener("change",()=>resolvePokemon(side));$(side+"-name").addEventListener("input",e=>fill("species","pokemon-suggestions",e.target.value));for(const [k] of stats){$(side+"-"+k+"-ev").addEventListener("input",updateStats);const n=$(side+"-"+k+"-nature");if(n)n.addEventListener("change",updateStats);}for(const kind of ["item","ability"]){$(side+"-"+kind).addEventListener("change",()=>resolveExtra(side,kind).catch(e=>{selected[side+kind[0].toUpperCase()+kind.slice(1)]=null;}));$(side+"-"+kind).addEventListener("input",e=>fill(kind==="item"?"items":"abilities",kind+"-suggestions",e.target.value));}}
+$("move-name").addEventListener("change",resolveMove);$("move-name").addEventListener("input",()=>{const p=selected.attacker,q=$("move-name").value.toLowerCase();if(p)$("move-suggestions").innerHTML=p.moves.filter(n=>!q||n.toLowerCase().includes(q)).slice(0,60).map(n=>'<option value="'+n.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'"></option>').join("");});fill("species","pokemon-suggestions");fill("items","item-suggestions");fill("abilities","ability-suggestions");}
+function error(msg){$("result-card").innerHTML='<p class="error">'+msg+'</p>';}
+async function calculate(){const btn=$("calculate-button");btn.disabled=true;btn.textContent="計算中…";try{for(const side of sides){if(!selected[side]||selected[side].ja!==$(side+"-name").value.trim())await resolvePokemon(side);if(!selected[side])throw Error("攻撃側・防御側のポケモンを選択してください。");}if(!selected.move||selected.move.ja!==$("move-name").value.trim())await resolveMove();if(!selected.move)throw Error("攻撃側のポケモンが覚える技を選択してください。");for(const side of sides)for(const kind of ["item","ability"]){try{await resolveExtra(side,kind);}catch{throw Error("持ち物・特性は候補から選択してください。");}}
+const data={};for(const side of sides){data[side]={en:selected[side].en,level:50,evs:Object.fromEntries(stats.map(([k])=>[k,ev(side,k)])),multipliers:Object.fromEntries(stats.filter(([k])=>k!=="hp").map(([k])=>[k,mult(side,k)])),item:selected[side+(side==="attacker"?"Item":"Item")]?.en,ability:selected[side+"Ability"]?.en};}
+const result=DamageCalculator.calculateDamage({attacker:data.attacker,defender:data.defender,move:selected.move});$("result-card").innerHTML='<p class="result-title">'+selected.attacker.ja+' の '+selected.move.ja+' → '+selected.defender.ja+'</p><p class="damage-number">'+result.min+'～'+result.max+'</p><p class="damage-percent">'+result.minPercent.toFixed(1)+'% ～ '+result.maxPercent.toFixed(1)+'%</p><p class="result-detail">'+result.description+'</p>';
+}catch(e){error(e.message||"計算に失敗しました。");}finally{btn.disabled=false;btn.textContent="ダメージを計算";}}
+sides.forEach(rows);bind();$("calculate-button").addEventListener("click",calculate);
 })();
