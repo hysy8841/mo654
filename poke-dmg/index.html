@@ -41,11 +41,7 @@
         <label class="field"><span>レベル</span><input id="attacker-level" type="number" min="1" max="100" value="50"></label>
         <label class="field"><span>性格</span><select id="attacker-nature"></select></label>
       </div>
-      <div class="grid three">
-        <label class="field"><span>HP努力値</span><input id="attacker-hp-ev" type="number" min="0" max="252" step="4" value="0"></label>
-        <label class="field"><span>攻撃努力値</span><input id="attacker-atk-ev" type="number" min="0" max="252" step="4" value="0"></label>
-        <label class="field"><span>特攻努力値</span><input id="attacker-spa-ev" type="number" min="0" max="252" step="4" value="252"></label>
-      </div>
+      <div class="stat-controls"><label class="stat-control"><span class="stat-heading"><span>HP</span><span>実数値 <b id="attacker-hp-ev-value">—</b></span></span><input id="attacker-hp-ev" class="stat-slider" type="range" min="0" max="32" step="1" value="0"><span class="slider-scale"><span>0</span><output id="attacker-hp-ev-sp">0</output><span>32</span></span></label><label class="stat-control"><span class="stat-heading"><span>攻撃</span><span>実数値 <b id="attacker-atk-ev-value">—</b></span></span><input id="attacker-atk-ev" class="stat-slider" type="range" min="0" max="32" step="1" value="0"><span class="slider-scale"><span>0</span><output id="attacker-atk-ev-sp">0</output><span>32</span></span></label><label class="stat-control"><span class="stat-heading"><span>特攻</span><span>実数値 <b id="attacker-spa-ev-value">—</b></span></span><input id="attacker-spa-ev" class="stat-slider" type="range" min="0" max="32" step="1" value="32"><span class="slider-scale"><span>0</span><output id="attacker-spa-ev-sp">32</output><span>32</span></span></label></div>
       <label class="field">
         <span>技（日本語名）</span>
         <input id="move-name" type="search" placeholder="例：かえんほうしゃ" autocomplete="off">
@@ -67,11 +63,7 @@
         <label class="field"><span>レベル</span><input id="defender-level" type="number" min="1" max="100" value="50"></label>
         <label class="field"><span>性格</span><select id="defender-nature"></select></label>
       </div>
-      <div class="grid three">
-        <label class="field"><span>HP努力値</span><input id="defender-hp-ev" type="number" min="0" max="252" step="4" value="252"></label>
-        <label class="field"><span>防御努力値</span><input id="defender-def-ev" type="number" min="0" max="252" step="4" value="0"></label>
-        <label class="field"><span>特防努力値</span><input id="defender-spd-ev" type="number" min="0" max="252" step="4" value="0"></label>
-      </div>
+      <div class="stat-controls"><label class="stat-control"><span class="stat-heading"><span>HP</span><span>実数値 <b id="defender-hp-ev-value">—</b></span></span><input id="defender-hp-ev" class="stat-slider" type="range" min="0" max="32" step="1" value="32"><span class="slider-scale"><span>0</span><output id="defender-hp-ev-sp">32</output><span>32</span></span></label><label class="stat-control"><span class="stat-heading"><span>防御</span><span>実数値 <b id="defender-def-ev-value">—</b></span></span><input id="defender-def-ev" class="stat-slider" type="range" min="0" max="32" step="1" value="0"><span class="slider-scale"><span>0</span><output id="defender-def-ev-sp">0</output><span>32</span></span></label><label class="stat-control"><span class="stat-heading"><span>特防</span><span>実数値 <b id="defender-spd-ev-value">—</b></span></span><input id="defender-spd-ev" class="stat-slider" type="range" min="0" max="32" step="1" value="0"><span class="slider-scale"><span>0</span><output id="defender-spd-ev-sp">0</output><span>32</span></span></label></div>
     </section>
 
     <button id="calculate-button" class="primary-button" type="button">ダメージを計算</button>
