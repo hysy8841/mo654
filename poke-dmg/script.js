@@ -8,6 +8,21 @@
     ["Calm","おだやか"],["Gentle","おとなしい"],["Sassy","なまいき"],["Careful","しんちょう"],["Quirky","きまぐれ"]
   ];
   const selected = { attacker: null, defender: null, move: null };
+  const natureChanges = {
+    Lonely:["atk","def"], Brave:["atk","spe"], Adamant:["atk","spa"], Naughty:["atk","spd"],
+    Bold:["def","atk"], Relaxed:["def","spe"], Impish:["def","spa"], Lax:["def","spd"],
+    Timid:["spe","atk"], Hasty:["spe","def"], Jolly:["spe","spa"], Naive:["spe","spd"],
+    Modest:["spa","atk"], Mild:["spa","def"], Quiet:["spa","spe"], Rash:["spa","spd"],
+    Calm:["spd","atk"], Gentle:["spd","def"], Sassy:["spd","spe"], Careful:["spd","spa"]
+  };
+  const statBindings = [
+    ["attacker","attacker-hp-ev","hp","hp"],
+    ["attacker","attacker-atk-ev","attack","atk"],
+    ["attacker","attacker-spa-ev","special-attack","spa"],
+    ["defender","defender-hp-ev","hp","hp"],
+    ["defender","defender-def-ev","defense","def"],
+    ["defender","defender-spd-ev","special-defense","spd"]
+  ];
 
   function fillNatures() {
     for (const id of ["attacker-nature", "defender-nature"]) {
@@ -37,7 +52,61 @@
   function number(id, fallback = 0) {
     const value = Number($(id).value);
     if (!Number.isFinite(value)) return fallback;
-    return Math.max(0, Math.min(252, value));
+    return Math.round(Math.max(0, Math.min(32, value)) * 252 / 32);
+  }
+
+  function natureMultiplier(nature, stat) {
+    const change = natureChanges[nature];
+    if (!change) return 1;
+    if (change[0] === stat) return 1.1;
+    if (change[1] === stat) return 0.9;
+    return 1;
+  }
+
+  function actualStat(base, level, sp, stat, nature) {
+    if (!base || !level) return "—";
+    const ev = Math.round(sp * 252 / 32);
+    const core = Math.floor(((2 * base + 31 + Math.floor(ev / 4)) * level) / 100);
+    if (stat === "hp") return core + level + 10;
+    return Math.floor((core + 5) * natureMultiplier(nature, stat));
+  }
+
+  function updateStatPreviews() {
+    for (const [side, id, baseKey, stat] of statBindings) {
+      const pokemon = selected[side];
+      const slider = $(id);
+      const valueOutput = $(`${id}-value`);
+      const spOutput = $(`${id}-sp`);
+      if (spOutput) spOutput.textContent = slider.value;
+      if (!valueOutput) continue;
+      const level = Number($(`${side}-level`).value) || 50;
+      const nature = $(`${side}-nature`).value;
+      valueOutput.textContent = pokemon
+        ? actualStat(pokemon.stats[baseKey], level, Number(slider.value), stat, nature)
+        : "—";
+    }
+  }
+
+  function bindStatControls() {
+    for (const [, id] of statBindings) {
+      $(id).addEventListener("input", updateStatPreviews);
+    }
+    for (const id of ["attacker-level","defender-level","attacker-nature","defender-nature"]) {
+      $(id).addEventListener("input", updateStatPreviews);
+      $(id).addEventListener("change", updateStatPreviews);
+    }
+    for (const [side, nameId, hintId] of [
+      ["attacker","attacker-name","attacker-hint"],
+      ["defender","defender-name","defender-hint"]
+    ]) {
+      $(nameId).addEventListener("change", async () => {
+        const name = $(nameId).value.trim();
+        if (!name) { selected[side] = null; updateStatPreviews(); return; }
+        try { await resolve(side, name, hintId); updateStatPreviews(); }
+        catch { updateStatPreviews(); }
+      });
+    }
+    updateStatPreviews();
   }
 
   function showError(message) {
@@ -88,5 +157,6 @@
   }
 
   fillNatures();
+  bindStatControls();
   $("calculate-button").addEventListener("click", calculate);
 })();
