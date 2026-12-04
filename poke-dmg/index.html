@@ -15,81 +15,74 @@
 <body>
   <main class="app">
     <header class="topbar">
-      <div><p class="eyebrow">POKÉMON CHAMPIONS</p><h1>ダメージ計算</h1></div>
+      <div>
+        <p class="eyebrow">POKÉMON CHAMPIONS</p>
+        <h1>ダメージ計算</h1>
+      </div>
       <span class="version">WEB α</span>
     </header>
 
     <section class="notice" role="note">
-      <strong>計算エンジンについて</strong>
-      <p>画面はチャンピオンズ向けのSP（0～32）入力に対応していますが、計算エンジンは通常シリーズ向け @smogon/calc（第9世代）です。SPの換算やチャンピオンズ固有仕様は未検証のため、表示結果は参考値です。</p>
+      <strong>試作版・計算精度について</strong>
+      <p>現在の計算エンジンは通常シリーズ向けの @smogon/calc（第9世代）です。チャンピオンズ固有のSP・技・特性・補正には未対応のため、結果をチャンピオンズの実戦値として扱わないでください。</p>
     </section>
 
-    <section class="panel">
-      <div class="section-heading"><h2>myPokemon 登録</h2><span class="side-tag attack">MY</span></div>
-      <div id="my-register-list" class="registered-list"></div>
-      <details class="register-form">
-        <summary>ポケモンを登録・編集</summary>
-        <form id="my-form" class="pokemon-form">
-          <label class="field"><span>ポケモン名</span><input name="pokemon" type="search" placeholder="例：リザードン" required></label>
-          <div class="stat-grid" data-stat-grid>
-            <div class="stat-row hp-row"><b>H</b><label><span>努力値</span><input name="hp" type="number" min="0" max="32" value="0"></label><span class="nature-placeholder">—</span></div>
-            <div class="stat-row"><b>A</b><label><span>努力値</span><input name="atk" type="number" min="0" max="32" value="0"></label><select name="atkNature" aria-label="攻撃補正"><option value="1">↑</option><option value="0" selected>－</option><option value="-1">↓</option></select></div>
-            <div class="stat-row"><b>B</b><label><span>努力値</span><input name="def" type="number" min="0" max="32" value="0"></label><select name="defNature" aria-label="防御補正"><option value="1">↑</option><option value="0" selected>－</option><option value="-1">↓</option></select></div>
-            <div class="stat-row"><b>C</b><label><span>努力値</span><input name="spa" type="number" min="0" max="32" value="0"></label><select name="spaNature" aria-label="特攻補正"><option value="1">↑</option><option value="0" selected>－</option><option value="-1">↓</option></select></div>
-            <div class="stat-row"><b>D</b><label><span>努力値</span><input name="spd" type="number" min="0" max="32" value="0"></label><select name="spdNature" aria-label="特防補正"><option value="1">↑</option><option value="0" selected>－</option><option value="-1">↓</option></select></div>
-            <div class="stat-row"><b>S</b><label><span>努力値</span><input name="spe" type="number" min="0" max="32" value="0"></label><select name="speNature" aria-label="素早さ補正"><option value="1">↑</option><option value="0" selected>－</option><option value="-1">↓</option></select></div>
-          </div>
-          <div class="move-grid">
-            <label class="field"><span>技 1</span><input name="move1" type="search" placeholder="技名"></label>
-            <label class="field"><span>技 2</span><input name="move2" type="search" placeholder="技名"></label>
-            <label class="field"><span>技 3</span><input name="move3" type="search" placeholder="技名"></label>
-            <label class="field"><span>技 4</span><input name="move4" type="search" placeholder="技名"></label>
-          </div>
-          <button class="primary-button form-submit" type="submit">登録する</button>
-        </form>
-      </details>
-    </section>
-
-    <section class="panel">
-      <div class="section-heading"><h2>guestPokemon 登録</h2><span class="side-tag defense">GUEST</span></div>
-      <div id="guest-register-list" class="registered-list"></div>
-      <details class="register-form">
-        <summary>ポケモンを登録・編集</summary>
-        <form id="guest-form" class="pokemon-form">
-          <label class="field"><span>ポケモン名</span><input name="pokemon" type="search" placeholder="例：フシギバナ" required></label>
-          <div class="stat-grid">
-            <div class="stat-row hp-row"><b>H</b><label><span>努力値</span><input name="hp" type="number" min="0" max="32" value="0"></label><span class="nature-placeholder">—</span></div>
-            <div class="stat-row"><b>A</b><label><span>努力値</span><input name="atk" type="number" min="0" max="32" value="0"></label><select name="atkNature" aria-label="攻撃補正"><option value="1">↑</option><option value="0" selected>－</option><option value="-1">↓</option></select></div>
-            <div class="stat-row"><b>B</b><label><span>努力値</span><input name="def" type="number" min="0" max="32" value="0"></label><select name="defNature" aria-label="防御補正"><option value="1">↑</option><option value="0" selected>－</option><option value="-1">↓</option></select></div>
-            <div class="stat-row"><b>C</b><label><span>努力値</span><input name="spa" type="number" min="0" max="32" value="0"></label><select name="spaNature" aria-label="特攻補正"><option value="1">↑</option><option value="0" selected>－</option><option value="-1">↓</option></select></div>
-            <div class="stat-row"><b>D</b><label><span>努力値</span><input name="spd" type="number" min="0" max="32" value="0"></label><select name="spdNature" aria-label="特防補正"><option value="1">↑</option><option value="0" selected>－</option><option value="-1">↓</option></select></div>
-            <div class="stat-row"><b>S</b><label><span>努力値</span><input name="spe" type="number" min="0" max="32" value="0"></label><select name="speNature" aria-label="素早さ補正"><option value="1">↑</option><option value="0" selected>－</option><option value="-1">↓</option></select></div>
-          </div>
-          <div class="move-grid">
-            <label class="field"><span>技 1</span><input name="move1" type="search" placeholder="技名"></label>
-            <label class="field"><span>技 2</span><input name="move2" type="search" placeholder="技名"></label>
-            <label class="field"><span>技 3</span><input name="move3" type="search" placeholder="技名"></label>
-            <label class="field"><span>技 4</span><input name="move4" type="search" placeholder="技名"></label>
-          </div>
-          <button class="primary-button form-submit" type="submit">登録する</button>
-        </form>
-      </details>
-    </section>
-
-    <section class="panel selection-panel">
-      <div class="section-heading"><h2>対戦カード</h2></div>
-      <div class="grid two">
-        <label class="field"><span>myPokemon</span><select id="my-select"><option value="">登録ポケモンを選択</option></select></label>
-        <label class="field"><span>guestPokemon</span><select id="guest-select"><option value="">登録ポケモンを選択</option></select></label>
+    <section class="battle-card">
+      <div class="section-heading">
+        <h2>攻撃側</h2>
+        <span class="side-tag attack">ATTACK</span>
       </div>
-      <button id="calculate-button" class="primary-button" type="button">ダメージを計算</button>
+      <label class="field">
+        <span>ポケモン（日本語名）</span>
+        <input id="attacker-name" type="search" placeholder="例：リザードン" autocomplete="off">
+        <small id="attacker-hint" class="hint">名前を入力して候補を選択してください。</small>
+      </label>
+      <div class="grid two">
+        <label class="field"><span>レベル</span><input id="attacker-level" type="number" min="1" max="100" value="50"></label>
+        <label class="field"><span>性格</span><select id="attacker-nature"></select></label>
+      </div>
+      <div class="grid three">
+        <label class="field"><span>HP努力値</span><input id="attacker-hp-ev" type="number" min="0" max="252" step="4" value="0"></label>
+        <label class="field"><span>攻撃努力値</span><input id="attacker-atk-ev" type="number" min="0" max="252" step="4" value="0"></label>
+        <label class="field"><span>特攻努力値</span><input id="attacker-spa-ev" type="number" min="0" max="252" step="4" value="252"></label>
+      </div>
+      <label class="field">
+        <span>技（日本語名）</span>
+        <input id="move-name" type="search" placeholder="例：かえんほうしゃ" autocomplete="off">
+        <small id="move-hint" class="hint">技名を入力して候補を選択してください。</small>
+      </label>
     </section>
 
-    <section id="result-card" class="results" aria-live="polite">
-      <p class="result-placeholder">両方のポケモンを登録・選択して計算してください。</p>
+    <section class="battle-card">
+      <div class="section-heading">
+        <h2>防御側</h2>
+        <span class="side-tag defense">DEFENSE</span>
+      </div>
+      <label class="field">
+        <span>ポケモン（日本語名）</span>
+        <input id="defender-name" type="search" placeholder="例：フシギバナ" autocomplete="off">
+        <small id="defender-hint" class="hint">名前を入力して候補を選択してください。</small>
+      </label>
+      <div class="grid two">
+        <label class="field"><span>レベル</span><input id="defender-level" type="number" min="1" max="100" value="50"></label>
+        <label class="field"><span>性格</span><select id="defender-nature"></select></label>
+      </div>
+      <div class="grid three">
+        <label class="field"><span>HP努力値</span><input id="defender-hp-ev" type="number" min="0" max="252" step="4" value="252"></label>
+        <label class="field"><span>防御努力値</span><input id="defender-def-ev" type="number" min="0" max="252" step="4" value="0"></label>
+        <label class="field"><span>特防努力値</span><input id="defender-spd-ev" type="number" min="0" max="252" step="4" value="0"></label>
+      </div>
     </section>
 
-    <footer><p>Data: <a href="https://pokeapi.co/" target="_blank" rel="noreferrer">PokéAPI</a> / Engine: <a href="https://github.com/smogon/damage-calc" target="_blank" rel="noreferrer">@smogon/calc</a></p></footer>
+    <button id="calculate-button" class="primary-button" type="button">ダメージを計算</button>
+
+    <section id="result-card" class="result-card" aria-live="polite">
+      <p class="result-placeholder">ポケモンと技を選択して計算してください。</p>
+    </section>
+
+    <footer>
+      <p>Data: <a href="https://pokeapi.co/" target="_blank" rel="noreferrer">PokéAPI</a> / Damage engine: <a href="https://github.com/smogon/damage-calc" target="_blank" rel="noreferrer">@smogon/calc</a></p>
+    </footer>
   </main>
 </body>
 </html>
