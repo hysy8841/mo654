@@ -25,17 +25,16 @@
     });
     const move = new library.Move(gen, input.move.en);
     const result = library.calculate(gen, attacker, defender, move);
-    const range = result.range();
-    const damage = result.damage;
-    const rolls = Array.isArray(damage) ? damage : [damage];
-    const min = Math.min(...rolls);
-    const max = Math.max(...rolls);
-    const percent = result.range();
+    const [min, max] = result.range();
+    const defenderHp = defender.stats?.hp;
+    if (!defenderHp) {
+      throw new Error("防御側のHPを取得できませんでした。");
+    }
     return {
       min,
       max,
-      minPercent: percent[0],
-      maxPercent: percent[1],
+      minPercent: min / defenderHp * 100,
+      maxPercent: max / defenderHp * 100,
       description: result.fullDesc()
     };
   }
