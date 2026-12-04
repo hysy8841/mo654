@@ -6,7 +6,7 @@ const attacker=make(input.attacker),defender=make(input.defender);
 for(const [s,m] of Object.entries(input.attacker.multipliers||{}))attacker.stats[s]=Math.floor(attacker.stats[s]*m);
 for(const [s,m] of Object.entries(input.defender.multipliers||{}))defender.stats[s]=Math.floor(defender.stats[s]*m);
 const result=lib.calculate(gen,attacker,defender,new lib.Move(gen,input.move.en)),damage=result.damage;let min,max;
-if(Array.isArray(damage)&&damage.length&&damage.every(x=>x===0)){min=0;max=0;}else [min,max]=result.range();
+const flatDamage=Array.isArray(damage)?damage.flat(Infinity):[damage];\nif(flatDamage.length&&flatDamage.every(x=>x===0)){min=0;max=0;}else [min,max]=result.range();
 const hp=defender.stats.hp;if(!hp)throw Error("防御側の最大HPを取得できませんでした。");
 return{min,max,hp,minPercent:min/hp*100,maxPercent:max/hp*100,description:min===0&&max===0?"ダメージは0です。":result.fullDesc()};}
 window.DamageCalculator={calculateDamage};
