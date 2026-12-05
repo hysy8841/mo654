@@ -2,13 +2,13 @@
   "id": "./",
   "name": "YouTube",
   "short_name": "YouTube",
-  "description": "YouTubeを開くためのホーム画面アプリ",
+  "description": "ボタンを押してYouTubeを開くホーム画面アプリ",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#101010",
-  "theme_color": "#ff0033",
+  "background_color": "#0f0f0f",
+  "theme_color": "#ff0000",
   "icons": [
     {
       "src": "../YTP-icon.png",
