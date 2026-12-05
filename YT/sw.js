@@ -1,4 +1,4 @@
-const CACHE_NAME = "youtube-launcher-v1";
+const CACHE_NAME = "youtube-pwa-v2";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -7,9 +7,7 @@ const APP_FILES = [
 ];
 
 self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES))
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
   self.skipWaiting();
 });
 
@@ -25,7 +23,6 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-
   event.respondWith(
     caches.match(request).then(cached =>
       cached || fetch(request).then(response => {
