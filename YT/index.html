@@ -46,6 +46,7 @@
 <body>
   <header>
     <div class="brand"><img src="../YTP-icon.png" alt=""><span>YouTube</span></div>
+    <button id="open-youtube" type="button">YouTubeを開く</button>
   </header>
   <main>
     <h1>動画を再生</h1>
@@ -67,6 +68,10 @@
     <p class="note">動画はYouTube公式の埋め込みプレイヤーで再生します。動画によっては投稿者の設定により埋め込み再生できない場合があります。保存リストはこの端末内に保存されます。</p>
   </main>
   <script>
+    document.getElementById("open-youtube").addEventListener("click", () => {
+      location.replace("https://www.youtube.com/");
+    });
+
     const STORAGE_KEY = "yt-pwa-videos-v1";
     const form = document.getElementById("video-form");
     const input = document.getElementById("video-input");
