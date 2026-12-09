@@ -35,8 +35,8 @@ function numberInput(id,min,max){
   return n;
 }
 function calcStat(base, effort, nature, isHP=false){
-  const core=Math.floor((2*Number(base)+31+Math.floor(effort/4))*50/100);
-  return isHP ? core+50+10 : Math.floor((core+5)*nature);
+  // Champions: Lv.50・個体値31固定。能力ポイントは1ptごとに実数値へ加算。
+  return isHP ? Number(base)+75+effort : Math.floor((Number(base)+20+effort)*nature);
 }
 function getAbilityNames(row){
   return ["abil1","abil2","abil3"].map(k=>row?.[k]).filter(Boolean);
