@@ -1,0 +1,7 @@
+name,effect
+こだわりハチマキ,"ctx.effectTarget.attackMultiplier *= 1.5; ctx.logs.push('こだわりハチマキ：攻撃1.5倍');"
+こだわりメガネ,"ctx.effectTarget.specialAttackMultiplier *= 1.5; ctx.logs.push('こだわりメガネ：特攻1.5倍');"
+いのちのたま,"ctx.damage.otherMultiplier *= 1.3; ctx.logs.push('いのちのたま：ダメージ1.3倍');"
+たべのこし,"ctx.logs.push('たべのこし：回復処理はダメージ計算外');"
+とつげきチョッキ,"ctx.effectTarget.specialDefenseMultiplier *= 1.5; ctx.logs.push('とつげきチョッキ：特防1.5倍');"
+きあいのタスキ,"ctx.logs.push('きあいのタスキ：耐え判定は今後追加');"
