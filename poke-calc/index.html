@@ -29,14 +29,14 @@ ul{padding-left:1.3rem}
 </head>
 <body>
 <h1>Pokémon Champions ダメージ計算</h1>
-<p class="note">レベル50・個体値31を仮定。努力値は0〜32で入力します。実際のゲーム内計算と異なる場合があります。</p>
+<p class="note">Pokémon Championsのレベル50・個体値31固定の仕様に対応。努力値欄には能力ポイント（各0〜32）を入力します。</p>
 <div class="grid">
 <section class="panel">
 <h2>攻撃側</h2>
 <label for="attacker">ポケモン名</label><select id="attacker"></select>
 <div class="row">
 <div><label for="attackKind">使用能力</label><select id="attackKind"><option value="physical">攻撃</option><option value="special">特攻</option></select></div>
-<div><label for="attackEffort">努力値 (0〜32)</label><input id="attackEffort" type="number" min="0" max="32" value="32"></div>
+<div><label for="attackEffort">努力値 / 能力ポイント (0〜32)</label><input id="attackEffort" type="number" min="0" max="32" value="32"></div>
 </div>
 <label for="attackNature">性格補正</label><select id="attackNature"><option value="0.9">0.9</option><option value="1" selected>1.0</option><option value="1.1">1.1</option></select>
 <label for="attackerAbility">特性（abil1〜abil3）</label><select id="attackerAbility"></select>
