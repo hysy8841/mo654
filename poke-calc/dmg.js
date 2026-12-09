@@ -143,8 +143,6 @@ function calculate(){
   try{
     const attackerRow=selectedPokemon("attacker"),defenderRow=selectedPokemon("defender"),move=findByName(state.moves,$("move").value);
     if(!attackerRow||!defenderRow||!move)throw new Error("攻撃側・防御側・技を選択してください。");
-    const allocated=numberInput("hpEffort",0,32)+numberInput("attackEffort",0,32)+numberInput("defenseEffort",0,32);
-    if(allocated>66)throw new Error("入力した能力ポイントの合計は66以下にしてください。");
     const attacker=makePokemon(attackerRow,"attacker"),defender=makePokemon(defenderRow,"defender");
     const ctx=createContext(attacker,defender,move);
     if($("moveEffectOn").checked)runEffect(move.effect,ctx);
