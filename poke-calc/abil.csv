@@ -1,7 +1,192 @@
-name,effect
-もうか,"if (ctx.effectTarget.hpRate <= 1/3 && ctx.move.type === 'ほのお') { ctx.move.powerMultiplier *= 1.5; ctx.logs.push('もうか：HPが1/3以下のため、ほのお技の威力1.5倍'); }"
-せいでんき,"ctx.logs.push('せいでんき：接触時の追加効果は未実装');"
-さめはだ,"ctx.logs.push('さめはだ：接触時の追加効果は未実装');"
-ふゆう,"ctx.effectTarget.damageImmunity.push('じめん'); ctx.logs.push('ふゆう：じめん技を無効化');"
-のろわれボディ,"ctx.logs.push('のろわれボディ：追加効果は未実装');"
-ちからもち,"ctx.effectTarget.attackMultiplier *= 2; ctx.logs.push('ちからもち：攻撃2倍');"
+name,effect,description,implementationStatus
+てきおうりょく,,This Pokemon's moves that match one of its types have a same-type attack bonus (STAB) of 2 instead of 1.5.,未実装
+スカイスキン,,"This Pokemon's Normal-type moves become Flying-type moves and have their power multiplied by 1.2. This effect comes after other effects that change a move's type, but before Ion Deluge and Electrify's effects.",未実装
+ゆうばく,,"If this Pokemon is knocked out with a contact move, that move's user loses 1/4 of its maximum HP, rounded down. This effect is prevented if the move's user has the Magic Guard Ability or if any active Pokemon has the Damp Ability.",未実装
+アナライズ,,The power of this Pokemon's move is multiplied by 1.3 if it is the last to move in a turn. Does not affect Doom Desire and Future Sight.,未実装
+いかりのつぼ,,"If this Pokemon, but not its substitute, is struck by a critical hit, its Attack is raised by 12 stages.",未実装
+きけんよち,,"On switch-in, this Pokemon is alerted if any opposing Pokemon has an attacking move with a type that is super effective against this Pokemon, or any OHKO move. This effect considers Hidden Power to be its determined type, and every other move to be its original type.",未実装
+テイルアーマー,,Priority moves used by opposing Pokemon targeting this Pokemon or its allies are prevented from having an effect.,未実装
+アロマベール,,"This Pokemon and its allies cannot become affected by Attract, Disable, Encore, Heal Block, Taunt, or Torment.",未実装
+きずなへんげ,,"If this Pokemon is a Greninja, its Attack, Special Attack, and Speed are raised by 1 stage if it attacks and knocks out another Pokemon. This effect can only happen once per battle.",未実装
+ぎゃくじょう,,"When this Pokemon has more than 1/2 its maximum HP and takes damage from an attack bringing it to 1/2 or less of its maximum HP, its Special Attack is raised by 1 stage. This effect applies after all hits from a multi-hit move. This effect is prevented if the move had a secondary effect removed by the Sheer Force Ability.",未実装
+はとむね,,Prevents other Pokemon from lowering this Pokemon's Defense stat stage.,未実装
+もうか,,"When this Pokemon has 1/3 or less of its maximum HP, rounded down, its offensive stat is multiplied by 1.5 while using a Fire-type attack.",未実装
+ぼうだん,,This Pokemon is immune to bullet moves.,未実装
+ほおぶくろ,,"If this Pokemon eats a held Berry, it restores 1/3 of its maximum HP, rounded down, in addition to the Berry's effect. This effect can also activate after the effects of Bug Bite, Fling, Pluck, Stuff Cheeks, and Teatime if the eaten Berry had an effect on this Pokemon.",未実装
+ようりょくそ,,"If Sunny Day is active, this Pokemon's Speed is doubled. This effect is prevented if this Pokemon is holding a Utility Umbrella.",未実装
+クリアボディ,,Prevents other Pokemon from lowering this Pokemon's stat stages.,未実装
+ノーてんき,,"While this Pokemon is active, the effects of weather conditions are disabled.",未実装
+かちき,,This Pokemon's Special Attack is raised by 2 stages for each of its stat stages that is lowered by an opposing Pokemon.,未実装
+ふくがん,,This Pokemon's moves have their accuracy multiplied by 1.3.,未実装
+あまのじゃく,,"If this Pokemon has a stat stage raised it is lowered instead, and vice versa.",未実装
+ふしょく,,This Pokemon can poison or badly poison a Pokemon regardless of its typing.,未実装
+はんすう,,"If this Pokemon eats a Berry, it will eat that Berry again at the end of the next turn.",未実装
+きみょうなくすり,,"On switch-in, this Pokemon's allies have their stat stages reset to 0.",未実装
+のろわれボディ,,"If this Pokemon is hit by an attack, there is a 30% chance that move gets disabled unless one of the attacker's moves is already disabled.",未実装
+メロメロボディ,,There is a 30% chance a Pokemon making contact with this Pokemon will become infatuated if it is of the opposite gender.,未実装
+しめりけ,,"While this Pokemon is active, Explosion, Mind Blown, Misty Explosion, Self-Destruct, and the Aftermath Ability are prevented from having an effect.",未実装
+まけんき,,This Pokemon's Attack is raised by 2 stages for each of its stat stages that is lowered by an opposing Pokemon.,未実装
+ばけのかわ,,"If this Pokemon is a Mimikyu, the first hit it takes in battle deals 0 neutral damage. Its disguise is then broken, it changes to Busted Form, and it loses 1/8 of its max HP. Confusion damage also breaks the disguise.",未実装
+ドラゴンスキン,,"This Pokemon's Normal-type moves become Dragon-type moves and have their power multiplied by 1.2. This effect comes after other effects that change a move's type, but before Ion Deluge and Electrify's effects.",未実装
+あめふらし,,"On switch-in, this Pokemon summons Rain Dance.",未実装
+ひでり,,"On switch-in, this Pokemon summons Sunny Day.",未実装
+かんそうはだ,,"This Pokemon is immune to Water-type moves and restores 1/4 of its maximum HP, rounded down, when hit by a Water-type move. The power of Fire-type moves is multiplied by 1.25 when used on this Pokemon. At the end of each turn, this Pokemon restores 1/8 of its maximum HP, rounded down, if the weather is Rain Dance, and loses 1/8 of its maximum HP, rounded down, if the weather is Sunny Day. The weather effects are prevented if this Pokemon is holding a Utility Umbrella.",未実装
+はやおき,,This Pokemon's sleep counter drops by 2 instead of 1.,未実装
+どしょく,,"This Pokemon is immune to Ground-type moves and restores 1/4 of its maximum HP, rounded down, when hit by a Ground-type move.",未実装
+でんきにかえる,,This Pokemon gains the Charge effect when it takes a hit from an attack.,未実装
+フェアリーオーラ,,"While this Pokemon is active, the power of Fairy-type moves used by active Pokemon is multiplied by 1.33.",未実装
+フィルター,,This Pokemon receives 3/4 damage from supereffective attacks.,未実装
+ほのおのからだ,,30% chance a Pokemon making contact with this Pokemon will be burned.,未実装
+もらいび,,"This Pokemon is immune to Fire-type moves. The first time it is hit by a Fire-type move, its offensive stat is multiplied by 1.5 while using a Fire-type attack as long as it remains active and has this Ability. If this Pokemon is frozen, it cannot be defrosted by Fire-type attacks.",未実装
+フラワーベール,,Grass-type Pokemon on this Pokemon's side cannot have their stat stages lowered by other Pokemon or have a non-volatile status condition inflicted on them by other Pokemon.,未実装
+てんきや,,"If this Pokemon is a Castform, its type changes to the current weather condition's type, except Sandstorm. This effect is prevented if this Pokemon is holding a Utility Umbrella and the weather is Rain Dance or Sunny Day.",未実装
+フレンドガード,,This Pokemon's allies receive 3/4 damage from other Pokemon's attacks.,未実装
+おみとおし,,"On switch-in, this Pokemon identifies the held items of all opposing Pokemon.",未実装
+ファーコート,,This Pokemon's Defense is doubled.,未実装
+はやてのつばさ,,"If this Pokemon is at full HP, its Flying-type moves have their priority increased by 1.",未実装
+くいしんぼう,,"When this Pokemon is holding a Berry that usually activates with 1/4 or less of its maximum HP, it is eaten at 1/2 or less of its maximum HP instead.",未実装
+ぬめぬめ,,Pokemon making contact with this Pokemon have their Speed lowered by 1 stage.,未実装
+こんじょう,,"If this Pokemon has a non-volatile status condition, its Attack is multiplied by 1.5. This Pokemon's physical attacks ignore the burn effect of halving damage.",未実装
+しゅうかく,,"If the last item this Pokemon used is a Berry, there is a 50% chance it gets restored at the end of each turn. If Sunny Day is active, this chance is 100%.",未実装
+いやしのこころ,,30% chance this Pokemon's ally has its non-volatile status condition cured at the end of each turn.,未実装
+たいねつ,,"If a Pokemon uses a Fire-type attack against this Pokemon, that Pokemon's offensive stat is halved when calculating the damage to this Pokemon. This Pokemon takes half of the usual burn damage, rounded down.",未実装
+ヘヴィメタル,,"This Pokemon's weight is doubled. This effect is calculated after the effect of Autotomize, and before the effect of Float Stone.",未実装
+おもてなし,,"On switch-in, this Pokemon restores 1/4 of its ally's maximum HP, rounded down.",未実装
+ちからもち,,This Pokemon's Attack is doubled.,未実装
+はらぺこスイッチ,,"If this Pokemon is a Morpeko, it changes formes between its Full Belly Mode and Hangry Mode at the end of each turn.",未実装
+はりきり,,This Pokemon's Attack is multiplied by 1.5 and the accuracy of its physical attacks is multiplied by 0.8.,未実装
+うるおいボディ,,This Pokemon has its non-volatile status condition cured at the end of each turn if Rain Dance is active. This effect is prevented if this Pokemon is holding a Utility Umbrella.,未実装
+かいりきバサミ,,Prevents other Pokemon from lowering this Pokemon's Attack stat stage.,未実装
+アイスボディ,,"If Snow is active, this Pokemon restores 1/16 of its maximum HP, rounded down, at the end of each turn.",未実装
+はっこう,,Prevents other Pokemon from lowering this Pokemon's accuracy stat stage. This Pokemon ignores a target's evasiveness stat stage.,未実装
+イリュージョン,,"When this Pokemon switches in, it appears as the last unfainted Pokemon in its party until it takes direct damage from another Pokemon's attack. This Pokemon's actual level and HP are displayed instead of those of the mimicked Pokemon.",未実装
+めんえき,,This Pokemon cannot be poisoned. Gaining this Ability while poisoned cures it.,未実装
+かわりもの,,"On switch-in, this Pokemon Transforms into the opposing Pokemon that is facing it. If there is no Pokemon at that position, this Pokemon does not Transform.",未実装
+すりぬけ,,"This Pokemon's moves ignore substitutes and the opposing side's Reflect, Light Screen, Safeguard, Mist, and Aurora Veil.",未実装
+とびだすなかみ,,"If this Pokemon is knocked out with a move, that move's user loses HP equal to the amount of damage inflicted on this Pokemon.",未実装
+せいしんりょく,,This Pokemon cannot be made to flinch. This Pokemon is immune to the effect of the Intimidate Ability.,未実装
+ふみん,,This Pokemon cannot fall asleep. Gaining this Ability while asleep cures it.,未実装
+いかく,,"On switch-in, this Pokemon lowers the Attack of opposing Pokemon by 1 stage. Pokemon with the Inner Focus, Oblivious, Own Tempo, or Scrappy Abilities and Pokemon behind a substitute are immune.",未実装
+てつのこぶし,,This Pokemon's punch-based attacks have their power multiplied by 1.2.,未実装
+せいぎのこころ,,This Pokemon's Attack is raised by 1 stage after it is damaged by a Dark-type move.,未実装
+するどいめ,,Prevents other Pokemon from lowering this Pokemon's accuracy stat stage. This Pokemon ignores a target's evasiveness stat stage.,未実装
+ぶきよう,,"This Pokemon's held item has no effect. This Pokemon cannot use Fling successfully. Macho Brace, Power Anklet, Power Band, Power Belt, Power Bracer, Power Lens, and Power Weight still have their effects.",未実装
+リーフガード,,"If Sunny Day is active, this Pokemon cannot become affected by a non-volatile status condition or Yawn, and Rest will fail for it. This effect is prevented if this Pokemon is holding a Utility Umbrella.",未実装
+ふゆう,,"This Pokemon is immune to Ground-type attacks and the effects of Spikes, Toxic Spikes, Sticky Web, and the Arena Trap Ability. The effects of Gravity, Ingrain, Smack Down, Thousand Arrows, and Iron Ball nullify the immunity. Thousand Arrows can hit this Pokemon as if it did not have this Ability.",未実装
+ライトメタル,,"This Pokemon's weight is halved, rounded down to a tenth of a kilogram. This effect is calculated after the effect of Autotomize, and before the effect of Float Stone. A Pokemon's weight will not drop below 0.1 kg.",未実装
+ひらいしん,,"This Pokemon is immune to Electric-type moves and raises its Special Attack by 1 stage when hit by an Electric-type move. If this Pokemon is not the target of a single-target Electric-type move used by another Pokemon, this Pokemon redirects that move to itself if it is within the range of that move. If multiple Pokemon could redirect with this Ability, it goes to the one with the highest Speed, or in the case of a tie to the one that has had this Ability active longer.",未実装
+じゅうなん,,This Pokemon cannot be paralyzed. Gaining this Ability while paralyzed cures it.,未実装
+うるおいボイス,,"This Pokemon's sound-based moves become Water-type moves. This effect comes after other effects that change a move's type, but before Ion Deluge and Electrify's effects.",未実装
+えんかく,,This Pokemon's attacks do not make contact with the target.,未実装
+マジックミラー,,"This Pokemon is unaffected by certain non-damaging moves directed at it and will instead use such moves against the original user. Moves reflected in this way are unable to be reflected again by this or Magic Coat's effect. Spikes, Stealth Rock, Sticky Web, and Toxic Spikes can only be reflected once per side, by the leftmost Pokemon under this or Magic Coat's effect. The Lightning Rod and Storm Drain Abilities redirect their respective moves before this Ability takes effect.",未実装
+マジックガード,,"This Pokemon can only be damaged by direct attacks. Curse and Substitute on use, Belly Drum, Pain Split, Struggle recoil, and confusion damage are considered direct damage.",未実装
+マジシャン,,"If this Pokemon has no item, it steals the item off a Pokemon it hits with an attack. Does not affect Doom Desire and Future Sight. If multiple targets are hit by an attack the item is stolen from the fastest Pokemon, while considering the effect of Trick Room and prioritizing opposing Pokemon before allies.",未実装
+マグマのよろい,,This Pokemon cannot be frozen. Gaining this Ability while frozen cures it.,未実装
+ふしぎなうろこ,,"If this Pokemon has a non-volatile status condition, its Defense is multiplied by 1.5.",未実装
+メガランチャー,,"This Pokemon's pulse moves have their power multiplied by 1.5. Heal Pulse restores 3/4 of a target's maximum HP, rounded half down.",未実装
+メガソーラー,,This Pokemon's moves are used as if the effects of Sunny Day were active.,未実装
+ひとでなし,,This Pokemon's attacks are critical hits if the target is poisoned.,未実装
+ぎたい,,"This Pokemon's types change to match the active Terrain when this Pokemon acquires this Ability, or whenever a Terrain begins. Electric type during Electric Terrain, Grass type during Grassy Terrain, Fairy type during Misty Terrain, and Psychic type during Psychic Terrain. If this Ability is acquired without an active Terrain, or a Terrain ends, this Pokemon's types become the original types for its species.",未実装
+マイナス,,"If an active ally has this Ability or the Plus Ability, this Pokemon's Special Attack is multiplied by 1.5.",未実装
+ミラーアーマー,,"When one of this Pokemon's stat stages would be lowered by another Pokemon, that Pokemon's stat stage is lowered instead. This effect does not happen if this Pokemon's stat stage was already -6. If the other Pokemon has a substitute, neither Pokemon has its stat stage lowered.",未実装
+かたやぶり,,"This Pokemon's moves and their effects ignore certain Abilities of other Pokemon. The Abilities that can be negated are Armor Tail, Aroma Veil, Aura Break, Battle Armor, Big Pecks, Bulletproof, Clear Body, Contrary, Damp, Dazzling, Disguise, Dry Skin, Earth Eater, Filter, Flash Fire, Flower Gift, Flower Veil, Fluffy, Friend Guard, Fur Coat, Good as Gold, Grass Pelt, Guard Dog, Heatproof, Heavy Metal, Hyper Cutter, Ice Face, Ice Scales, Illuminate, Immunity, Inner Focus, Insomnia, Keen Eye, Leaf Guard, Levitate, Light Metal, Lightning Rod, Limber, Magic Bounce, Magma Armor, Marvel Scale, Mind's Eye, Mirror Armor, Motor Drive, Multiscale, Oblivious, Overcoat, Own Tempo, Pastel Veil, Punk Rock, Purifying Salt, Queenly Majesty, Sand Veil, Sap Sipper, Shell Armor, Shield Dust, Simple, Snow Cloak, Solid Rock, Soundproof, Sticky Hold, Storm Drain, Sturdy, Suction Cups, Sweet Veil, Tangled Feet, Telepathy, Tera Shell, Thermal Exchange, Thick Fat, Unaware, Vital Spirit, Volt Absorb, Water Absorb, Water Bubble, Water Veil, Well-Baked Body, White Smoke, Wind Rider, Wonder Guard, and Wonder Skin. This affects every other Pokemon on the field, whether or not it is a target of this Pokemon's move, and whether or not their Ability is beneficial to this Pokemon.",未実装
+ムラっけ,,"This Pokemon has a random stat, other than accuracy or evasiveness, raised by 2 stages and another stat lowered by 1 stage at the end of each turn.",未実装
+でんきエンジン,,This Pokemon is immune to Electric-type moves and raises its Speed by 1 stage when hit by an Electric-type move.,未実装
+じしんかじょう,,This Pokemon's Attack is raised by 1 stage if it attacks and knocks out another Pokemon.,未実装
+マルチスケイル,,"If this Pokemon is at full HP, damage taken from attacks is halved.",未実装
+ミイラ,,"Pokemon making contact with this Pokemon have their Ability changed to Mummy. Does not affect Pokemon with the As One, Battle Bond, Comatose, Disguise, Gulp Missile, Ice Face, Multitype, Mummy, Power Construct, RKS System, Schooling, Shields Down, Stance Change, Tera Shift, Zen Mode, or Zero to Hero Abilities.",未実装
+しぜんかいふく,,This Pokemon has its non-volatile status condition cured when it switches out.,未実装
+ノーガード,,Every move used by or against this Pokemon will always hit.,未実装
+どんかん,,This Pokemon cannot be infatuated or taunted. Gaining this Ability while infatuated or taunted cures it. This Pokemon is immune to the effect of the Intimidate Ability.,未実装
+びんじょう,,"When an opposing Pokemon has a stat stage raised, this Pokemon copies the effect.",未実装
+ぼうじん,,"This Pokemon is immune to powder moves, damage from Sandstorm, and the effects of Rage Powder and the Effect Spore Ability.",未実装
+しんりょく,,"When this Pokemon has 1/3 or less of its maximum HP, rounded down, its offensive stat is multiplied by 1.5 while using a Grass-type attack.",未実装
+マイペース,,This Pokemon cannot be confused. Gaining this Ability while confused cures it. This Pokemon is immune to the effect of the Intimidate Ability.,未実装
+おやこあい,,"This Pokemon's damaging moves become multi-hit moves that hit twice. The second hit has its damage quartered. Does not affect Doom Desire, Dragon Darts, Dynamax Cannon, Endeavor, Explosion, Final Gambit, Fling, Future Sight, Ice Ball, Rollout, Self-Destruct, any multi-hit move, any move that has multiple targets, or any two-turn move.",未実装
+わるいてぐせ,,"If this Pokemon has no item and is hit by a contact move, it steals the attacker's item. This effect applies after all hits from a multi-hit move. This effect is prevented if the move had a secondary effect removed by the Sheer Force Ability.",未実装
+ものひろい,,"At the end of each turn, if this Pokemon is not holding an item and at least one adjacent Pokemon used an item during this turn, one of those Pokemon is selected at random and this Pokemon obtains that Pokemon's last used item. An item is not considered the last used if it was a popped Air Balloon, if the item was picked up by another Pokemon with this Ability, or if the item was lost to Bug Bite, Corrosive Gas, Covet, Incinerate, Knock Off, Pluck, or Thief. Items thrown with Fling can be picked up.",未実装
+かんつうドリル,,This Pokemon's contact moves ignore a target's protection and deal 1/4 the usual damage.,未実装
+フェアリースキン,,"This Pokemon's Normal-type moves become Fairy-type moves and have their power multiplied by 1.2. This effect comes after other effects that change a move's type, but before Ion Deluge and Electrify's effects.",未実装
+プラス,,"If an active ally has this Ability or the Minus Ability, this Pokemon's Special Attack is multiplied by 1.5.",未実装
+ポイズンヒール,,"If this Pokemon is poisoned, it restores 1/8 of its maximum HP, rounded down, at the end of each turn instead of losing HP.",未実装
+どくのトゲ,,30% chance a Pokemon making contact with this Pokemon will be poisoned.,未実装
+どくしゅ,,This Pokemon's contact moves have a 30% chance of poisoning. This effect comes after a move's inherent secondary effect chance.,未実装
+いたずらごころ,,"This Pokemon's non-damaging moves have their priority increased by 1. Opposing Dark-type Pokemon are immune to these moves, and any move called by these moves, if the resulting user of the move has this Ability.",未実装
+プレッシャー,,"If this Pokemon is the target of an opposing Pokemon's move, that move loses one additional PP. Imprison, Snatch, and Tera Blast also lose one additional PP when used by an opposing Pokemon, but Sticky Web does not.",未実装
+へんげんじざい,,"This Pokemon's type changes to match the type of the move it is about to use. This effect comes after all effects that change a move's type. This effect can only happen once per switch-in, and only if this Pokemon is not Terastallized.",未実装
+ヨガパワー,,This Pokemon's Attack is doubled.,未実装
+きよめのしお,,"This Pokemon cannot become affected by a non-volatile status condition or Yawn. If a Pokemon uses a Ghost-type attack against this Pokemon, that Pokemon's offensive stat is halved when calculating the damage to this Pokemon.",未実装
+じょおうのいげん,,Priority moves used by opposing Pokemon targeting this Pokemon or its allies are prevented from having an effect.,未実装
+クイックドロウ,,This Pokemon has a 30% chance to move first in its priority bracket with attacking moves.,未実装
+はやあし,,"If this Pokemon has a non-volatile status condition, its Speed is multiplied by 1.5. This Pokemon ignores the paralysis effect of halving Speed.",未実装
+あめうけざら,,"If Rain Dance is active, this Pokemon restores 1/16 of its maximum HP, rounded down, at the end of each turn. This effect is prevented if this Pokemon is holding a Utility Umbrella.",未実装
+レシーバー,,"This Pokemon copies the Ability of an ally that faints. Abilities that cannot be copied are As One, Battle Bond, Comatose, Commander, Disguise, Embody Aspect, Flower Gift, Forecast, Hunger Switch, Ice Face, Illusion, Imposter, Multitype, Neutralizing Gas, Poison Puppeteer, Power Construct, Power of Alchemy, Protosynthesis, Quark Drive, Receiver, RKS System, Schooling, Shields Down, Stance Change, Tera Shell, Tera Shift, Teraform Zero, Trace, Wonder Guard, Zen Mode, and Zero to Hero.",未実装
+すてみ,,This Pokemon's attacks with recoil or crash damage have their power multiplied by 1.2. Does not affect Struggle.,未実装
+フリーズスキン,,"This Pokemon's Normal-type moves become Ice-type moves and have their power multiplied by 1.2. This effect comes after other effects that change a move's type, but before Ion Deluge and Electrify's effects.",未実装
+さいせいりょく,,"This Pokemon restores 1/3 of its maximum HP, rounded down, when it switches out.",未実装
+じゅくせい,,"When this Pokemon eats certain Berries, the effects are doubled. Berries that restore HP or PP have the amount doubled, Berries that raise stat stages have the amount doubled, Berries that halve damage taken quarter it instead, and a Jaboca Berry or Rowap Berry has the attacker lose 1/4 of its maximum HP, rounded down.",未実装
+とうそうしん,,This Pokemon's attacks have their power multiplied by 1.25 against targets of the same gender or multiplied by 0.75 against targets of the opposite gender. There is no modifier if either this Pokemon or the target is genderless.,未実装
+いしあたま,,"This Pokemon does not take recoil damage, except Struggle. Does not affect Life Orb damage or crash damage.",未実装
+さめはだ,,"Pokemon making contact with this Pokemon lose 1/8 of their maximum HP, rounded down.",未実装
+すなのちから,,"If Sandstorm is active, this Pokemon's Ground-, Rock-, and Steel-type attacks have their power multiplied by 1.3. This Pokemon takes no damage from Sandstorm.",未実装
+すなかき,,"If Sandstorm is active, this Pokemon's Speed is doubled. This Pokemon takes no damage from Sandstorm.",未実装
+すなはき,,"When this Pokemon is hit by an attack, the effect of Sandstorm begins.",未実装
+すなおこし,,"On switch-in, this Pokemon summons Sandstorm.",未実装
+すながくれ,,"If Sandstorm is active, the accuracy of moves used against this Pokemon is multiplied by 0.8. This Pokemon takes no damage from Sandstorm.",未実装
+そうしょく,,This Pokemon is immune to Grass-type moves and raises its Attack by 1 stage when hit by a Grass-type move.,未実装
+きもったま,,This Pokemon can hit Ghost types with Normal- and Fighting-type moves. This Pokemon is immune to the effect of the Intimidate Ability.,未実装
+バリアフリー,,"On switch-in, the effects of Aurora Veil, Light Screen, and Reflect end for both sides.",未実装
+かげふみ,,"Prevents opposing Pokemon from choosing to switch out, unless they are holding a Shed Shell, are a Ghost type, or also have this Ability.",未実装
+きれあじ,,This Pokemon's slicing moves have their power multiplied by 1.5.,未実装
+だっぴ,,This Pokemon has a 33% chance to have its non-volatile status condition cured at the end of each turn.,未実装
+ちからずく,,"This Pokemon's attacks with secondary effects have their power multiplied by 1.3, but the secondary effects are removed. If a secondary effect was removed, it also removes the user's Life Orb recoil and Shell Bell recovery, and prevents the target's Anger Shell, Berserk, Color Change, Emergency Exit, Pickpocket, Wimp Out, Red Card, Eject Button, Kee Berry, and Maranga Berry from activating.",未実装
+シェルアーマー,,This Pokemon cannot be struck by a critical hit.,未実装
+りんぷん,,"This Pokemon is not affected by the secondary effect of another Pokemon's attack. Attacks with secondary effects that are prevented include those with a chance (even 100%) to paralyze, sleep, freeze, burn, poison, confuse, cause this Pokemon to flinch, cause this Pokemon's stat stages to be lowered, as well as Anchor Shot, Eerie Spell, Fling, Psychic Noise, Salt Cure, Spirit Shackle, Syrup Bomb, and Throat Chop. The effect of Sparkling Aria is prevented if this Pokemon is the only target. Secondary effects added by King's Rock, Razor Fang, and the Poison Touch, Stench, and Toxic Chain Abilities are also prevented against this Pokemon.",未実装
+スキルリンク,,This Pokemon's multi-hit attacks always hit the maximum number of times. Triple Kick and Triple Axel do not check accuracy for the second and third hits.,未実装
+ゆきかき,,"If Snow is active, this Pokemon's Speed is doubled.",未実装
+スナイパー,,"If this Pokemon strikes with a critical hit, the damage is multiplied by 1.5.",未実装
+ゆきがくれ,,"If Snow is active, the accuracy of moves used against this Pokemon is multiplied by 0.8.",未実装
+ゆきふらし,,"On switch-in, this Pokemon summons Snow.",未実装
+サンパワー,,"If Sunny Day is active, this Pokemon's Special Attack is multiplied by 1.5 and it loses 1/8 of its maximum HP, rounded down, at the end of each turn. These effects are prevented if the Pokemon is holding a Utility Umbrella.",未実装
+ハードロック,,This Pokemon receives 3/4 damage from supereffective attacks.,未実装
+ぼうおん,,"This Pokemon is immune to sound-based moves, unless it used the move.",未実装
+かそく,,This Pokemon's Speed is raised by 1 stage at the end of each full turn it has been on the field.,未実装
+とびだすハバネロ,,"If this Pokemon is hit by an attack, the attacker becomes burned.",未実装
+あとだし,,This Pokemon moves last among Pokemon using the same or greater priority moves.,未実装
+すじがねいり,,This Pokemon's moves cannot be redirected to a different target by any effect.,未実装
+じきゅうりょく,,This Pokemon's Defense is raised by 1 stage after it is damaged by a move.,未実装
+バトルスイッチ,,"If this Pokemon is an Aegislash, it changes to Blade Forme before using an attacking move, and changes to Shield Forme before using King's Shield.",未実装
+せいでんき,,30% chance a Pokemon making contact with this Pokemon will be paralyzed.,未実装
+ふくつのこころ,,"If this Pokemon flinches, its Speed is raised by 1 stage.",未実装
+あくしゅう,,This Pokemon's attacks without a chance to make the target flinch gain a 10% chance to make the target flinch.,未実装
+ねんちゃく,,"This Pokemon cannot lose its held item due to another Pokemon's Ability or attack, unless the attack knocks out this Pokemon. A Sticky Barb will be transferred to other Pokemon regardless of this Ability.",未実装
+がんじょうあご,,This Pokemon's bite-based attacks have their power multiplied by 1.5.,未実装
+がんじょう,,"If this Pokemon is at full HP, it survives one hit with at least 1 HP. OHKO moves fail when used against this Pokemon.",未実装
+きょううん,,This Pokemon's critical hit ratio is raised by 1 stage.,未実装
+かんろなミツ,,"On switch-in, this Pokemon lowers the evasiveness of opponents 1 stage. Once per battle.",未実装
+そうだいしょう,,"This Pokemon's moves have their power multiplied by 1+(X*0.1), where X is the total number of times any Pokemon has fainted on the user's side when this Ability became active, and X cannot be greater than 5.",未実装
+サーフテール,,"If Electric Terrain is active, this Pokemon's Speed is doubled.",未実装
+むしのしらせ,,"When this Pokemon has 1/3 or less of its maximum HP, rounded down, its offensive stat is multiplied by 1.5 while using a Bug-type attack.",未実装
+スイートベール,,"This Pokemon and its allies cannot fall asleep, but those already asleep do not wake up immediately. This Pokemon and its allies cannot use Rest successfully or become affected by Yawn, and those previously affected will not fall asleep.",未実装
+すいすい,,"If Rain Dance is active, this Pokemon's Speed is doubled. This effect is prevented if this Pokemon is holding a Utility Umbrella.",未実装
+きょうせい,,"If an ally uses its item, this Pokemon gives its item to that ally immediately. Does not activate if the ally's item was stolen or knocked off, or if the ally used an Eject Button or Eject Pack.",未実装
+シンクロ,,"If another Pokemon burns, paralyzes, poisons, or badly poisons this Pokemon, that Pokemon receives the same non-volatile status condition.",未実装
+ちどりあし,,This Pokemon's evasiveness is doubled as long as it is confused.,未実装
+テクニシャン,,"This Pokemon's moves of 60 power or less have their power multiplied by 1.5, including Struggle. This effect comes after a move's effect changes its own power.",未実装
+テレパシー,,This Pokemon does not take damage from attacks made by its allies.,未実装
+あついしぼう,,"If a Pokemon uses a Fire- or Ice-type attack against this Pokemon, that Pokemon's offensive stat is halved when calculating the damage to this Pokemon.",未実装
+げきりゅう,,"When this Pokemon has 1/3 or less of its maximum HP, rounded down, its offensive stat is multiplied by 1.5 while using a Water-type attack.",未実装
+かたいツメ,,This Pokemon's contact moves have their power multiplied by 1.3.,未実装
+どくげしょう,,"If this Pokemon is hit by a physical attack, Toxic Spikes are set on the opposing side.",未実装
+トレース,,"On switch-in, this Pokemon copies a random opposing Pokemon's Ability. Abilities that cannot be copied are As One, Battle Bond, Comatose, Commander, Disguise, Embody Aspect, Flower Gift, Forecast, Hunger Switch, Ice Face, Illusion, Imposter, Multitype, Neutralizing Gas, Poison Puppeteer, Power Construct, Power of Alchemy, Protosynthesis, Quark Drive, Receiver, RKS System, Schooling, Shields Down, Stance Change, Teraform Zero, Tera Shell, Tera Shift, Trace, Zen Mode, and Zero to Hero. If no opposing Pokemon has an Ability that can be copied, this Ability will activate as soon as one does.",未実装
+てんねん,,"This Pokemon ignores other Pokemon's Attack, Special Attack, and accuracy stat stages when taking damage, and ignores other Pokemon's Defense, Special Defense, and evasiveness stat stages when dealing damage.",未実装
+かるわざ,,"If this Pokemon loses its held item for any reason, its Speed is doubled as long as it remains active, has this Ability, and is not holding an item.",未実装
+きんちょうかん,,"While this Pokemon is active, it prevents opposing Pokemon from using their Berries. This Ability activates before hazards and other Abilities take effect.",未実装
+ふかしのこぶし,,"This Pokemon's contact moves ignore the target's protection, except Max Guard.",未実装
+ちくでん,,"This Pokemon is immune to Electric-type moves and restores 1/4 of its maximum HP, rounded down, when hit by an Electric-type move.",未実装
+さまようたましい,,"Pokemon making contact with this Pokemon have their Ability swapped with this one. Does not affect Pokemon with the Abilities As One, Battle Bond, Comatose, Commander, Disguise, Embody Aspect, Hunger Switch, Ice Face, Illusion, Multitype, Neutralizing Gas, Poison Puppeteer, Power Construct, Protosynthesis, Quark Drive, RKS System, Schooling, Shields Down, Stance Change, Tera Shell, Tera Shift, Teraform Zero, Wonder Guard, Zen Mode, or Zero to Hero.",未実装
+ちょすい,,"This Pokemon is immune to Water-type moves and restores 1/4 of its maximum HP, rounded down, when hit by a Water-type move.",未実装
+すいほう,,"This Pokemon's offensive stat is doubled while using a Water-type attack. If a Pokemon uses a Fire-type attack against this Pokemon, that Pokemon's offensive stat is halved when calculating the damage to this Pokemon. This Pokemon cannot be burned. Gaining this Ability while burned cures it.",未実装
+くだけるよろい,,"If a physical attack hits this Pokemon, its Defense is lowered by 1 stage and its Speed is raised by 2 stages.",未実装
+しろいけむり,,Prevents other Pokemon from lowering this Pokemon's stat stages.,未実装
+マイティチェンジ,,"If this Pokemon is a Palafin in Zero Form, switching out has it change to Hero Form.",未実装
