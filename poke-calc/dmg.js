@@ -23,12 +23,12 @@ async function loadCSV(path){
   if(!res.ok) throw new Error("CSV読み込み失敗: "+path+" ("+res.status+")");
   return parseCSV(await res.text());
 }
-function fillSelect(id, rows, labelKey="name", emptyLabel="未設定"){
-  const el=$(id); el.replaceChildren();
-  const opt=document.createElement("option"); opt.value=""; opt.textContent=emptyLabel; el.append(opt);
-  rows.forEach(row=>{const o=document.createElement("option");o.value=row[labelKey];o.textContent=row[labelKey];el.append(o);});
-}
+function fillSuggestions(id, rows){const list=$(id+"List");if(!list)return;list.replaceChildren();rows.forEach(row=>{const o=document.createElement("option");o.value=row.name;list.append(o);});}
 function findByName(rows,name){return rows.find(r=>r.name===name)||null;}
+function natureValue(id){return Number($(id).dataset.value||1);}
+function setNature(id,value){$(id).dataset.value=String(value);document.querySelectorAll('[data-nature="'+id+'"]').forEach(b=>b.classList.toggle("active",Number(b.dataset.value)===Number(value)));}
+function selectedPokemon(id){return findByName(state.pokemon,$(id).value.trim());}
+function selectedMove(){return findByName(state.moves,$("move").value.trim());}
 function numberInput(id,min,max){
   const el=$(id), n=Number(el.value);
   if(!Number.isInteger(n)||n<min||n>max) throw new Error(el.previousElementSibling?.textContent+"は"+min+"〜"+max+"で入力してください。");
@@ -164,15 +164,12 @@ function calculate(){
 async function init(){
   try{
     [state.pokemon,state.moves,state.abilities,state.items]=await Promise.all([loadCSV(DATA_FILES.pokemon),loadCSV(DATA_FILES.moves),loadCSV(DATA_FILES.abilities),loadCSV(DATA_FILES.items)]);
-    fillSelect("attacker",state.pokemon,"name","攻撃側を選択");
-    fillSelect("defender",state.pokemon,"name","防御側を選択");
-    fillSelect("move",state.moves,"name","技を選択");
-    fillSelect("attackerItem",state.items);fillSelect("defenderItem",state.items);
-    $("attacker").addEventListener("change",updateAbilities);$("defender").addEventListener("change",updateAbilities);
-    if(state.pokemon.length>0)$("attacker").selectedIndex=1;
-    if(state.pokemon.length>1)$("defender").selectedIndex=2;
-    if(state.moves.length>0)$("move").selectedIndex=1;
-    updateAbilities();$("calculate").addEventListener("click",calculate);
+    fillSuggestions("pokemon",state.pokemon);fillSuggestions("move",state.moves);fillSuggestions("item",state.items);
+    ["attacker","defender"].forEach(id=>$(id).addEventListener("input",updateAbilities));
+    ["attackEffort","hpEffort","defenseEffort"].forEach(id=>$(id).addEventListener("input",()=>$(id+"Value").textContent=$(id).value));
+    document.querySelectorAll("[data-nature]").forEach(b=>b.addEventListener("click",()=>setNature(b.dataset.nature,b.dataset.value)));
+    setNature("attackNature",1);setNature("defenseNature",1);
+    $("calculate").addEventListener("click",calculate);
   }catch(err){$("error").textContent=err.message||String(err);}
 }
 document.addEventListener("DOMContentLoaded",init);
