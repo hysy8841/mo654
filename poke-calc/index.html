@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokémon Champions ダメージ計算</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color-scheme:light dark}
+*{box-sizing:border-box}
+body{max-width:1100px;margin:0 auto;padding:20px;line-height:1.55}
+h1{font-size:1.5rem;margin:0 0 8px}
+.note{font-size:.9rem;opacity:.75;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.panel{border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:12px;padding:16px}
+label{display:block;margin:10px 0 4px;font-size:.92rem}
+select,button{font:inherit;width:100%;padding:9px;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:8px;background:transparent;color:inherit}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.checks label{display:flex;align-items:center;gap:7px;margin:0}
+.checks input{width:auto}
+button{margin-top:16px;background:#2878d0;color:white;border:0;cursor:pointer}
+.result{margin-top:16px}
+.damage{font-size:1.5rem;font-weight:700}
+.muted{opacity:.7;font-size:.88rem}
+ul{padding-left:1.3rem}
+#error{color:#e66;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>Pokémon Champions ダメージ計算</h1>
+<p class="note">初期プロトタイプです。CSVの能力値をそのまま計算に使用します。レベル・SP・性格などの育成補正と、ゲーム固有仕様はまだ反映していません。</p>
+
+<div class="grid">
+<section class="panel">
+<h2>攻撃側</h2>
+<label for="attacker">ポケモン</label><select id="attacker"></select>
+<label for="attackerItem">持ち物</label><select id="attackerItem"></select>
+<div class="checks">
+<label><input id="attackerAbilityOn" type="checkbox" checked> 特性を有効</label>
+<label><input id="attackerItemOn" type="checkbox" checked> 持ち物を有効</label>
+</div>
+</section>
+<section class="panel">
+<h2>防御側</h2>
+<label for="defender">ポケモン</label><select id="defender"></select>
+<label for="defenderItem">持ち物</label><select id="defenderItem"></select>
+<div class="checks">
+<label><input id="defenderAbilityOn" type="checkbox" checked> 特性を有効</label>
+<label><input id="defenderItemOn" type="checkbox" checked> 持ち物を有効</label>
+</div>
+</section>
+<section class="panel">
+<h2>技</h2>
+<label for="move">使用する技</label><select id="move"></select>
+<div class="checks">
+<label><input id="moveEffectOn" type="checkbox" checked> 技の効果を有効</label>
+</div>
+<button id="calculate">ダメージ計算</button>
+</section>
+<section class="panel result" aria-live="polite">
+<h2>計算結果</h2>
+<div id="damage" class="damage">---</div>
+<div id="detail" class="muted">ポケモンと技を選択してください。</div>
+<h3>効果ログ</h3>
+<ul id="logs"><li>まだ計算していません。</li></ul>
+<div id="error" role="alert"></div>
+</section>
+</div>
+<script src="./dmg.js" defer></script>
+</body>
+</html>
