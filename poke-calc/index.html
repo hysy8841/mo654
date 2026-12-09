@@ -6,72 +6,64 @@
 <title>Pokémon Champions ダメージ計算</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color-scheme:light dark}
-*{box-sizing:border-box}
-body{max-width:1100px;margin:0 auto;padding:20px;line-height:1.55}
-h1{font-size:1.5rem;margin:0 0 8px}
-h2{font-size:1.15rem;margin:0 0 12px}
-h3{font-size:1rem}
-.note,.muted{font-size:.88rem;opacity:.75}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+*{box-sizing:border-box}body{max-width:1000px;margin:0 auto;padding:18px;line-height:1.55}
+h1{font-size:1.45rem;margin:0 0 8px}h2{font-size:1.12rem;margin:0 0 12px}
+.note,.muted{font-size:.88rem;opacity:.75}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .panel{border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:12px;padding:16px}
-label{display:block;margin:10px 0 4px;font-size:.92rem}
+label{display:block;margin:10px 0 4px;font-size:.9rem}
 input,select,button{font:inherit;width:100%;padding:9px;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:8px;background:transparent;color:inherit}
-input[type=number]{max-width:100%}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.checks label{display:flex;align-items:center;gap:7px}
-.checks input{width:auto}
-button{margin-top:16px;background:#2878d0;color:white;border:0;cursor:pointer}
-.result{margin-top:16px}
-.damage{font-size:1.5rem;font-weight:700}
-ul{padding-left:1.3rem}
-#error{color:#e66;white-space:pre-wrap}
+input[type=range]{padding:0;accent-color:#2878d0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.range-value{font-size:.88rem;text-align:right}.nature{display:flex;gap:6px}.nature button{margin:0;padding:7px}.nature button.active{background:#2878d0;color:white}
+.checks label{display:flex;align-items:center;gap:7px}.checks input{width:auto}
+button.primary{margin-top:16px;background:#2878d0;color:white;border:0;cursor:pointer}
+.result{margin-top:14px}.damage{font-size:1.5rem;font-weight:700}ul{padding-left:1.3rem}#error{color:#e66;white-space:pre-wrap}
 </style>
 </head>
 <body>
 <h1>Pokémon Champions ダメージ計算</h1>
-<p class="note">Pokémon Championsのレベル50・個体値31固定の仕様に対応。努力値欄には能力ポイント（各0〜32）を入力します。</p>
+<p class="note">能力ポイントは各スライダーで0〜32に設定します。技の使用能力に応じてAC・BDが自動で切り替わります。</p>
 <div class="grid">
 <section class="panel">
 <h2>攻撃側</h2>
-<label for="attacker">ポケモン名</label><select id="attacker"></select>
+<label for="attacker">ポケモン</label><input id="attacker" list="pokemonList" autocomplete="off" placeholder="ポケモン名を入力"><datalist id="pokemonList"></datalist>
+<label for="move">技名</label><input id="move" list="moveList" autocomplete="off" placeholder="技名を入力"><datalist id="moveList"></datalist>
 <div class="row">
-<div><label for="attackKind">使用能力</label><select id="attackKind"><option value="physical">攻撃</option><option value="special">特攻</option></select></div>
-<div><label for="attackEffort">努力値 / 能力ポイント (0〜32)</label><input id="attackEffort" type="number" min="0" max="32" value="32"></div>
+<div><label for="attackEffort">AC努力値 <output id="attackEffortValue">32</output></label><input id="attackEffort" type="range" min="0" max="32" value="32"></div>
+<div><label>AC性格補正</label><div class="nature"><button type="button" data-nature="attackNature" data-value="0.9">0.9</button><button type="button" data-nature="attackNature" data-value="1">1.0</button><button type="button" data-nature="attackNature" data-value="1.1">1.1</button></div></div>
 </div>
-<label for="attackNature">性格補正</label><select id="attackNature"><option value="0.9">0.9</option><option value="1" selected>1.0</option><option value="1.1">1.1</option></select>
-<label for="attackerAbility">特性（abil1〜abil3）</label><select id="attackerAbility"></select>
-<label for="attackerItem">持ち物</label><select id="attackerItem"></select>
+<div class="row">
+<div><label for="attackerAbility">特性</label><select id="attackerAbility"></select></div>
+<div><label for="attackerItem">持ち物</label><input id="attackerItem" list="itemList" autocomplete="off" placeholder="持ち物を入力"></div>
+</div>
 <div class="checks"><label><input id="attackerAbilityOn" type="checkbox" checked> 特性を有効</label><label><input id="attackerItemOn" type="checkbox" checked> 持ち物を有効</label></div>
 </section>
 <section class="panel">
 <h2>防御側</h2>
-<label for="defender">ポケモン名</label><select id="defender"></select>
-<label for="hpEffort">HP努力値 (0〜32)</label><input id="hpEffort" type="number" min="0" max="32" value="32">
+<label for="defender">ポケモン</label><input id="defender" list="pokemonList" autocomplete="off" placeholder="ポケモン名を入力">
 <div class="row">
-<div><label for="defenseKind">受ける能力</label><select id="defenseKind"><option value="physical">防御</option><option value="special">特防</option></select></div>
-<div><label for="defenseEffort">努力値 (0〜32)</label><input id="defenseEffort" type="number" min="0" max="32" value="32"></div>
+<div><label for="hpEffort">H努力値 <output id="hpEffortValue">32</output></label><input id="hpEffort" type="range" min="0" max="32" value="32"></div>
+<div><label for="defenseEffort">BD努力値 <output id="defenseEffortValue">32</output></label><input id="defenseEffort" type="range" min="0" max="32" value="32"></div>
 </div>
-<label for="defenseNature">性格補正</label><select id="defenseNature"><option value="0.9">0.9</option><option value="1" selected>1.0</option><option value="1.1">1.1</option></select>
-<label for="defenderAbility">特性（abil1〜abil3）</label><select id="defenderAbility"></select>
-<label for="defenderItem">持ち物</label><select id="defenderItem"></select>
+<div><label>BD性格補正</label><div class="nature"><button type="button" data-nature="defenseNature" data-value="0.9">0.9</button><button type="button" data-nature="defenseNature" data-value="1">1.0</button><button type="button" data-nature="defenseNature" data-value="1.1">1.1</button></div></div>
+<div class="row">
+<div><label for="defenderAbility">特性</label><select id="defenderAbility"></select></div>
+<div><label for="defenderItem">持ち物</label><input id="defenderItem" list="itemList" autocomplete="off" placeholder="持ち物を入力"></div>
+</div>
 <div class="checks"><label><input id="defenderAbilityOn" type="checkbox" checked> 特性を有効</label><label><input id="defenderItemOn" type="checkbox" checked> 持ち物を有効</label></div>
+<label for="wall">壁</label><select id="wall"><option value="none">なし</option><option value="physical">物理</option><option value="special">特殊</option><option value="both">両壁</option></select>
 </section>
 <section class="panel">
-<h2>技・戦場</h2>
-<label for="move">使用技</label><select id="move"></select>
-<div class="checks"><label><input id="moveEffectOn" type="checkbox" checked> 技の効果を有効</label></div>
+<h2>場の状態</h2>
 <label for="weather">天候</label><select id="weather"><option value="none">無</option><option value="sun">晴</option><option value="rain">雨</option><option value="snow">雪</option><option value="sand">砂</option></select>
 <label for="field">フィールド</label><select id="field"><option value="none">なし</option><option value="electric">エレキ</option><option value="grassy">グラス</option><option value="psychic">サイコ</option><option value="misty">ミスト</option></select>
-<label for="wall">壁</label><select id="wall"><option value="none">なし</option><option value="physical">物理</option><option value="special">特殊</option><option value="both">両壁</option></select>
-<button id="calculate">ダメージ計算</button>
+<button class="primary" id="calculate">ダメージ計算</button>
 </section>
 <section class="panel result" aria-live="polite">
-<h2>計算結果</h2>
-<div id="damage" class="damage">---</div>
-<div id="detail" class="muted">ポケモンと技を選択してください。</div>
-<h3>効果ログ</h3><ul id="logs"><li>まだ計算していません。</li></ul>
-<div id="error" role="alert"></div>
+<h2>計算結果</h2><div id="damage" class="damage">---</div><div id="detail" class="muted">ポケモンと技を入力してください。</div>
+<h3>効果ログ</h3><ul id="logs"><li>まだ計算していません。</li></ul><div id="error" role="alert"></div>
 </section>
 </div>
+<datalist id="itemList"></datalist>
 <script src="./dmg.js" defer></script>
 </body></html>
