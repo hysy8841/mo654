@@ -47,18 +47,13 @@ function fillAbilitySelect(id,row){
   names.forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;el.append(o);});
   if(names.length) el.value=names[0];
 }
-function selectedPokemon(id){return findByName(state.pokemon,$(id).value);}
-function updateAbilities(){
-  fillAbilitySelect("attackerAbility",selectedPokemon("attacker"));
-  fillAbilitySelect("defenderAbility",selectedPokemon("defender"));
-}
 function makePokemon(row,side){
   const atkEff=side==="attacker"?numberInput("attackEffort",0,32):0;
   const hpEff=side==="defender"?numberInput("hpEffort",0,32):0;
   const defEff=side==="defender"?numberInput("defenseEffort",0,32):0;
-  const atkNature=side==="attacker"?Number($("attackNature").value):1;
-  const defNature=side==="defender"?Number($("defenseNature").value):1;
-  const attackKind=$("attackKind").value, defenseKind=$("defenseKind").value;
+  const atkNature=side==="attacker"?natureValue("attackNature"):1;
+  const defNature=side==="defender"?natureValue("defenseNature"):1;
+  const move=selectedMove(); const attackKind=move?.attackStat==="C"?"special":"physical", defenseKind=move?.defenseStat==="D"?"special":"physical";
   return {
     pokemon:row.name,type1:row.type1,type2:row.type2||"",
     hp:calcStat(row.h,hpEff,1,true),maxHp:calcStat(row.h,hpEff,1,true),hpRate:1,
@@ -116,7 +111,7 @@ function applyBattleConditions(ctx){
   const type=ctx.move.type, category=ctx.move.category;
   if(ctx.weather==="sun"){if(type==="ほのお")ctx.damage.weatherMultiplier*=1.5;if(type==="みず")ctx.damage.weatherMultiplier*=.5;}
   if(ctx.weather==="rain"){if(type==="みず")ctx.damage.weatherMultiplier*=1.5;if(type==="ほのお")ctx.damage.weatherMultiplier*=.5;}
-  if(ctx.weather==="snow"&&ctx.defender.type1==="こおり"&&category==="physical")ctx.damage.weatherMultiplier*=1.5;
+  if(ctx.weather==="snow"&&[ctx.defender.type1,ctx.defender.type2].includes("こおり")&&category==="physical")ctx.damage.weatherMultiplier*=1.5;
   if(ctx.weather==="sand"&&[ctx.defender.type1,ctx.defender.type2].includes("いわ")&&category==="special")ctx.damage.weatherMultiplier*=1.5;
   if(ctx.field==="electric"&&type==="でんき")ctx.damage.fieldMultiplier*=1.3;
   if(ctx.field==="grassy"&&type==="くさ")ctx.damage.fieldMultiplier*=1.3;
@@ -129,7 +124,7 @@ function calculateDamage(ctx){
   const move=ctx.move,atk=ctx.attacker,def=ctx.defender;
   if(move.category==="status"||move.power<=0)return {min:0,max:0,effectiveness:1};
   if(def.damageImmunity.includes(move.type))return {min:0,max:0,effectiveness:0};
-  const physical=move.category==="physical";
+  const physical=move.attackStat==="A";
   const attack=(physical?atk.attack:atk.specialAttack)*(physical?atk.attackMultiplier:atk.specialAttackMultiplier);
   const defense=(physical?def.defense:def.specialDefense)*(physical?def.defenseMultiplier:def.specialDefenseMultiplier);
   const effectiveness=typeEffectiveness(move.type,def);
@@ -141,15 +136,15 @@ function calculateDamage(ctx){
 function calculate(){
   $("error").textContent="";
   try{
-    const attackerRow=selectedPokemon("attacker"),defenderRow=selectedPokemon("defender"),move=findByName(state.moves,$("move").value);
+    const attackerRow=selectedPokemon("attacker"),defenderRow=selectedPokemon("defender"),move=selectedMove();
     if(!attackerRow||!defenderRow||!move)throw new Error("攻撃側・防御側・技を選択してください。");
     const attacker=makePokemon(attackerRow,"attacker"),defender=makePokemon(defenderRow,"defender");
-    const ctx=createContext(attacker,defender,move);
+    move.category=move.attackStat==="A"?"physical":"special";\n    const ctx=createContext(attacker,defender,move);
     if($("moveEffectOn").checked)runEffect(move.effect,ctx);
     applyAbility(ctx,$("attackerAbility").value,"attacker",$("attackerAbilityOn").checked);
     applyAbility(ctx,$("defenderAbility").value,"defender",$("defenderAbilityOn").checked);
-    applyItem(ctx,$("attackerItem").value,"attacker",$("attackerItemOn").checked);
-    applyItem(ctx,$("defenderItem").value,"defender",$("defenderItemOn").checked);
+    applyItem(ctx,$("attackerItem").value.trim(),"attacker",$("attackerItemOn").checked);
+    applyItem(ctx,$("defenderItem").value.trim(),"defender",$("defenderItemOn").checked);
     applyBattleConditions(ctx);
     const result=calculateDamage(ctx);
     $("damage").textContent=result.min+"〜"+result.max+" ダメージ";
@@ -157,7 +152,7 @@ function calculate(){
     $("detail").textContent="防御側HP "+defender.maxHp+" / ダメージ割合 "+pct+" / タイプ相性 "+result.effectiveness+"倍";
     const logs=ctx.logs.slice();
     if(result.effectiveness===0)logs.push("技は無効です。");else logs.push("タイプ相性："+result.effectiveness+"倍");
-    logs.push("実数値：攻撃側 "+(move.category==="physical"?attacker.attack:attacker.specialAttack)+" / 防御側 "+(move.category==="physical"?defender.defense:defender.specialDefense));
+    logs.push("実数値：攻撃側 "+(move.attackStat==="A"?attacker.attack:attacker.specialAttack)+" / 防御側 "+(move.defenseStat==="B"?defender.defense:defender.specialDefense));
     if(ctx.weather!=="none")logs.push("天候："+$("weather").selectedOptions[0].textContent);
     if(ctx.field!=="none")logs.push("フィールド："+$("field").selectedOptions[0].textContent);
     if(ctx.wall!=="none")logs.push("壁："+$("wall").selectedOptions[0].textContent);
