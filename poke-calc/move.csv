@@ -1,7 +1,7 @@
-name,type,category,power,accuracy,effect
-かえんほうしゃ,ほのお,special,90,100,"ctx.logs.push('かえんほうしゃ：追加効果の個別処理は未実装');"
-１０まんボルト,でんき,special,90,100,
-じしん,じめん,physical,100,100,
-なみのり,みず,special,90,100,
-インファイト,かくとう,physical,120,100,"ctx.attacker.defenseMultiplier *= 1; ctx.logs.push('インファイト：能力低下処理は今後追加');"
-まもる,ノーマル,status,0,100,
+name,type,attackStat,defenseStat,power,accuracy,effect
+かえんほうしゃ,ほのお,C,D,90,100,"ctx.logs.push('かえんほうしゃ：追加効果の個別処理は未実装');"
+１０まんボルト,でんき,C,D,90,100,
+じしん,じめん,A,B,100,100,
+なみのり,みず,C,D,90,100,
+インファイト,かくとう,A,B,120,100,"ctx.attacker.defenseMultiplier *= 1; ctx.logs.push('インファイト：能力低下処理は今後追加');"
+まもる,ノーマル,A,B,0,100,
