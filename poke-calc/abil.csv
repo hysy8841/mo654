@@ -1,0 +1,7 @@
+name,effect
+もうか,"if (ctx.effectTarget.hpRate <= 1/3 && ctx.move.type === 'ほのお') { ctx.move.powerMultiplier *= 1.5; ctx.logs.push('もうか：HPが1/3以下のため、ほのお技の威力1.5倍'); }"
+せいでんき,"ctx.logs.push('せいでんき：接触時の追加効果は未実装');"
+さめはだ,"ctx.logs.push('さめはだ：接触時の追加効果は未実装');"
+ふゆう,"ctx.effectTarget.damageImmunity.push('じめん'); ctx.logs.push('ふゆう：じめん技を無効化');"
+のろわれボディ,"ctx.logs.push('のろわれボディ：追加効果は未実装');"
+ちからもち,"ctx.effectTarget.attackMultiplier *= 2; ctx.logs.push('ちからもち：攻撃2倍');"
