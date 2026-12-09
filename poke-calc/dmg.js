@@ -2,7 +2,7 @@
 
 const DATA_FILES = { pokemon:"./poke.csv", moves:"./move.csv", abilities:"./abil.csv", items:"./item.csv" };
 const $ = id => document.getElementById(id);
-const state = { pokemon:[], moves:[], abilities:[], items:[] };
+const state = { pokemon:[], moves:[], abilities:[], items:[], attackNature:1, defenseNature:1 };
 
 function parseCSV(text) {
   const rows=[]; let row=[], cell="", quoted=false;
@@ -25,8 +25,8 @@ async function loadCSV(path){
 }
 function fillSuggestions(id, rows){const list=$(id+"List");if(!list)return;list.replaceChildren();rows.forEach(row=>{const o=document.createElement("option");o.value=row.name;list.append(o);});}
 function findByName(rows,name){return rows.find(r=>r.name===name)||null;}
-function natureValue(id){return Number($(id).dataset.value||1);}
-function setNature(id,value){$(id).dataset.value=String(value);document.querySelectorAll('[data-nature="'+id+'"]').forEach(b=>b.classList.toggle("active",Number(b.dataset.value)===Number(value)));}
+function natureValue(id){return Number(state[id]||1);}
+function setNature(id,value){state[id]=Number(value);document.querySelectorAll('[data-nature="'+id+'"]').forEach(b=>b.classList.toggle("active",Number(b.dataset.value)===Number(value)));}
 function selectedPokemon(id){return findByName(state.pokemon,$(id).value.trim());}
 function selectedMove(){return findByName(state.moves,$("move").value.trim());}
 function numberInput(id,min,max){
@@ -47,6 +47,7 @@ function fillAbilitySelect(id,row){
   names.forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;el.append(o);});
   if(names.length) el.value=names[0];
 }
+function updateAbilities(){fillAbilitySelect("attackerAbility",selectedPokemon("attacker"));fillAbilitySelect("defenderAbility",selectedPokemon("defender"));}
 function makePokemon(row,side){
   const atkEff=side==="attacker"?numberInput("attackEffort",0,32):0;
   const hpEff=side==="defender"?numberInput("hpEffort",0,32):0;
@@ -139,8 +140,10 @@ function calculate(){
     const attackerRow=selectedPokemon("attacker"),defenderRow=selectedPokemon("defender"),move=selectedMove();
     if(!attackerRow||!defenderRow||!move)throw new Error("攻撃側・防御側・技を選択してください。");
     const attacker=makePokemon(attackerRow,"attacker"),defender=makePokemon(defenderRow,"defender");
-    move.category=move.attackStat==="A"?"physical":"special";\n    const ctx=createContext(attacker,defender,move);
-    if($("moveEffectOn").checked)runEffect(move.effect,ctx);
+    move.category=move.attackStat==="A"?"physical":move.attackStat==="C"?"special":"status";
+    if(move.calcStatus==="個別計算未対応")throw new Error("この技は個別計算に未対応です。");
+    const ctx=createContext(attacker,defender,move);
+    
     applyAbility(ctx,$("attackerAbility").value,"attacker",$("attackerAbilityOn").checked);
     applyAbility(ctx,$("defenderAbility").value,"defender",$("defenderAbilityOn").checked);
     applyItem(ctx,$("attackerItem").value.trim(),"attacker",$("attackerItemOn").checked);
