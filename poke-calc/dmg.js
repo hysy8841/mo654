@@ -2,7 +2,7 @@
 
 const DATA_FILES = { pokemon:"./poke.csv", moves:"./move.csv", abilities:"./abil.csv", items:"./item.csv" };
 const $ = id => document.getElementById(id);
-const state = { pokemon:[], moves:[], abilities:[], items:[], attackNature:1, defenseNature:1, conditions:{weather:"none",field:"none",wall:"none"}, box:[] };
+const state = { pokemon:[], moves:[], abilities:[], items:[], attackNature:1, defenseNature:1, attackStage:0, defenseStage:0, conditions:{weather:"none",field:"none",wall:"none"}, box:[] };
 
 function parseCSV(text) {
   const rows=[]; let row=[], cell="", quoted=false;
@@ -160,8 +160,8 @@ function makePokemon(row,side){
 }
 function createContext(attacker,defender,move){
  return {
-  attacker:{...attacker,attackMultiplier:1,defenseMultiplier:1,specialAttackMultiplier:1,specialDefenseMultiplier:1},
-  defender:{...defender,attackMultiplier:1,defenseMultiplier:1,specialAttackMultiplier:1,specialDefenseMultiplier:1},
+  attacker:{...attacker,attackStage:state.attackStage,attackMultiplier:1,defenseMultiplier:1,specialAttackMultiplier:1,specialDefenseMultiplier:1},
+  defender:{...defender,defenseStage:state.defenseStage,attackMultiplier:1,defenseMultiplier:1,specialAttackMultiplier:1,specialDefenseMultiplier:1},
   move:{...move,power:Number(move.power),powerMultiplier:1,damageMultiplier:1},
   damage:{typeMultiplier:1,weatherMultiplier:1,fieldMultiplier:1,abilityMultiplier:1,itemMultiplier:1,otherMultiplier:1},
   weather:state.conditions.weather,field:state.conditions.field,wall:state.conditions.wall,logs:[],effectTarget:null,typeEffectiveness
@@ -169,13 +169,31 @@ function createContext(attacker,defender,move){
 }
 function runEffect(source,ctx){if(source&&source.trim()) new Function("ctx",source)(ctx);}
 function effectLog(ctx,text){ctx.logs.push(text);}
+function stageMultiplier(stage){
+ const n=Math.max(-6,Math.min(6,Number(stage)||0));
+ return n>=0?(2+n)/2:2/(2-n);
+}
+function updateStageControls(){
+ for(const [key,label] of [["attackStage","attackStageValue"],["defenseStage","defenseStageValue"]]){
+  const value=state[key];
+  $(label).textContent=(value>0?"+":"")+value;
+  const prefix=key==="attackStage"?"attack":"defense";
+  $(prefix+"StageDown").disabled=value<=-6;
+  $(prefix+"StageUp").disabled=value>=6;
+ }
+}
+function changeStage(key,delta){
+ state[key]=Math.max(-6,Math.min(6,state[key]+delta));
+ updateStageControls();
+ autoCalculate();
+}
 function applyAbility(ctx,abilityName,side,enabled){
  if(!enabled||!abilityName)return;
  const entry=findByName(state.abilities,abilityName);if(!entry)return;
  ctx.effectTarget=ctx[side];
  const before=ctx.logs.length;
  runEffect(entry.effect,ctx);
- if(ctx.logs.length===before)effectLog(ctx,"特性「"+abilityName+"」：この効果はまだ計算に未対応です");
+
 }
 function applyItem(ctx,itemName,side,enabled){
  if(!enabled||!itemName)return;
@@ -183,7 +201,7 @@ function applyItem(ctx,itemName,side,enabled){
  ctx.effectTarget=ctx[side];
  const before=ctx.logs.length;
  runEffect(entry.effect,ctx);
- if(ctx.logs.length===before)effectLog(ctx,"持ち物「"+itemName+"」：この効果はまだ計算に未対応です");
+
 }
 function typeEffectiveness(moveType,defender){
   const chart={
@@ -226,8 +244,8 @@ function calculateDamage(ctx){
   if(move.category==="status"||move.power<=0)return {min:0,max:0,effectiveness:1};
   if(def.damageImmunity.includes(move.type))return {min:0,max:0,effectiveness:0};
   const physical=move.attackStat==="A";
-  const attack=(physical?atk.attack:atk.specialAttack)*(physical?atk.attackMultiplier:atk.specialAttackMultiplier);
-  const defense=(physical?def.defense:def.specialDefense)*(physical?def.defenseMultiplier:def.specialDefenseMultiplier);
+  const attack=(physical?atk.attack:atk.specialAttack)*(physical?atk.attackMultiplier:atk.specialAttackMultiplier)*stageMultiplier(atk.attackStage);
+  const defense=(physical?def.defense:def.specialDefense)*(physical?def.defenseMultiplier:def.specialDefenseMultiplier)*stageMultiplier(def.defenseStage);
   const effectiveness=typeEffectiveness(move.type,def);
   const stab=[atk.type1,atk.type2].includes(move.type)?(atk.stabMultiplier||1.5):1;
   const fixed=Math.floor((Math.floor(2*50/5+2)*move.power*move.powerMultiplier*attack/Math.max(1,defense))/50+2);
@@ -295,6 +313,11 @@ async function init(){
   document.querySelectorAll("[data-condition] button").forEach(b=>b.addEventListener("click",()=>{setCondition(b.closest("[data-condition]").dataset.condition,b.dataset.value);autoCalculate();}));
   ["attackerAbility","defenderAbility","attackerAbilityOn","defenderAbilityOn","attackerItemOn","defenderItemOn"].forEach(id=>$(id).addEventListener("change",autoCalculate));
   setNature("attackNature",1);setNature("defenseNature",1);
+  $("attackStageDown").addEventListener("click",()=>changeStage("attackStage",-1));
+  $("attackStageUp").addEventListener("click",()=>changeStage("attackStage",1));
+  $("defenseStageDown").addEventListener("click",()=>changeStage("defenseStage",-1));
+  $("defenseStageUp").addEventListener("click",()=>changeStage("defenseStage",1));
+  updateStageControls();
   setCondition("weather","none");setCondition("field","none");setCondition("wall","none");
   updateEffortLabels();updateAbilities();updateStatDisplays();
  }catch(err){$("error").textContent=err.message||String(err);}
