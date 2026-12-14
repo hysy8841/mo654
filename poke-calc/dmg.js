@@ -290,8 +290,14 @@ function calculate(){
       ["hpCertain",Math.max(0,minDamage)],
       ["hpBefore",Math.max(0,maxHp-currentHp)]
     ];
-    hpParts.forEach(([id,value])=>{$(id).style.width=(maxHp>0?value/maxHp*100:0)+"%";});
+    hpParts.forEach(([id,value])=>{
+      const segment=$(id),width=maxHp>0?value/maxHp*100:0;
+      segment.style.width=width+"%";
+      segment.style.flex="0 0 "+width+"%";
+    });
     hpBar.hidden=!(maxHp>0);hpLegend.hidden=!(maxHp>0);
+    hpBar.style.display=maxHp>0?"flex":"none";
+    hpLegend.style.display=maxHp>0?"flex":"none";
     hpBar.setAttribute("aria-label","確定残HP "+Math.max(0,currentHp-maxDamage)+"、乱数部分 "+Math.max(0,maxDamage-minDamage)+"、確定ダメージ "+minDamage+"、元々失われているHP "+Math.max(0,maxHp-currentHp));
     const pct=defender.maxHp?(result.min/defender.maxHp*100).toFixed(1)+"〜"+(result.max/defender.maxHp*100).toFixed(1)+"%":"-";
     $("detail").textContent="防御側HP "+defender.maxHp+" / ダメージ割合 "+pct+" / タイプ相性 "+result.effectiveness+"倍";
