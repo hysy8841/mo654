@@ -27,15 +27,18 @@ function fillSuggestions(id, rows){const list=$(id+"List");if(!list)return;list.
 function findByName(rows,name){return rows.find(r=>r.name===name)||null;}
 function boxEntry(name){return state.box.find(p=>p.nickname===name)||null;}
 function findPokemon(name){const p=boxEntry(name);return findByName(state.pokemon,p?p.species:name);}
+function normalizeKana(value){
+ return String(value??"").normalize("NFKC").toLocaleLowerCase("ja").replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60));
+}
 function setupSuggestions(inputId,listId,getItems,onChoose){
  const input=$(inputId),list=$(listId);
  if(!input||!list)return;
  const hide=()=>{list.hidden=true;list.replaceChildren();};
  const show=()=>{
-  const q=input.value.trim().toLocaleLowerCase("ja");
+  const q=normalizeKana(input.value.trim());
   let items=[];
   try{
-   items=getItems().filter(x=>String(x.label??"").toLocaleLowerCase("ja").includes(q)).slice(0,30);
+   items=getItems().filter(x=>normalizeKana(x.label).includes(q)).slice(0,30);
   }catch(error){console.error("サジェスト生成エラー:",error);hide();return;}
   list.replaceChildren();
   items.forEach(item=>{
