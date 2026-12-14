@@ -2,7 +2,7 @@
 
 const DATA_FILES = { pokemon:"./poke.csv", moves:"./move.csv", abilities:"./abil.csv", items:"./item.csv" };
 const $ = id => document.getElementById(id);
-const state = { pokemon:[], moves:[], abilities:[], items:[], attackNature:1, defenseNature:1, attackStage:0, defenseStage:0, currentHpMax:null, conditions:{weather:"none",field:"none",wall:"none"}, box:[], megaForm:{attacker:0,defender:0}, abilityMemory:{attacker:"",defender:""} };
+const state = { pokemon:[], moves:[], abilities:[], items:[], attackNature:1, defenseNature:1, attackStage:0, defenseStage:0, currentHpMax:null, conditions:{weather:"none",field:"none",wall:"none"}, box:[], megaForm:{attacker:0,defender:0}, abilityMemory:{attacker:"",defender:""}, combatants:{attacker:null,defender:null}, lastMove:"" };
 
 function parseCSV(text) {
   const rows=[]; let row=[], cell="", quoted=false;
@@ -144,25 +144,70 @@ function toggleHpDisplay(){
  autoCalculate();
 }
 function applyBoxEntry(side,p){
- const effort=k=>Number(p.stats?.[k]||0),stat=side==="attacker"?(selectedMove()?.attackStat||"A"):(selectedMove()?.defenseStat||"B");
- if(side==="attacker"){$("attackEffort").value=effort(stat);setNature("attackNature",p.nature?.[1]===stat?1.1:p.nature?.[2]===stat?0.9:1);$("attackerItem").value=p.item||"";}
- else{$("hpEffort").value=effort("H");$("defenseEffort").value=effort(stat);setNature("defenseNature",p.nature?.[1]===stat?1.1:p.nature?.[2]===stat?0.9:1);$("defenderItem").value=p.item||"";}
- updateEffortLabels();updateStatDisplays();
+ const stat=side==="attacker"?(selectedMove()?.attackStat||"A"):(selectedMove()?.defenseStat||"B");
+ if(side==="attacker"){setNature("attackNature",p.nature?.[1]===stat?1.1:p.nature?.[2]===stat?0.9:1);$("attackerItem").value=p.item||"";}
+ else{setNature("defenseNature",p.nature?.[1]===stat?1.1:p.nature?.[2]===stat?0.9:1);$("defenderItem").value=p.item||"";}
  const aid=side==="attacker"?"attackerAbility":"defenderAbility";
  if(p.ability&&[...$(aid).options].some(o=>o.value===p.ability))$(aid).value=p.ability;
 }
+function combatantKey(side){return $(side).value.trim();}
+function makeCombatantProfile(side){
+ const p=boxEntry(combatantKey(side)),stats={H:32,A:32,B:32,C:32,D:32,S:32};
+ if(p)for(const k of Object.keys(stats))if(Number.isFinite(Number(p.stats?.[k])))stats[k]=Math.max(0,Math.min(32,Number(p.stats[k])));
+ return {key:combatantKey(side),move:$("move").value.trim(),stats};
+}
+function ensureCombatantProfiles(){
+ for(const side of ["attacker","defender"]){
+  if(!state.combatants[side]||state.combatants[side].key!==combatantKey(side))state.combatants[side]=makeCombatantProfile(side);
+  if(!state.combatants[side].move)state.combatants[side].move=$("move").value.trim();
+ }
+ state.lastMove=$("move").value.trim();
+}
+function captureCombatantProfile(side,moveName=state.lastMove){
+ const profile=state.combatants[side];if(!profile)return;
+ if(side==="attacker"){
+  const move=findByName(state.moves,moveName),stat=move?.attackStat==="C"?"C":"A";
+  profile.stats[stat]=Number($("attackEffort").value);
+ }else{
+  const move=findByName(state.moves,moveName),stat=move?.defenseStat==="D"?"D":"B";
+  profile.stats.H=Number($("hpEffort").value);profile.stats[stat]=Number($("defenseEffort").value);
+ }
+}
+function loadCombatantProfile(side){
+ const profile=state.combatants[side];if(!profile)return;
+ const move=selectedMove();
+ if(side==="attacker")$("attackEffort").value=profile.stats[move?.attackStat==="C"?"C":"A"];
+ else{$("hpEffort").value=profile.stats.H;$("defenseEffort").value=profile.stats[move?.defenseStat==="D"?"D":"B"];}
+ updateEffortLabels();updateStatDisplays();
+}
+function onMoveChanged(){
+ captureCombatantProfile("attacker",state.lastMove);captureCombatantProfile("defender",state.lastMove);
+ const moveName=$("move").value.trim();
+ if(state.combatants.attacker)state.combatants.attacker.move=moveName;
+ state.lastMove=moveName;
+ loadCombatantProfile("attacker");loadCombatantProfile("defender");autoCalculate();
+}
 function swapPokemonSides(){
+ captureCombatantProfile("attacker");captureCombatantProfile("defender");
  const attackerName=$("attacker").value,defenderName=$("defender").value;
  $("attacker").value=defenderName;$("defender").value=attackerName;
+ const profile=state.combatants.attacker;state.combatants.attacker=state.combatants.defender;state.combatants.defender=profile;
  const mega=state.megaForm.attacker;state.megaForm.attacker=state.megaForm.defender;state.megaForm.defender=mega;
  const attackerAbility=$("attackerAbility").value,defenderAbility=$("defenderAbility").value;
  $("attackerAbility").value=defenderAbility;$("defenderAbility").value=attackerAbility;
  const remembered=state.abilityMemory.attacker;state.abilityMemory.attacker=state.abilityMemory.defender;state.abilityMemory.defender=remembered;
- // 残HPは防御側専用の入力なので、入れ替え後は新しい防御側の全HPに戻す。
+ if(state.combatants.attacker?.move){$("move").value=state.combatants.attacker.move;state.lastMove=$("move").value.trim();}
  $("defenderCurrentHp").value="";
- updateAbilities();autoCalculate();
+ updateAbilities();loadCombatantProfile("attacker");loadCombatantProfile("defender");autoCalculate();
 }
-function handlePokemonChange(id){state.megaForm[id]=0;updateMegaToggle(id);updateAbilities();const p=boxEntry($(id).value.trim());if(p)applyBoxEntry(id==="attacker"?"attacker":"defender",p);autoCalculate();}
+function handlePokemonChange(id){
+ captureCombatantProfile(id);
+ state.megaForm[id]=0;state.abilityMemory[id]="";
+ state.combatants[id]=makeCombatantProfile(id);
+ updateMegaToggle(id);updateAbilities();
+ const p=boxEntry($(id).value.trim());if(p)applyBoxEntry(id,p);
+ loadCombatantProfile(id);autoCalculate();
+}
 function setCondition(name,value){state.conditions[name]=value;document.querySelectorAll('[data-condition="'+name+'"] button').forEach(b=>b.classList.toggle("active",b.dataset.value===value));}
 
 function natureValue(id){return Number(state[id]||1);}
@@ -384,6 +429,7 @@ async function init(){
  try{
   [state.pokemon,state.moves,state.abilities,state.items]=await Promise.all([loadCSV(DATA_FILES.pokemon),loadCSV(DATA_FILES.moves),loadCSV(DATA_FILES.abilities),loadCSV(DATA_FILES.items)]);
   try{state.box=JSON.parse(localStorage.getItem("poke-calc.box.v1")||"[]");if(!Array.isArray(state.box))state.box=[];}catch{state.box=[];}
+  ensureCombatantProfiles();
   $("swapPokemon").addEventListener("click",swapPokemonSides);
   $("attackerMegaToggle").addEventListener("click",()=>cycleMegaForm("attacker"));
   $("defenderMegaToggle").addEventListener("click",()=>cycleMegaForm("defender"));
@@ -393,7 +439,7 @@ async function init(){
   setupSuggestions("attackerItem","attackerItemSuggestions",itemSuggestions,autoCalculate);
   setupSuggestions("defenderItem","defenderItemSuggestions",itemSuggestions,autoCalculate);
   ["attacker","defender"].forEach(id=>{$(id).addEventListener("change",()=>handlePokemonChange(id));$(id).addEventListener("input",()=>{state.megaForm[id]=0;updateMegaToggle(id);updateAbilities();autoCalculate();});});
-  $("move").addEventListener("input",()=>{const ap=boxEntry($("attacker").value.trim()),dp=boxEntry($("defender").value.trim());if(ap)applyBoxEntry("attacker",ap);if(dp)applyBoxEntry("defender",dp);updateStatDisplays();autoCalculate();});
+  $("move").addEventListener("input",onMoveChanged);
   ["attackerItem","defenderItem"].forEach(id=>$(id).addEventListener("input",autoCalculate));
   $("hpDisplayToggle").addEventListener("click",toggleHpDisplay);
   ["attackEffort","hpEffort","defenseEffort","defenderCurrentHp"].forEach(id=>$(id).addEventListener("input",()=>{updateEffortLabels();autoCalculate();}));
