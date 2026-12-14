@@ -2,6 +2,7 @@
 
 const DATA_FILES = { pokemon:"./poke.csv", moves:"./move.csv", abilities:"./abil.csv", items:"./item.csv" };
 const $ = id => document.getElementById(id);
+function on(id,type,handler){const el=$(id);if(!el){console.error("イベント登録対象が見つかりません:",id);return;}el.addEventListener(type,handler);}
 const state = { pokemon:[], moves:[], abilities:[], items:[], attackNature:1, defenseNature:1, attackStage:0, defenseStage:0, currentHpMax:null, conditions:{weather:"none",field:"none",wall:"none"}, box:[], megaForm:{attacker:0,defender:0}, abilityMemory:{attacker:"",defender:""}, combatants:{attacker:null,defender:null}, lastMove:"" };
 
 function parseCSV(text) {
@@ -486,26 +487,26 @@ async function init(){
   [state.pokemon,state.moves,state.abilities,state.items]=await Promise.all([loadCSV(DATA_FILES.pokemon),loadCSV(DATA_FILES.moves),loadCSV(DATA_FILES.abilities),loadCSV(DATA_FILES.items)]);
   try{state.box=JSON.parse(localStorage.getItem("poke-calc.box.v1")||"[]");if(!Array.isArray(state.box))state.box=[];}catch{state.box=[];}
   ensureCombatantProfiles();
-  $("swapPokemon").addEventListener("click",swapPokemonSides);
-  $("attackerMegaToggle").addEventListener("click",()=>cycleMegaForm("attacker"));
-  $("defenderMegaToggle").addEventListener("click",()=>cycleMegaForm("defender"));
+  on("swapPokemon","click",swapPokemonSides);
+  on("attackerMegaToggle","click",()=>cycleMegaForm("attacker"));
+  on("defenderMegaToggle","click",()=>cycleMegaForm("defender"));
   setupSuggestions("attacker","attackerSuggestions",pokemonSuggestions,()=>handlePokemonChange("attacker"));
   setupSuggestions("defender","defenderSuggestions",pokemonSuggestions,()=>handlePokemonChange("defender"));
   setupSuggestions("move","moveSuggestions",moveSuggestions,()=>{updateStatDisplays();autoCalculate();});
   setupSuggestions("attackerItem","attackerItemSuggestions",itemSuggestions,autoCalculate);
   setupSuggestions("defenderItem","defenderItemSuggestions",itemSuggestions,autoCalculate);
-  ["attacker","defender"].forEach(id=>{$(id).addEventListener("change",()=>handlePokemonChange(id));$(id).addEventListener("input",()=>{state.megaForm[id]=0;updateMegaToggle(id);updateAbilities();autoCalculate();});});
-  $("move").addEventListener("input",onMoveChanged);
-  $("move").addEventListener("change",onMoveChanged);
-  ["attackerItem","defenderItem"].forEach(id=>$(id).addEventListener("input",autoCalculate));
-  $("hpDisplayToggle").addEventListener("click",toggleHpDisplay);
-  ["defenderCurrentHp","attackerCurrentHp",...["attacker","defender"].flatMap(side=>["H","A","B","C","D","S"].map(stat=>side+"Effort"+stat))].forEach(id=>$(id).addEventListener("input",()=>{updateEffortLabels();saveVisibleProfile(id.startsWith("attacker")?"attacker":"defender");updateStatDisplays();autoCalculate();}));
-  ["attackerItem","defenderItem"].forEach(id=>$(id).addEventListener("input",()=>{saveVisibleProfile(id.startsWith("attacker")?"attacker":"defender");autoCalculate();}));
-  ["attackerAbility","defenderAbility"].forEach(id=>$(id).addEventListener("change",()=>{const side=id.startsWith("attacker")?"attacker":"defender";if((state.megaForm[side]||0)===0)state.abilityMemory[side]=$(id).value;saveVisibleProfile(side);autoCalculate();}));
-  ["attackerAbilityOn","defenderAbilityOn","attackerItemOn","defenderItemOn"].forEach(id=>$(id).addEventListener("change",()=>{saveVisibleProfile(id.startsWith("attacker")?"attacker":"defender");autoCalculate();}));
+  ["attacker","defender"].forEach(id=>{on(id,"change",()=>handlePokemonChange(id));on(id,"input",()=>{state.megaForm[id]=0;updateMegaToggle(id);updateAbilities();autoCalculate();});});
+  on("move","input",onMoveChanged);
+  on("move","change",onMoveChanged);
+  ["attackerItem","defenderItem"].forEach(id=>on(id,"input",autoCalculate));
+  on("hpDisplayToggle","click",toggleHpDisplay);
+  ["defenderCurrentHp","attackerCurrentHp",...["attacker","defender"].flatMap(side=>["H","A","B","C","D","S"].map(stat=>side+"Effort"+stat))].forEach(id=>on(id,"input",()=>{updateEffortLabels();saveVisibleProfile(id.startsWith("attacker")?"attacker":"defender");updateStatDisplays();autoCalculate();}));
+  ["attackerItem","defenderItem"].forEach(id=>on(id,"input",()=>{saveVisibleProfile(id.startsWith("attacker")?"attacker":"defender",);autoCalculate();}));
+  ["attackerAbility","defenderAbility"].forEach(id=>on(id,"change",()=>{const side=id.startsWith("attacker")?"attacker":"defender";if((state.megaForm[side]||0)===0)state.abilityMemory[side]=$(id).value;saveVisibleProfile(side);autoCalculate();}));
+  ["attackerAbilityOn","defenderAbilityOn","attackerItemOn","defenderItemOn"].forEach(id=>on(id,"change",()=>{saveVisibleProfile(id.startsWith("attacker")?"attacker":"defender");autoCalculate();}));
   document.querySelectorAll("[data-condition] button").forEach(b=>b.addEventListener("click",()=>{setCondition(b.closest("[data-condition]").dataset.condition,b.dataset.value);autoCalculate();}));
   ["attackerAbility","defenderAbility"].forEach(id=>$(id).addEventListener("change",()=>{const side=id.startsWith("attacker")?"attacker":"defender";if((state.megaForm[side]||0)===0)state.abilityMemory[side]=$(id).value;saveVisibleProfile(side);autoCalculate();}));
-  ["attackerAbilityOn","defenderAbilityOn","attackerItemOn","defenderItemOn"].forEach(id=>$(id).addEventListener("change",autoCalculate));
+  ["attackerAbilityOn","defenderAbilityOn","attackerItemOn","defenderItemOn"].forEach(id=>on(id,"change",autoCalculate));
   setNature("attackNature",1);setNature("defenseNature",1);
   updateStageControls();
   setCondition("weather","none");setCondition("field","none");setCondition("wall","none");
