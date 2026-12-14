@@ -2,7 +2,7 @@
 
 const DATA_FILES = { pokemon:"./poke.csv", moves:"./move.csv", abilities:"./abil.csv", items:"./item.csv" };
 const $ = id => document.getElementById(id);
-const state = { pokemon:[], moves:[], abilities:[], items:[], attackNature:1, defenseNature:1, attackStage:0, defenseStage:0, conditions:{weather:"none",field:"none",wall:"none"}, box:[] };
+const state = { pokemon:[], moves:[], abilities:[], items:[], attackNature:1, defenseNature:1, attackStage:0, defenseStage:0, currentHpMax:null, conditions:{weather:"none",field:"none",wall:"none"}, box:[] };
 
 function parseCSV(text) {
   const rows=[]; let row=[], cell="", quoted=false;
@@ -105,7 +105,16 @@ function updateStatDisplays(){
  $("defenseStatLabel").textContent=ds;
  $("attackStatValue").textContent=a?calcStat(a[as.toLowerCase()],Number($("attackEffort").value),natureValue("attackNature"))+" ("+$("attackEffort").value+")":"--- ("+$("attackEffort").value+")";
  $("defenseStatValue").textContent=d?calcStat(d[ds.toLowerCase()],Number($("defenseEffort").value),natureValue("defenseNature"))+" ("+$("defenseEffort").value+")":"--- ("+$("defenseEffort").value+")";
- $("hpStatValue").textContent=d?calcStat(d.h,Number($("hpEffort").value),1,true)+" ("+$("hpEffort").value+")":"--- ("+$("hpEffort").value+")";
+ const maxHp=d?calcStat(d.h,Number($("hpEffort").value),1,true):null;
+ $("hpStatValue").textContent=maxHp!==null?maxHp+" ("+$("hpEffort").value+")":"--- ("+$("hpEffort").value+")";
+ const currentHp=$("defenderCurrentHp");
+ if(maxHp!==null){
+  currentHp.max=String(maxHp);
+  const previousMax=state.currentHpMax;
+  if(currentHp.value===""||previousMax===null||Number(currentHp.value)>maxHp)currentHp.value=String(maxHp);
+  else if(previousMax!==null&&Number(currentHp.value)===previousMax)currentHp.value=String(maxHp);
+  state.currentHpMax=maxHp;
+ }else{currentHp.value="";currentHp.removeAttribute("max");state.currentHpMax=null;}
 }
 function applyBoxEntry(side,p){
  const effort=k=>Number(p.stats?.[k]||0),stat=side==="attacker"?(selectedMove()?.attackStat||"A"):(selectedMove()?.defenseStat||"B");
@@ -120,7 +129,7 @@ function setCondition(name,value){state.conditions[name]=value;document.querySel
 
 function natureValue(id){return Number(state[id]||1);}
 function setNature(id,value){state[id]=Number(value);document.querySelectorAll('[data-nature="'+id+'"]').forEach(b=>{b.textContent=Number(value).toFixed(1);b.classList.toggle("active",Number(value)!==1);});}
-function cycleNature(id){const current=natureValue(id);const next=current===0.9?1:current===1?1.1:0.9;setNature(id,next);autoCalculate();}
+function cycleNature(id){const current=natureValue(id);const next=current===1.1?1:current===1?0.9:1.1;setNature(id,next);autoCalculate();}
 function selectedPokemon(id){return findPokemon($(id).value.trim());}
 function selectedMove(){return findByName(state.moves,$("move").value.trim());}
 function numberInput(id,min,max){
@@ -151,7 +160,7 @@ function makePokemon(row,side){
   const move=selectedMove(); const attackKind=move?.attackStat==="C"?"special":"physical", defenseKind=move?.defenseStat==="D"?"special":"physical";
   return {
     pokemon:row.name,type1:row.type1,type2:row.type2||"",
-    hp:calcStat(row.h,hpEff,1,true),maxHp:calcStat(row.h,hpEff,1,true),hpRate:1,
+    hp:Math.min(calcStat(row.h,hpEff,1,true),Math.max(0,Number($("defenderCurrentHp").value)||0)),maxHp:calcStat(row.h,hpEff,1,true),hpRate:Math.min(calcStat(row.h,hpEff,1,true),Math.max(0,Number($("defenderCurrentHp").value)||0))/calcStat(row.h,hpEff,1,true),
     attack:side==="attacker"&&attackKind==="physical"?calcStat(row.a,atkEff,atkNature):calcStat(row.a,0,1),
     specialAttack:side==="attacker"&&attackKind==="special"?calcStat(row.c,atkEff,atkNature):calcStat(row.c,0,1),
     defense:side==="defender"&&defenseKind==="physical"?calcStat(row.b,defEff,defNature):calcStat(row.b,0,1),
@@ -309,7 +318,7 @@ async function init(){
   ["attacker","defender"].forEach(id=>{$(id).addEventListener("change",()=>handlePokemonChange(id));$(id).addEventListener("input",()=>{updateAbilities();autoCalculate();});});
   $("move").addEventListener("input",()=>{const ap=boxEntry($("attacker").value.trim()),dp=boxEntry($("defender").value.trim());if(ap)applyBoxEntry("attacker",ap);if(dp)applyBoxEntry("defender",dp);updateStatDisplays();autoCalculate();});
   ["attackerItem","defenderItem"].forEach(id=>$(id).addEventListener("input",autoCalculate));
-  ["attackEffort","hpEffort","defenseEffort"].forEach(id=>$(id).addEventListener("input",()=>{updateEffortLabels();autoCalculate();}));
+  ["attackEffort","hpEffort","defenseEffort","defenderCurrentHp"].forEach(id=>$(id).addEventListener("input",()=>{updateEffortLabels();autoCalculate();}));
   document.querySelectorAll("[data-nature]").forEach(b=>b.addEventListener("click",()=>cycleNature(b.dataset.nature)));
   document.querySelectorAll("[data-condition] button").forEach(b=>b.addEventListener("click",()=>{setCondition(b.closest("[data-condition]").dataset.condition,b.dataset.value);autoCalculate();}));
   ["attackerAbility","defenderAbility","attackerAbilityOn","defenderAbilityOn","attackerItemOn","defenderItemOn"].forEach(id=>$(id).addEventListener("change",autoCalculate));
