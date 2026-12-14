@@ -101,16 +101,12 @@ function moveSuggestions(){
  const used=new Set(registered.map(x=>x.value));
  return [...registered,...state.moves.filter(p=>!used.has(p.name)).map(p=>({label:p.name,value:p.name}))];
 }
-function itemSuggestions(){return [{label:"持ち物なし",value:"持ち物なし",note:"持っていない"} ,...state.items.map(p=>({label:p.name,value:p.name}))];}
-function hasHeldItem(value){return String(value??"")!=="持ち物なし";}
+function itemSuggestions(){return [{label:"なし",value:"なし",note:"持っていない"} ,...state.items.map(p=>({label:p.name,value:p.name}))];}
+function hasHeldItem(value){return String(value??"")!=="なし";}
 function canBeRemoved(itemName){if(!hasHeldItem(itemName))return false;const n=String(itemName??"");return !(/ナイト|オーブ|プレート|メモリ|ドライブ|Ｚ|Zクリスタル|くちたけん|くちたたて/.test(n));}
 function updateEffortLabels(){for(const side of ["attacker","defender"])for(const stat of ["H","A","B","C","D","S"]){const input=$(side+"Effort"+stat),value=$(side+"Value"+stat);if(input&&value)value.textContent=value.textContent.split(" (")[0]+" ("+input.value+")";}}
 function updateStatDisplays(){
  const move=selectedMove(),as=move?.attackStat||"A",ds=move?.defenseStat||"B";
- $("attackStatLabel").textContent="攻撃補正："+as;
- $("attackStatValue").textContent=as;
- $("defenseStatLabel").textContent="防御補正："+ds;
- $("defenseStatValue").textContent=ds;
  for(const side of ["attacker","defender"]){
   const row=selectedPokemon(side),profile=state.combatants[side];
   for(const stat of ["H","A","B","C","D","S"]){
@@ -334,7 +330,7 @@ function applyAbility(ctx,abilityName,side,enabled){
 
 }
 function applyItem(ctx,itemName,side,enabled){
- if(!enabled||!itemName||itemName==="持ち物なし")return;
+ if(!enabled||!itemName||itemName==="なし")return;
  const entry=findByName(state.items,itemName);if(!entry)return;
  ctx.effectTarget=ctx[side];
  const before=ctx.logs.length;
