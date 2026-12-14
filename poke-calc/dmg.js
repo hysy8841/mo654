@@ -101,7 +101,9 @@ function moveSuggestions(){
  const used=new Set(registered.map(x=>x.value));
  return [...registered,...state.moves.filter(p=>!used.has(p.name)).map(p=>({label:p.name,value:p.name}))];
 }
-function itemSuggestions(){return state.items.map(p=>({label:p.name,value:p.name}));}
+function itemSuggestions(){return [{label:"持ち物なし",value:"持ち物なし",note:"持っていない"} ,...state.items.map(p=>({label:p.name,value:p.name}))];}
+function hasHeldItem(value){return String(value??"")!=="持ち物なし";}
+function canBeRemoved(itemName){if(!hasHeldItem(itemName))return false;const n=String(itemName??"");return !(/ナイト|オーブ|プレート|メモリ|ドライブ|Ｚ|Zクリスタル|くちたけん|くちたたて/.test(n));}
 function updateEffortLabels(){["attackEffort","hpEffort","defenseEffort"].forEach(id=>{const o=$(id+"Value");if(o)o.textContent=$(id).value;});}
 function updateStatDisplays(){
  const a=selectedPokemon("attacker"),d=selectedPokemon("defender"),m=selectedMove();
@@ -374,7 +376,7 @@ function applyAbility(ctx,abilityName,side,enabled){
 
 }
 function applyItem(ctx,itemName,side,enabled){
- if(!enabled||!itemName)return;
+ if(!enabled||!itemName||itemName==="持ち物なし")return;
  const entry=findByName(state.items,itemName);if(!entry)return;
  ctx.effectTarget=ctx[side];
  const before=ctx.logs.length;
@@ -455,6 +457,8 @@ function calculate(){
       case "エレキボール":{const as=attacker._statValues.S,ds=defender._statValues.S,r=ds<=0?Infinity:Math.floor(as/ds);move.power=r>=4?150:r===3?120:r===2?80:r===1?60:40;break;}
       case "ジャイロボール":{const as=attacker._statValues.S,ds=defender._statValues.S;move.power=as<=0?1:Math.min(150,Math.floor(25*ds/as)+1);break;}
       case "ボディプレス":move.useDefenseAsAttack=true;break;
+      case "アクロバット":if(!hasHeldItem($("attackerItem").value))move.power*=2;break;
+      case "はたきおとす":if(canBeRemoved($("defenderItem").value))move.power=Math.floor(move.power*1.5);break;
       case "イカサマ":move.useTargetAttack=true;break;
       case "ハードプレス":case "にぎりつぶす":move.power=Math.max(1,Math.ceil((move.name==="ハードプレス"?100:120)*targetRatio-0.5));break;
       case "ウェザーボール":if(state.conditions.weather!=="none"){move.power=100;move.type=({sun:"ほのお",rain:"みず",snow:"こおり",sand:"いわ"})[state.conditions.weather]||move.type;}break;
@@ -467,6 +471,10 @@ function calculate(){
       default:if(move.calcStatus==="個別計算未対応")throw new Error("この技は個別計算に未対応です。");
     }
     const ctx=createContext(attacker,defender,move);
+    ctx.attacker.hasHeldItem=hasHeldItem($("attackerItem").value);
+    ctx.defender.hasHeldItem=hasHeldItem($("defenderItem").value);
+    ctx.attacker.heldItem=$("attackerItem").value.trim();
+    ctx.defender.heldItem=$("defenderItem").value.trim();
     ctx.effectTarget=ctx.attacker;
     runEffect(move.effect,ctx);
     
@@ -501,7 +509,7 @@ function calculate(){
     const pct=defender.maxHp?(result.min/defender.maxHp*100).toFixed(1)+"〜"+(result.max/defender.maxHp*100).toFixed(1)+"%":"-";
     $("detail").textContent="防御側HP "+defender.maxHp+" / ダメージ割合 "+pct+" / タイプ相性 "+result.effectiveness+"倍";
     const logs=ctx.logs.slice();
-    if(["きしかいせい","じたばた","エレキボール","ジャイロボール","ハードプレス","にぎりつぶす","ウェザーボール","だいちのはどう"].includes(move.name))logs.push("この技の威力："+move.power);
+    if(["きしかいせい","じたばた","エレキボール","ジャイロボール","ハードプレス","にぎりつぶす","ウェザーボール","だいちのはどう","アクロバット","はたきおとす"].includes(move.name))logs.push("この技の威力："+move.power);
     if(result.effectiveness===0)logs.push("技は無効です。");else logs.push("タイプ相性："+result.effectiveness+"倍");
     logs.push("実数値：攻撃側 "+(attacker._statValues?.[move.attackStat]??attacker.attack)+" / 防御側 "+(defender._statValues?.[move.defenseStat]??defender.defense));
     if(ctx.weather!=="none")logs.push("天候："+({sun:"晴",rain:"雨",snow:"雪",sand:"砂"}[ctx.weather]||ctx.weather));
