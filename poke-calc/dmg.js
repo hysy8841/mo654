@@ -30,8 +30,8 @@ function findPokemon(name){const p=boxEntry(name);return findByName(state.pokemo
 function normalizeKana(value){
  // IME変換中のひらがな・確定後のカタカナを同じ読みとして比較する。
  return String(value??"").normalize("NFKC").toLowerCase()
-  .replace(/[\\u30A1-\\u30F6]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60))
-  .replace(/[\\s　・･ーｰ‐-]/g,"");
+  .replace(/[\u30A1-\u30F6]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60))
+  .replace(/[\s　・･ーｰ‐-]/g,"");
 }
 function matchesKana(label,query){
  const q=normalizeKana(query),candidate=normalizeKana(label);
@@ -232,15 +232,19 @@ function applyAbility(ctx,abilityName,side,enabled){
  if(!enabled||!abilityName)return;
  const entry=findByName(state.abilities,abilityName);if(!entry)return;
  ctx.effectTarget=ctx[side];
+ const before=ctx.logs.length;
  if(entry.effect&&entry.effect.trim())runEffect(entry.effect,ctx);
  else applyBuiltinAbility(ctx,abilityName,side);
+ if(ctx.logs.length===before)effectLog(ctx,"特性「"+abilityName+"」：この効果はまだ計算に未対応です");
 }
 function applyItem(ctx,itemName,side,enabled){
  if(!enabled||!itemName)return;
  const entry=findByName(state.items,itemName);if(!entry)return;
  ctx.effectTarget=ctx[side];
+ const before=ctx.logs.length;
  if(entry.effect&&entry.effect.trim())runEffect(entry.effect,ctx);
  else applyBuiltinItem(ctx,itemName,side);
+ if(ctx.logs.length===before)effectLog(ctx,"持ち物「"+itemName+"」：この効果はまだ計算に未対応です");
 }
 function typeEffectiveness(moveType,defender){
   const chart={
