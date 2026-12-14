@@ -104,44 +104,35 @@ function moveSuggestions(){
 function itemSuggestions(){return [{label:"持ち物なし",value:"持ち物なし",note:"持っていない"} ,...state.items.map(p=>({label:p.name,value:p.name}))];}
 function hasHeldItem(value){return String(value??"")!=="持ち物なし";}
 function canBeRemoved(itemName){if(!hasHeldItem(itemName))return false;const n=String(itemName??"");return !(/ナイト|オーブ|プレート|メモリ|ドライブ|Ｚ|Zクリスタル|くちたけん|くちたたて/.test(n));}
-function updateEffortLabels(){["attackEffort","hpEffort","defenseEffort"].forEach(id=>{const o=$(id+"Value");if(o)o.textContent=$(id).value;});}
+function updateEffortLabels(){for(const side of ["attacker","defender"])for(const stat of ["H","A","B","C","D","S"]){const input=$(side+"Effort"+stat),value=$(side+"Value"+stat);if(input&&value)value.textContent=value.textContent.split(" (")[0]+" ("+input.value+")";}}
 function updateStatDisplays(){
- const a=selectedPokemon("attacker"),d=selectedPokemon("defender"),m=selectedMove();
- const as=m?.attackStat||"A",ds=m?.defenseStat||"B";
- const attackExtra=["H","S"].includes(as),defenseExtra=ds==="S";
- $("attackMainStat").hidden=attackExtra;$("defenseMainStat").hidden=defenseExtra;
- $("attackStatLabel").textContent=attackExtra?"A/C":as;
- $("defenseStatLabel").textContent=defenseExtra?"B/D":ds;
- const attackEff=attackExtra?Number($("attackerExtraEffort").value):Number($("attackEffort").value);
- const defenseEff=defenseExtra?Number($("defenderExtraEffort").value):Number($("defenseEffort").value);
- $("attackStatValue").textContent=a&&!attackExtra?calcStat(a[as.toLowerCase()],attackEff,natureValue("attackNature"))+" ("+attackEff+")":"--- ("+attackEff+")";
- $("defenseStatValue").textContent=d&&!defenseExtra?calcStat(d[ds.toLowerCase()],defenseEff,natureValue("defenseNature"))+" ("+defenseEff+")":"--- ("+defenseEff+")";
- const hpMoves=["きしかいせい","じたばた","がむしゃら","いのちがけ"];
- $("attackerHpStat").hidden=!hpMoves.includes(m?.name);
- const attackerHpMax=a?calcStat(a.h,Number($("attackerHpEffort").value),1,true):0;
- $("attackerHpStatValue").textContent=a?attackerHpMax+" ("+$("attackerHpEffort").value+")":"--- ("+$("attackerHpEffort").value+")";
- $("attackerCurrentHp").max=String(attackerHpMax);
- if($("attackerCurrentHp").value.trim()!==""&&Number($("attackerCurrentHp").value)>attackerHpMax)$("attackerCurrentHp").value=String(attackerHpMax);
- $("attackerExtraStat").hidden=!attackExtra;
- $("attackerExtraLabel").textContent=as;
- $("attackerExtraEffort").value=state.combatants.attacker?.stats?.[as]??0;
- $("attackerExtraValue").textContent=a?calcStat(a[as.toLowerCase()],Number($("attackerExtraEffort").value),1,as==="H")+" ("+$("attackerExtraEffort").value+")":"--- ("+$("attackerExtraEffort").value+")";
- $("defenderExtraStat").hidden=!defenseExtra;
- $("defenderExtraLabel").textContent=ds;
- $("defenderExtraEffort").value=state.combatants.defender?.stats?.[ds]??0;
- $("defenderExtraValue").textContent=d?calcStat(d[ds.toLowerCase()],Number($("defenderExtraEffort").value),1)+" ("+$("defenderExtraEffort").value+")":"--- ("+$("defenderExtraEffort").value+")";
- const maxHp=d?calcStat(d.h,Number($("hpEffort").value),1,true):null;
- $("hpStatValue").textContent=maxHp!==null?maxHp+" ("+$("hpEffort").value+")":"--- ("+$("hpEffort").value+")";
- const currentHp=$("defenderCurrentHp");
- if(maxHp!==null){
-  currentHp.max=state.hpDisplayMode==="percent"?"100":String(maxHp);
-  if(currentHp.value.trim()!==""&&Number.isFinite(Number(currentHp.value))){
-   const limit=state.hpDisplayMode==="percent"?100:maxHp;
-   if(Number(currentHp.value)>limit)currentHp.value=String(limit);
-   if(Number(currentHp.value)<0)currentHp.value="0";
+ const move=selectedMove(),as=move?.attackStat||"A",ds=move?.defenseStat||"B";
+ $("attackStatLabel").textContent="攻撃補正："+as;
+ $("attackStatValue").textContent=as;
+ $("defenseStatLabel").textContent="防御補正："+ds;
+ $("defenseStatValue").textContent=ds;
+ for(const side of ["attacker","defender"]){
+  const row=selectedPokemon(side),profile=state.combatants[side];
+  for(const stat of ["H","A","B","C","D","S"]){
+   const input=$(side+"Effort"+stat),value=$(side+"Value"+stat);
+   if(!input||!value)continue;
+   const effort=Number(input.value)||0;
+   value.textContent=row?calcStat(row[stat.toLowerCase()],effort,1,stat==="H")+" ("+effort+")":"--- ("+effort+")";
   }
-  state.currentHpMax=maxHp;
- }else{currentHp.value="";currentHp.removeAttribute("max");state.currentHpMax=null;}
+ }
+ const a=selectedPokemon("attacker"),d=selectedPokemon("defender");
+ const aMax=a?calcStat(a.h,Number($("attackerEffortH").value),1,true):0;
+ const dMax=d?calcStat(d.h,Number($("defenderEffortH").value),1,true):null;
+ $("attackerCurrentHp").max=String(aMax);
+ if(dMax!==null){
+  $("defenderCurrentHp").max=state.hpDisplayMode==="percent"?"100":String(dMax);
+  if($("defenderCurrentHp").value.trim()!==""&&Number.isFinite(Number($("defenderCurrentHp").value))){
+   const limit=state.hpDisplayMode==="percent"?100:dMax;
+   if(Number($("defenderCurrentHp").value)>limit)$("defenderCurrentHp").value=String(limit);
+   if(Number($("defenderCurrentHp").value)<0)$("defenderCurrentHp").value="0";
+  }
+  state.currentHpMax=dMax;
+ }else{$("defenderCurrentHp").value="";$("defenderCurrentHp").removeAttribute("max");state.currentHpMax=null;}
 }
 function getCurrentHp(maxHp,side="defender"){
  const input=$(side==="attacker"?"attackerCurrentHp":"defenderCurrentHp"),value=input.value.trim();
@@ -187,53 +178,28 @@ function ensureCombatantProfiles(){
 }
 function captureCombatantProfile(side,moveName=state.lastMove){
  const p=state.combatants[side];if(!p)return;
- const move=findByName(state.moves,moveName);
+ for(const stat of ["H","A","B","C","D","S"])p.stats[stat]=Number($(side+"Effort"+stat).value)||0;
  if(side==="attacker"){
-  const stat=move?.attackStat||"A";
-  p.stats.H=Number($("attackerHpEffort").value)||0;
-  p.currentHp=$("attackerCurrentHp").value;
-  p.stats[stat]=Number(["H","S"].includes(stat)?$("attackerExtraEffort").value:$("attackEffort").value)||0;
-  p.nature.attack=natureValue("attackNature");p.stages.attack=state.attackStage;
-  p.item=$("attackerItem").value.trim();p.ability=$("attackerAbility").value;
-  p.abilityOn=$("attackerAbilityOn").checked;p.itemOn=$("attackerItemOn").checked;
-  if(move)p.move=moveName;
+  p.currentHp=$("attackerCurrentHp").value;p.nature.attack=natureValue("attackNature");p.stages.attack=state.attackStage;
+  p.item=$("attackerItem").value.trim();p.ability=$("attackerAbility").value;p.abilityOn=$("attackerAbilityOn").checked;p.itemOn=$("attackerItemOn").checked;
  }else{
-  const stat=move?.defenseStat||"B";
-  p.stats.H=Number($("hpEffort").value)||0;
-  p.stats[stat]=Number(stat==="S"?$("defenderExtraEffort").value:$("defenseEffort").value)||0;
   p.nature.defense=natureValue("defenseNature");p.stages.defense=state.defenseStage;
-  p.item=$("defenderItem").value.trim();p.ability=$("defenderAbility").value;
-  p.abilityOn=$("defenderAbilityOn").checked;p.itemOn=$("defenderItemOn").checked;
+  p.item=$("defenderItem").value.trim();p.ability=$("defenderAbility").value;p.abilityOn=$("defenderAbilityOn").checked;p.itemOn=$("defenderItemOn").checked;
   p.currentHp=$("defenderCurrentHp").value;p.hpDisplayMode=state.hpDisplayMode||"hp";
  }
+ const move=findByName(state.moves,moveName);if(move)p.move=moveName;
 }
 function loadCombatantProfile(side){
  const p=state.combatants[side];if(!p)return;
- const move=selectedMove();
+ for(const stat of ["H","A","B","C","D","S"])$(side+"Effort"+stat).value=p.stats[stat]??0;
  if(side==="attacker"){
-  const stat=move?.attackStat||"A";
-  $("attackerHpEffort").value=p.stats.H??0;
-  $("attackerCurrentHp").value=p.currentHp??"";
-  if(["H","S"].includes(stat))$("attackerExtraEffort").value=p.stats[stat]??0;
-  else $("attackEffort").value=p.stats[stat]??0;
-  setNature("attackNature",p.nature.attack??1);
-  state.attackStage=p.stages.attack??0;
-  $("attackerItem").value=p.item||"";
-  $("attackerAbilityOn").checked=p.abilityOn!==false;
-  $("attackerItemOn").checked=p.itemOn!==false;
+  $("attackerCurrentHp").value=p.currentHp??"";setNature("attackNature",p.nature.attack??1);state.attackStage=p.stages.attack??0;
+  $("attackerItem").value=p.item||"";$("attackerAbilityOn").checked=p.abilityOn!==false;$("attackerItemOn").checked=p.itemOn!==false;
  }else{
-  $("hpEffort").value=p.stats.H??0;
-  const stat=move?.defenseStat||"B";
-  if(stat==="S")$("defenderExtraEffort").value=p.stats.S??0;
-  else $("defenseEffort").value=p.stats[stat]??0;
-  setNature("defenseNature",p.nature.defense??1);
-  state.defenseStage=p.stages.defense??0;
-  $("defenderItem").value=p.item||"";
-  $("defenderCurrentHp").value=p.currentHp??"";
-  state.hpDisplayMode=p.hpDisplayMode||"hp";
+  $("defenderCurrentHp").value=p.currentHp??"";setNature("defenseNature",p.nature.defense??1);state.defenseStage=p.stages.defense??0;
+  $("defenderItem").value=p.item||"";state.hpDisplayMode=p.hpDisplayMode||"hp";
   $("hpDisplayToggle").textContent=state.hpDisplayMode==="hp"?"残HP":"残%";
-  $("defenderAbilityOn").checked=p.abilityOn!==false;
-  $("defenderItemOn").checked=p.itemOn!==false;
+  $("defenderAbilityOn").checked=p.abilityOn!==false;$("defenderItemOn").checked=p.itemOn!==false;
  }
  updateEffortLabels();updateStageControls();updateAbilities();updateStatDisplays();
 }
@@ -319,24 +285,17 @@ function updateAbilities(){
  updateStatDisplays();
 }
 function makePokemon(row,side){
-  const move=selectedMove(),atkStat=move?.attackStat||"A",defStat=move?.defenseStat||"B";
-  const atkEff=side==="attacker"?Number(["H","S"].includes(atkStat)?$("attackerExtraEffort").value:$("attackEffort").value):0;
-  const hpEff=side==="defender"?numberInput("hpEffort",0,32):numberInput("attackerHpEffort",0,32);
-  const defEff=side==="defender"?Number(defStat==="S"?$("defenderExtraEffort").value:$("defenseEffort").value):0;
-  const atkNature=side==="attacker"&&atkStat!=="H"?natureValue("attackNature"):1;
-  const defNature=side==="defender"&&defStat!=="S"?natureValue("defenseNature"):1;
-  const stats={};
-  for(const key of ["H","A","B","C","D","S"]){
-   const effort=key==="H"?hpEff:side==="attacker"&&key===atkStat?atkEff:side==="defender"&&key===defStat?defEff:0;
-   const nature=key===atkStat&&side==="attacker"?atkNature:key===defStat&&side==="defender"?defNature:1;
-   stats[key]=calcStat(row[key.toLowerCase()],effort,nature,key==="H");
-  }
-  return {
-    pokemon:row.name,type1:row.type1,type2:row.type2||"",ability:side==="defender"?$("defenderAbility").value:"",
-    hp:getCurrentHp(stats.H,side),maxHp:stats.H,hpRate:getCurrentHp(stats.H,side)/stats.H,
-    attack:stats.A,specialAttack:stats.C,defense:stats.B,specialDefense:stats.D,speed:stats.S,
-    damageImmunity:[],_statValues:stats
-  };
+ const stats={};
+ for(const key of ["H","A","B","C","D","S"]){
+  const effort=numberInput(side+"Effort"+key,0,32);
+  const nature=key==="A"||key==="C"?1: key==="B"||key==="D"?1:1;
+  stats[key]=calcStat(row[key.toLowerCase()],effort,nature,key==="H");
+ }
+ const move=selectedMove(),atkStat=move?.attackStat||"A",defStat=move?.defenseStat||"B";
+ if(side==="attacker"&&(atkStat==="A"||atkStat==="C"))stats[atkStat]=Math.floor((Number(row[atkStat.toLowerCase()])+20+numberInput(side+"Effort"+atkStat,0,32))*natureValue("attackNature"));
+ if(side==="defender"&&(defStat==="B"||defStat==="D"))stats[defStat]=Math.floor((Number(row[defStat.toLowerCase()])+20+numberInput(side+"Effort"+defStat,0,32))*natureValue("defenseNature"));
+ const hp= getCurrentHp(stats.H,side);
+ return {pokemon:row.name,type1:row.type1,type2:row.type2||"",ability:side==="defender"?$("defenderAbility").value:"",hp,maxHp:stats.H,hpRate:stats.H?hp/stats.H:0,attack:stats.A,specialAttack:stats.C,defense:stats.B,specialDefense:stats.D,speed:stats.S,damageImmunity:[],_statValues:stats};
 }
 function createContext(attacker,defender,move){
  return {
@@ -433,6 +392,7 @@ function calculateDamage(ctx){
  const attackBase=move.useDefenseAsAttack?(atk._statValues?.B??atk.defense):attackSource._statValues?.[attackKey]??attackSource.attack;
  const attackMultiplier=attackKey==="C"?attackSource.specialAttackMultiplier:attackSource.attackMultiplier;
  const defenseMultiplier=defenseKey==="D"?def.specialDefenseMultiplier:def.defenseMultiplier;
+ const defenseBase=def._statValues?.[defenseKey]??def.defense;
  const attack=attackBase*attackMultiplier*(move.useDefenseAsAttack?natureValue("defenseNature"):1)*stageMultiplier(move.useDefenseAsAttack?state.defenseStage:move.useTargetAttack?def.attackStage:atk.attackStage);
  const defense=defenseBase*defenseMultiplier*stageMultiplier(def.defenseStage);
  const effectiveness=typeEffectiveness(move.type,def);
@@ -544,7 +504,7 @@ async function init(){
   $("move").addEventListener("change",onMoveChanged);
   ["attackerItem","defenderItem"].forEach(id=>$(id).addEventListener("input",autoCalculate));
   $("hpDisplayToggle").addEventListener("click",toggleHpDisplay);
-  ["attackEffort","hpEffort","defenseEffort","attackerExtraEffort","defenderExtraEffort","defenderCurrentHp","attackerHpEffort","attackerCurrentHp"].forEach(id=>$(id).addEventListener("input",()=>{updateEffortLabels();saveVisibleProfile(id==="attackEffort"||id==="attackerExtraEffort"||id==="attackerHpEffort"||id==="attackerCurrentHp"?"attacker":"defender");updateStatDisplays();autoCalculate();}));
+  ["defenderCurrentHp","attackerCurrentHp",...["attacker","defender"].flatMap(side=>["H","A","B","C","D","S"].map(stat=>side+"Effort"+stat))].forEach(id=>$(id).addEventListener("input",()=>{updateEffortLabels();saveVisibleProfile(id.startsWith("attacker")?"attacker":"defender");updateStatDisplays();autoCalculate();}));
   ["attackerItem","defenderItem"].forEach(id=>$(id).addEventListener("input",()=>{saveVisibleProfile(id.startsWith("attacker")?"attacker":"defender");autoCalculate();}));
   ["attackerAbility","defenderAbility"].forEach(id=>$(id).addEventListener("change",()=>{const side=id.startsWith("attacker")?"attacker":"defender";if((state.megaForm[side]||0)===0)state.abilityMemory[side]=$(id).value;saveVisibleProfile(side);autoCalculate();}));
   ["attackerAbilityOn","defenderAbilityOn","attackerItemOn","defenderItemOn"].forEach(id=>$(id).addEventListener("change",()=>{saveVisibleProfile(id.startsWith("attacker")?"attacker":"defender");autoCalculate();}));
