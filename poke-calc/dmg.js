@@ -181,8 +181,9 @@ function loadCombatantProfile(side){
  updateEffortLabels();updateStatDisplays();
 }
 function onMoveChanged(){
- captureCombatantProfile("attacker",state.lastMove);captureCombatantProfile("defender",state.lastMove);
  const moveName=$("move").value.trim();
+ if(!findByName(state.moves,moveName)){autoCalculate();return;}
+ captureCombatantProfile("attacker",state.lastMove);captureCombatantProfile("defender",state.lastMove);
  if(state.combatants.attacker)state.combatants.attacker.move=moveName;
  state.lastMove=moveName;
  loadCombatantProfile("attacker");loadCombatantProfile("defender");autoCalculate();
