@@ -106,7 +106,7 @@ function updateEffortLabels(){["attackEffort","hpEffort","defenseEffort"].forEac
 function updateStatDisplays(){
  const a=selectedPokemon("attacker"),d=selectedPokemon("defender"),m=selectedMove();
  const as=m?.attackStat||"A",ds=m?.defenseStat||"B";
- const attackExtra=["H","S"].includes(as),defenseExtra=ds==="S";
+ const attackExtra=["H","S"].includes(as),defenseExtra=ds==="S";\n $("attackMainStat").hidden=attackExtra;$("defenseMainStat").hidden=defenseExtra;
  $("attackStatLabel").textContent=attackExtra?"A/C":as;
  $("defenseStatLabel").textContent=defenseExtra?"B/D":ds;
  const attackEff=attackExtra?Number($("attackerExtraEffort").value):Number($("attackEffort").value);
@@ -309,7 +309,7 @@ function makePokemon(row,side){
   const atkEff=side==="attacker"?Number(["H","S"].includes(atkStat)?$("attackerExtraEffort").value:$("attackEffort").value):0;
   const hpEff=side==="defender"?numberInput("hpEffort",0,32):0;
   const defEff=side==="defender"?Number(defStat==="S"?$("defenderExtraEffort").value:$("defenseEffort").value):0;
-  const atkNature=side==="attacker"&&!["H","S"].includes(atkStat)?natureValue("attackNature"):1;
+  const atkNature=side==="attacker"&&atkStat!=="H"?natureValue("attackNature"):1;
   const defNature=side==="defender"&&defStat!=="S"?natureValue("defenseNature"):1;
   const stats={};
   for(const key of ["H","A","B","C","D","S"]){
