@@ -46,6 +46,7 @@ input[type=range]{padding:0;accent-color:#2878d0;margin:7px 0 12px}
 .hp-guaranteed{background:#35a853}.hp-random{background:#df4545}.hp-certain{background:#222}.hp-before{background:#888}
 .hp-legend{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:.78rem;margin-bottom:10px}.hp-legend span{display:inline-flex;align-items:center;gap:4px}.hp-dot{display:inline-block;width:9px;height:9px;border-radius:2px}
 ul{padding-left:1.3rem}
+.pokemon-select-row{display:flex;align-items:flex-start;gap:6px}.pokemon-select-row>.suggest{flex:1;min-width:0}.mega-toggle{flex:0 0 auto;min-width:64px;white-space:nowrap;padding:9px 10px;border:1px solid var(--border,#888);border-radius:8px;background:var(--button-bg,transparent);color:inherit}.mega-toggle[hidden]{display:none}
 #error{color:#e66;white-space:pre-wrap}
 @media(max-width:380px){.stat-line{gap:5px}.stat-line label{font-size:1rem}.stat-value{font-size:.94rem}.nature button{min-width:42px;width:42px;padding:5px 3px}.hp-current{width:60px;flex-basis:60px;padding:5px 3px}}
 </style>
@@ -57,7 +58,7 @@ ul{padding-left:1.3rem}
 <div class="grid">
 <section class="panel">
 <h2>攻撃側</h2>
-<label for="attacker">ポケモン</label><div class="suggest"><input id="attacker" autocomplete="off" placeholder="ポケモン名・NNを入力"><div id="attackerSuggestions" class="suggest-list" hidden></div></div>
+<label for="attacker">ポケモン</label><div class="pokemon-select-row"><div class="suggest"><input id="attacker" autocomplete="off" placeholder="ポケモン名・NNを入力"><div id="attackerSuggestions" class="suggest-list" hidden></div></div><button type="button" id="attackerMegaToggle" class="mega-toggle" hidden>メガ</button></div>
 <label for="move">技名</label><div class="suggest"><input id="move" autocomplete="off" placeholder="技名を入力"><div id="moveSuggestions" class="suggest-list" hidden></div></div>
 <div class="stat-line"><label id="attackStatLabel" for="attackEffort">A/C</label><span id="attackStatValue" class="stat-value">--- (32)</span><div class="nature"><button type="button" data-nature="attackNature" aria-label="攻撃側の性格補正を切り替え">1.0</button></div><div class="rank"><button type="button" id="attackStageDown" aria-label="攻撃ランクを下げる">−</button><span id="attackStageValue" class="rank-value">0</span><button type="button" id="attackStageUp" aria-label="攻撃ランクを上げる">＋</button></div></div><input id="attackEffort" type="range" min="0" max="32" value="32">
 <div class="row">
@@ -68,7 +69,7 @@ ul{padding-left:1.3rem}
 </section>
 <section class="panel">
 <h2>防御側</h2>
-<label for="defender">ポケモン</label><div class="suggest"><input id="defender" autocomplete="off" placeholder="ポケモン名・NNを入力"><div id="defenderSuggestions" class="suggest-list" hidden></div></div>
+<label for="defender">ポケモン</label><div class="pokemon-select-row"><div class="suggest"><input id="defender" autocomplete="off" placeholder="ポケモン名・NNを入力"><div id="defenderSuggestions" class="suggest-list" hidden></div></div><button type="button" id="defenderMegaToggle" class="mega-toggle" hidden>メガ</button></div>
 <div class="stat-line"><label for="hpEffort">H</label><span id="hpStatValue" class="stat-value">--- (32)</span><span class="hp-current-label">残HP</span><input id="defenderCurrentHp" class="hp-current" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="防御側の残りHP" placeholder="残HP"></div><input id="hpEffort" type="range" min="0" max="32" value="32"><div class="stat-line"><label id="defenseStatLabel" for="defenseEffort">B/D</label><span id="defenseStatValue" class="stat-value">--- (32)</span><div class="nature"><button type="button" data-nature="defenseNature" aria-label="防御側の性格補正を切り替え">1.0</button></div><div class="rank"><button type="button" id="defenseStageDown" aria-label="防御ランクを下げる">−</button><span id="defenseStageValue" class="rank-value">0</span><button type="button" id="defenseStageUp" aria-label="防御ランクを上げる">＋</button></div></div><input id="defenseEffort" type="range" min="0" max="32" value="32">
 <div class="row">
 <div><label for="defenderAbility">特性</label><select id="defenderAbility"></select></div>
