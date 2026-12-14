@@ -114,11 +114,34 @@ function updateStatDisplays(){
  $("hpStatValue").textContent=maxHp!==null?maxHp+" ("+$("hpEffort").value+")":"--- ("+$("hpEffort").value+")";
  const currentHp=$("defenderCurrentHp");
  if(maxHp!==null){
-  currentHp.max=String(maxHp);
-  const previousMax=state.currentHpMax;
-  if(currentHp.value.trim()!==""&&Number.isFinite(Number(currentHp.value))&&Number(currentHp.value)>maxHp)currentHp.value=String(maxHp);
+  currentHp.max=state.hpDisplayMode==="percent"?"100":String(maxHp);
+  if(currentHp.value.trim()!==""&&Number.isFinite(Number(currentHp.value))){
+   const limit=state.hpDisplayMode==="percent"?100:maxHp;
+   if(Number(currentHp.value)>limit)currentHp.value=String(limit);
+   if(Number(currentHp.value)<0)currentHp.value="0";
+  }
   state.currentHpMax=maxHp;
  }else{currentHp.value="";currentHp.removeAttribute("max");state.currentHpMax=null;}
+}
+function getCurrentHp(maxHp){
+ const input=$("defenderCurrentHp"),value=input.value.trim();
+ if(value==="")return maxHp;
+ const n=Number(value);
+ if(!Number.isFinite(n))return maxHp;
+ return Math.max(0,Math.min(maxHp,state.hpDisplayMode==="percent"?maxHp*n/100:n));
+}
+function toggleHpDisplay(){
+ const maxHp=state.currentHpMax;
+ const input=$("defenderCurrentHp");
+ if(maxHp===null||!Number.isFinite(maxHp)||maxHp<=0){state.hpDisplayMode=state.hpDisplayMode==="hp"?"percent":"hp";$("hpDisplayToggle").textContent=state.hpDisplayMode==="hp"?"残HP":"残%";return;}
+ if(input.value.trim()!==""){
+  const current=getCurrentHp(maxHp);
+  input.value=state.hpDisplayMode==="hp"?(current/maxHp*100).toFixed(1):String(Math.round(current));
+ }
+ state.hpDisplayMode=state.hpDisplayMode==="hp"?"percent":"hp";
+ input.max=state.hpDisplayMode==="percent"?"100":String(maxHp);
+ $("hpDisplayToggle").textContent=state.hpDisplayMode==="hp"?"残HP":"残%";
+ autoCalculate();
 }
 function applyBoxEntry(side,p){
  const effort=k=>Number(p.stats?.[k]||0),stat=side==="attacker"?(selectedMove()?.attackStat||"A"):(selectedMove()?.defenseStat||"B");
@@ -173,7 +196,7 @@ function makePokemon(row,side){
   const move=selectedMove(); const attackKind=move?.attackStat==="C"?"special":"physical", defenseKind=move?.defenseStat==="D"?"special":"physical";
   return {
     pokemon:row.name,type1:row.type1,type2:row.type2||"",ability:side==="defender"?$("defenderAbility").value:"",
-     hp: $("defenderCurrentHp").value===""?calcStat(row.h,hpEff,1,true):Math.min(calcStat(row.h,hpEff,1,true),Math.max(0,Number($("defenderCurrentHp").value))),maxHp:calcStat(row.h,hpEff,1,true),hpRate:($("defenderCurrentHp").value===""?1:Math.min(calcStat(row.h,hpEff,1,true),Math.max(0,Number($("defenderCurrentHp").value)))/calcStat(row.h,hpEff,1,true)),
+     hp:getCurrentHp(calcStat(row.h,hpEff,1,true)),maxHp:calcStat(row.h,hpEff,1,true),hpRate:getCurrentHp(calcStat(row.h,hpEff,1,true))/calcStat(row.h,hpEff,1,true),
     attack:side==="attacker"&&attackKind==="physical"?calcStat(row.a,atkEff,atkNature):calcStat(row.a,0,1),
     specialAttack:side==="attacker"&&attackKind==="special"?calcStat(row.c,atkEff,atkNature):calcStat(row.c,0,1),
     defense:side==="defender"&&defenseKind==="physical"?calcStat(row.b,defEff,defNature):calcStat(row.b,0,1),
@@ -357,6 +380,7 @@ async function init(){
   ["attacker","defender"].forEach(id=>{$(id).addEventListener("change",()=>handlePokemonChange(id));$(id).addEventListener("input",()=>{state.megaForm[id]=0;updateMegaToggle(id);updateAbilities();autoCalculate();});});
   $("move").addEventListener("input",()=>{const ap=boxEntry($("attacker").value.trim()),dp=boxEntry($("defender").value.trim());if(ap)applyBoxEntry("attacker",ap);if(dp)applyBoxEntry("defender",dp);updateStatDisplays();autoCalculate();});
   ["attackerItem","defenderItem"].forEach(id=>$(id).addEventListener("input",autoCalculate));
+  $("hpDisplayToggle").addEventListener("click",toggleHpDisplay);
   ["attackEffort","hpEffort","defenseEffort","defenderCurrentHp"].forEach(id=>$(id).addEventListener("input",()=>{updateEffortLabels();autoCalculate();}));
   document.querySelectorAll("[data-nature]").forEach(b=>b.addEventListener("click",()=>cycleNature(b.dataset.nature)));
   document.querySelectorAll("[data-condition] button").forEach(b=>b.addEventListener("click",()=>{setCondition(b.closest("[data-condition]").dataset.condition,b.dataset.value);autoCalculate();}));
