@@ -281,6 +281,18 @@ function calculate(){
     applyBattleConditions(ctx);
     const result=calculateDamage(ctx);
     $("damage").textContent=result.min+"〜"+result.max+" ダメージ";
+    const hpBar=$("hpBar"),hpLegend=$("hpLegend");
+    const maxHp=defender.maxHp,currentHp=Math.max(0,Math.min(maxHp,defender.hp));
+    const minDamage=Math.min(currentHp,result.min),maxDamage=Math.min(currentHp,result.max);
+    const hpParts=[
+      ["hpGuaranteed",Math.max(0,currentHp-maxDamage)],
+      ["hpRandom",Math.max(0,maxDamage-minDamage)],
+      ["hpCertain",Math.max(0,minDamage)],
+      ["hpBefore",Math.max(0,maxHp-currentHp)]
+    ];
+    hpParts.forEach(([id,value])=>{$(id).style.width=(maxHp>0?value/maxHp*100:0)+"%";});
+    hpBar.hidden=!(maxHp>0);hpLegend.hidden=!(maxHp>0);
+    hpBar.setAttribute("aria-label","確定残HP "+Math.max(0,currentHp-maxDamage)+"、乱数部分 "+Math.max(0,maxDamage-minDamage)+"、確定ダメージ "+minDamage+"、元々失われているHP "+Math.max(0,maxHp-currentHp));
     const pct=defender.maxHp?(result.min/defender.maxHp*100).toFixed(1)+"〜"+(result.max/defender.maxHp*100).toFixed(1)+"%":"-";
     $("detail").textContent="防御側HP "+defender.maxHp+" / ダメージ割合 "+pct+" / タイプ相性 "+result.effectiveness+"倍";
     const logs=ctx.logs.slice();
