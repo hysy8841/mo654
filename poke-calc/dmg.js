@@ -106,7 +106,8 @@ function updateEffortLabels(){["attackEffort","hpEffort","defenseEffort"].forEac
 function updateStatDisplays(){
  const a=selectedPokemon("attacker"),d=selectedPokemon("defender"),m=selectedMove();
  const as=m?.attackStat||"A",ds=m?.defenseStat||"B";
- const attackExtra=["H","S"].includes(as),defenseExtra=ds==="S";\n $("attackMainStat").hidden=attackExtra;$("defenseMainStat").hidden=defenseExtra;
+ const attackExtra=["H","S"].includes(as),defenseExtra=ds==="S";
+ $("attackMainStat").hidden=attackExtra;$("defenseMainStat").hidden=defenseExtra;
  $("attackStatLabel").textContent=attackExtra?"A/C":as;
  $("defenseStatLabel").textContent=defenseExtra?"B/D":ds;
  const attackEff=attackExtra?Number($("attackerExtraEffort").value):Number($("attackEffort").value);
@@ -421,15 +422,16 @@ function applyBattleConditions(ctx){
 }
 function calculateDamage(ctx){
  const move=ctx.move,atk=ctx.attacker,def=ctx.defender;
- if(move.fixedDamage!==undefined){const n=Math.max(0,Math.floor(move.fixedDamage));return {min:n,max:n,effectiveness:1};}
- if(move.category==="status"||move.power<=0)return {min:0,max:0,effectiveness:1};
- if(def.damageImmunity.includes(move.type))return {min:0,max:0,effectiveness:0};
+ if(move.category==="status"||move.power<=0&&move.fixedDamage===undefined)return {min:0,max:0,effectiveness:1};
+ const fixedEffectiveness=typeEffectiveness(move.type,def);
+ if(def.damageImmunity.includes(move.type)||fixedEffectiveness===0)return {min:0,max:0,effectiveness:0};
+ if(move.fixedDamage!==undefined){const n=Math.max(0,Math.floor(move.fixedDamage));return {min:n,max:n,effectiveness:fixedEffectiveness};}
  const attackKey=move.useDefenseAsAttack?"B":move.useTargetAttack?"A":move.attackStat||"A",defenseKey=move.defenseStat||"B";
  const attackSource=move.useTargetAttack?def:atk;
  const attackBase=move.useDefenseAsAttack?(atk._statValues?.B??atk.defense):attackSource._statValues?.[attackKey]??attackSource.attack;
  const attackMultiplier=attackKey==="C"?attackSource.specialAttackMultiplier:attackSource.attackMultiplier;
  const defenseMultiplier=defenseKey==="D"?def.specialDefenseMultiplier:def.defenseMultiplier;
- const attack=attackBase*attackMultiplier*stageMultiplier(move.useDefenseAsAttack?state.defenseStage:move.useTargetAttack?def.attackStage:atk.attackStage);
+ const attack=attackBase*attackMultiplier*(move.useDefenseAsAttack?natureValue("defenseNature"):1)*stageMultiplier(move.useDefenseAsAttack?state.defenseStage:move.useTargetAttack?def.attackStage:atk.attackStage);
  const defense=defenseBase*defenseMultiplier*stageMultiplier(def.defenseStage);
  const effectiveness=typeEffectiveness(move.type,def);
  const stab=[atk.type1,atk.type2].includes(move.type)?(atk.stabMultiplier||1.5):1;
