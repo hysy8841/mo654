@@ -30,7 +30,7 @@ function findPokemon(name){const p=boxEntry(name);return findByName(state.pokemo
 function megaBaseName(row){if(!row?.name?.startsWith("メガ"))return null;let name=row.name.slice(2).replace(/[ＸＹＺ]$/,"");if(row.name==="メガフラエッテ")name="フラエッテ（えいえんのはな）";if(row.name==="メガニャオニクス")name="ニャオニクス（オスのすがた）";if(row.name==="メガカエンジシ")name="カエンジシ（オスのすがた）";return name;}
 function isMegaRow(row){const base=megaBaseName(row);return !!base&&(state.pokemon.some(p=>p.name===base)||(row.name==="メガニャオニクス"&&state.pokemon.some(p=>p.name==="ニャオニクス（メスのすがた）")));}
 function megaFormsFor(base){if(base.startsWith("ニャオニクス（"))return state.pokemon.filter(p=>p.name==="メガニャオニクス");return state.pokemon.filter(p=>isMegaRow(p)&&megaBaseName(p)===base);}
-function updateMegaToggle(id){const button=$(id+"MegaToggle"),base=findPokemon($(id).value.trim()),forms=base?megaFormsFor(base.name):[];if(!button)return;button.hidden=forms.length===0;if(!forms.length){state.megaForm[id]=0;return;}const index=Math.max(0,Math.min(forms.length,state.megaForm[id]||0));state.megaForm[id]=index;if(index===0)button.textContent="メガ";else{const name=forms[index-1].name;button.textContent=name.endsWith("Ｘ")?"メガX":name.endsWith("Ｙ")?"メガY":name.endsWith("Ｚ")?"メガZ":"通常";}button.setAttribute("aria-label",base.name+"のメガシンカ形態を切り替え");}
+function updateMegaToggle(id){const button=$(id+"MegaToggle"),base=findPokemon($(id).value.trim()),forms=base?megaFormsFor(base.name):[];if(!button)return;button.hidden=forms.length===0;if(!forms.length){state.megaForm[id]=0;return;}const index=Math.max(0,Math.min(forms.length,state.megaForm[id]||0));state.megaForm[id]=index;if(index===0)button.textContent="通常";else{const name=forms[index-1].name;button.textContent=name.endsWith("Ｘ")?"メガX":name.endsWith("Ｙ")?"メガY":name.endsWith("Ｚ")?"メガZ":"メガ";}button.setAttribute("aria-label","現在の形態："+(index===0?"通常":forms[index-1].name)+"。押すと形態を切り替え");}
 function cycleMegaForm(id){const base=findPokemon($(id).value.trim());if(!base)return;const forms=megaFormsFor(base.name);if(!forms.length)return;if((state.megaForm[id]||0)===0)state.abilityMemory[id]=$(id+"Ability").value;state.megaForm[id]=((state.megaForm[id]||0)+1)%(forms.length+1);updateMegaToggle(id);updateAbilities();autoCalculate();}
 function normalizeKana(value){
  // IME変換中のひらがな・確定後のカタカナを同じ読みとして比較する。
@@ -150,6 +150,17 @@ function applyBoxEntry(side,p){
  updateEffortLabels();updateStatDisplays();
  const aid=side==="attacker"?"attackerAbility":"defenderAbility";
  if(p.ability&&[...$(aid).options].some(o=>o.value===p.ability))$(aid).value=p.ability;
+}
+function swapPokemonSides(){
+ const attackerName=$("attacker").value,defenderName=$("defender").value;
+ $("attacker").value=defenderName;$("defender").value=attackerName;
+ const mega=state.megaForm.attacker;state.megaForm.attacker=state.megaForm.defender;state.megaForm.defender=mega;
+ const attackerAbility=$("attackerAbility").value,defenderAbility=$("defenderAbility").value;
+ $("attackerAbility").value=defenderAbility;$("defenderAbility").value=attackerAbility;
+ const remembered=state.abilityMemory.attacker;state.abilityMemory.attacker=state.abilityMemory.defender;state.abilityMemory.defender=remembered;
+ // 残HPは防御側専用の入力なので、入れ替え後は新しい防御側の全HPに戻す。
+ $("defenderCurrentHp").value="";
+ updateAbilities();autoCalculate();
 }
 function handlePokemonChange(id){state.megaForm[id]=0;updateMegaToggle(id);updateAbilities();const p=boxEntry($(id).value.trim());if(p)applyBoxEntry(id==="attacker"?"attacker":"defender",p);autoCalculate();}
 function setCondition(name,value){state.conditions[name]=value;document.querySelectorAll('[data-condition="'+name+'"] button').forEach(b=>b.classList.toggle("active",b.dataset.value===value));}
@@ -373,6 +384,7 @@ async function init(){
  try{
   [state.pokemon,state.moves,state.abilities,state.items]=await Promise.all([loadCSV(DATA_FILES.pokemon),loadCSV(DATA_FILES.moves),loadCSV(DATA_FILES.abilities),loadCSV(DATA_FILES.items)]);
   try{state.box=JSON.parse(localStorage.getItem("poke-calc.box.v1")||"[]");if(!Array.isArray(state.box))state.box=[];}catch{state.box=[];}
+  $("swapPokemon").addEventListener("click",swapPokemonSides);
   $("attackerMegaToggle").addEventListener("click",()=>cycleMegaForm("attacker"));
   $("defenderMegaToggle").addEventListener("click",()=>cycleMegaForm("defender"));
   setupSuggestions("attacker","attackerSuggestions",pokemonSuggestions,()=>handlePokemonChange("attacker"));
