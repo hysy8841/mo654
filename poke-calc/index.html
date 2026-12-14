@@ -29,7 +29,7 @@ input,select,button{font:inherit;width:100%;padding:9px;border:1px solid color-m
 .rank{display:flex;align-items:center;gap:3px;flex:0 0 auto}
 .rank button{width:30px;min-width:30px;padding:4px 0}
 .rank-value{min-width:2.6em;text-align:center;font-size:.86rem;font-weight:600}
-.rank button:disabled{opacity:.35}\n.hp-current{width:76px;flex:0 0 76px;padding:5px 6px;text-align:right;font-size:.92rem}\n.hp-current-label{font-size:.78rem;opacity:.75;white-space:nowrap}
+.rank button:disabled{opacity:.35}\n.hp-current{width:60px;flex:0 0 60px;padding:5px 6px;text-align:right;font-size:.92rem}\n.hp-current-label{font-size:.78rem;opacity:.75;white-space:nowrap}
 input[type=range]{padding:0;accent-color:#2878d0;margin:7px 0 12px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
 .checks label{display:flex;align-items:center;gap:7px}
@@ -40,13 +40,14 @@ input[type=range]{padding:0;accent-color:#2878d0;margin:7px 0 12px}
 .condition-buttons button.active{background:#2878d0;color:white;border-color:#2878d0}
 .result{margin-top:14px}
 .damage{font-size:1.5rem;font-weight:700}
+.hp-bar[hidden],.hp-legend[hidden]{display:none}
 .hp-bar{display:flex;width:100%;height:22px;margin:12px 0 7px;overflow:hidden;border-radius:6px;background:#7773;border:1px solid #8888}
 .hp-segment{height:100%;min-width:0;transition:width .15s ease}
 .hp-guaranteed{background:#35a853}.hp-random{background:#f2c744}.hp-certain{background:#df4545}.hp-before{background:#222}
 .hp-legend{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:.78rem;margin-bottom:10px}.hp-legend span{display:inline-flex;align-items:center;gap:4px}.hp-dot{display:inline-block;width:9px;height:9px;border-radius:2px}
 ul{padding-left:1.3rem}
 #error{color:#e66;white-space:pre-wrap}
-@media(max-width:380px){.stat-line{gap:5px}.stat-line label{font-size:1rem}.stat-value{font-size:.94rem}.nature button{min-width:42px;width:42px;padding:5px 3px}.hp-current{width:66px;flex-basis:66px;padding:5px 3px}}
+@media(max-width:380px){.stat-line{gap:5px}.stat-line label{font-size:1rem}.stat-value{font-size:.94rem}.nature button{min-width:42px;width:42px;padding:5px 3px}.hp-current{width:60px;flex-basis:60px;padding:5px 3px}}
 </style>
 </head>
 <body>
