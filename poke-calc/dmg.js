@@ -119,7 +119,8 @@ function handlePokemonChange(id){updateAbilities();const p=boxEntry($(id).value.
 function setCondition(name,value){state.conditions[name]=value;document.querySelectorAll('[data-condition="'+name+'"] button').forEach(b=>b.classList.toggle("active",b.dataset.value===value));}
 
 function natureValue(id){return Number(state[id]||1);}
-function setNature(id,value){state[id]=Number(value);document.querySelectorAll('[data-nature="'+id+'"]').forEach(b=>b.classList.toggle("active",Number(b.dataset.value)===Number(value)));}
+function setNature(id,value){state[id]=Number(value);document.querySelectorAll('[data-nature="'+id+'"]').forEach(b=>{b.textContent=Number(value).toFixed(1);b.classList.toggle("active",Number(value)!==1);});}
+function cycleNature(id){const current=natureValue(id);const next=current===0.9?1:current===1?1.1:0.9;setNature(id,next);autoCalculate();}
 function selectedPokemon(id){return findPokemon($(id).value.trim());}
 function selectedMove(){return findByName(state.moves,$("move").value.trim());}
 function numberInput(id,min,max){
@@ -309,17 +310,22 @@ async function init(){
   $("move").addEventListener("input",()=>{const ap=boxEntry($("attacker").value.trim()),dp=boxEntry($("defender").value.trim());if(ap)applyBoxEntry("attacker",ap);if(dp)applyBoxEntry("defender",dp);updateStatDisplays();autoCalculate();});
   ["attackerItem","defenderItem"].forEach(id=>$(id).addEventListener("input",autoCalculate));
   ["attackEffort","hpEffort","defenseEffort"].forEach(id=>$(id).addEventListener("input",()=>{updateEffortLabels();autoCalculate();}));
-  document.querySelectorAll("[data-nature]").forEach(b=>b.addEventListener("click",()=>{setNature(b.dataset.nature,b.dataset.value);autoCalculate();}));
+  document.querySelectorAll("[data-nature]").forEach(b=>b.addEventListener("click",()=>cycleNature(b.dataset.nature)));
   document.querySelectorAll("[data-condition] button").forEach(b=>b.addEventListener("click",()=>{setCondition(b.closest("[data-condition]").dataset.condition,b.dataset.value);autoCalculate();}));
   ["attackerAbility","defenderAbility","attackerAbilityOn","defenderAbilityOn","attackerItemOn","defenderItemOn"].forEach(id=>$(id).addEventListener("change",autoCalculate));
   setNature("attackNature",1);setNature("defenseNature",1);
-  $("attackStageDown").addEventListener("click",()=>changeStage("attackStage",-1));
-  $("attackStageUp").addEventListener("click",()=>changeStage("attackStage",1));
-  $("defenseStageDown").addEventListener("click",()=>changeStage("defenseStage",-1));
-  $("defenseStageUp").addEventListener("click",()=>changeStage("defenseStage",1));
   updateStageControls();
   setCondition("weather","none");setCondition("field","none");setCondition("wall","none");
   updateEffortLabels();updateAbilities();updateStatDisplays();
  }catch(err){$("error").textContent=err.message||String(err);}
 }
-document.addEventListener("DOMContentLoaded",init);
+document.addEventListener("DOMContentLoaded",()=>{
+ // ランク操作はCSV読み込みに失敗しても反応するよう、初期化処理より先に登録する。
+ $("attackStageDown").addEventListener("click",()=>changeStage("attackStage",-1));
+ $("attackStageUp").addEventListener("click",()=>changeStage("attackStage",1));
+ $("defenseStageDown").addEventListener("click",()=>changeStage("defenseStage",-1));
+ $("defenseStageUp").addEventListener("click",()=>changeStage("defenseStage",1));
+ document.querySelectorAll("[data-nature]").forEach(b=>b.addEventListener("click",()=>cycleNature(b.dataset.nature)));
+ updateStageControls();
+ init();
+});
