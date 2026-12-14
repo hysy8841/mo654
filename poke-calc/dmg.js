@@ -459,7 +459,7 @@ function calculate(){
       case "ハードプレス":case "にぎりつぶす":move.power=Math.max(1,Math.ceil((move.name==="ハードプレス"?100:120)*targetRatio-0.5));break;
       case "ウェザーボール":if(state.conditions.weather!=="none"){move.power=100;move.type=({sun:"ほのお",rain:"みず",snow:"こおり",sand:"いわ"})[state.conditions.weather]||move.type;}break;
       case "だいちのはどう":{const grounded=! [attacker.type1,attacker.type2].includes("ひこう")&&$("attackerAbility").value!=="ふゆう";if(grounded&&state.conditions.field!=="none"){move.power=100;move.type=({electric:"でんき",grassy:"くさ",misty:"フェアリー",psychic:"エスパー"})[state.conditions.field]||move.type;}break;}
-      case "じわれ":case "ハサミギロチン":case "つのドリル":case "ぜったいれいど":{const immune=$("defenderAbility").value==="がんじょう"||(move.name==="ぜったいれいど"&&[defender.type1,defender.type2].includes("こおり"));move.fixedDamage=immune?0:defender.maxHp;break;}
+      case "じわれ":case "ハサミギロチン":case "つのドリル":case "ぜったいれいど":{const immune=($("defenderAbilityOn").checked&&$("defenderAbility").value==="がんじょう")||(move.name==="ぜったいれいど"&&[defender.type1,defender.type2].includes("こおり"));move.fixedDamage=immune?0:defender.maxHp;break;}
       case "がむしゃら":move.fixedDamage=Math.max(0,Math.floor(defender.hp-attacker.hp));break;
       case "いのちがけ":move.fixedDamage=Math.floor(attacker.hp);break;
       case "ナイトヘッド":case "ちきゅうなげ":move.fixedDamage=50;break;
