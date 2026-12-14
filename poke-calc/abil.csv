@@ -1,8 +1,8 @@
 name,effect,description,implementationStatus
-てきおうりょく,,This Pokemon's moves that match one of its types have a same-type attack bonus (STAB) of 2 instead of 1.5.,未実装
-スカイスキン,,"This Pokemon's Normal-type moves become Flying-type moves and have their power multiplied by 1.2. This effect comes after other effects that change a move's type, but before Ion Deluge and Electrify's effects.",未実装
+てきおうりょく,"if(ctx.effectTarget===ctx.attacker&&[ctx.attacker.type1,ctx.attacker.type2].includes(ctx.move.type)){ctx.attacker.stabMultiplier=2;ctx.logs.push(""特性「てきおうりょく」：タイプ一致補正を2倍"");}",This Pokemon's moves that match one of its types have a same-type attack bonus (STAB) of 2 instead of 1.5.,部分対応
+スカイスキン,"if(ctx.effectTarget===ctx.attacker&&ctx.move.type===""ノーマル""){ctx.move.type=""ひこう"";ctx.move.powerMultiplier*=1.2;ctx.logs.push(""特性「スカイスキン」：ノーマル技をひこうタイプに変化・威力1.2倍"");}","This Pokemon's Normal-type moves become Flying-type moves and have their power multiplied by 1.2. This effect comes after other effects that change a move's type, but before Ion Deluge and Electrify's effects.",部分対応
 ゆうばく,,"If this Pokemon is knocked out with a contact move, that move's user loses 1/4 of its maximum HP, rounded down. This effect is prevented if the move's user has the Magic Guard Ability or if any active Pokemon has the Damp Ability.",未実装
-アナライズ,,The power of this Pokemon's move is multiplied by 1.3 if it is the last to move in a turn. Does not affect Doom Desire and Future Sight.,未実装
+アナライズ,"if(ctx.effectTarget===ctx.attacker&&ctx.attacker.speed<ctx.defender.speed){ctx.move.powerMultiplier*=1.3;ctx.logs.push(""特性「アナライズ」：後攻時の技威力1.3倍"");}",The power of this Pokemon's move is multiplied by 1.3 if it is the last to move in a turn. Does not affect Doom Desire and Future Sight.,部分対応
 いかりのつぼ,,"If this Pokemon, but not its substitute, is struck by a critical hit, its Attack is raised by 12 stages.",未実装
 きけんよち,,"On switch-in, this Pokemon is alerted if any opposing Pokemon has an attacking move with a type that is super effective against this Pokemon, or any OHKO move. This effect considers Hidden Power to be its determined type, and every other move to be its original type.",未実装
 テイルアーマー,,Priority moves used by opposing Pokemon targeting this Pokemon or its allies are prevented from having an effect.,未実装
@@ -10,7 +10,7 @@ name,effect,description,implementationStatus
 きずなへんげ,,"If this Pokemon is a Greninja, its Attack, Special Attack, and Speed are raised by 1 stage if it attacks and knocks out another Pokemon. This effect can only happen once per battle.",未実装
 ぎゃくじょう,,"When this Pokemon has more than 1/2 its maximum HP and takes damage from an attack bringing it to 1/2 or less of its maximum HP, its Special Attack is raised by 1 stage. This effect applies after all hits from a multi-hit move. This effect is prevented if the move had a secondary effect removed by the Sheer Force Ability.",未実装
 はとむね,,Prevents other Pokemon from lowering this Pokemon's Defense stat stage.,未実装
-もうか,,"When this Pokemon has 1/3 or less of its maximum HP, rounded down, its offensive stat is multiplied by 1.5 while using a Fire-type attack.",未実装
+もうか,"if(ctx.effectTarget===ctx.attacker&&ctx.move.type===""ほのお""&&ctx.attacker.hp<=Math.floor(ctx.attacker.maxHp/3)){ctx.move.powerMultiplier*=1.5;ctx.logs.push(""特性「もうか」：ほのお技の威力1.5倍"");}","When this Pokemon has 1/3 or less of its maximum HP, rounded down, its offensive stat is multiplied by 1.5 while using a Fire-type attack.",部分対応
 ぼうだん,,This Pokemon is immune to bullet moves.,未実装
 ほおぶくろ,,"If this Pokemon eats a held Berry, it restores 1/3 of its maximum HP, rounded down, in addition to the Berry's effect. This effect can also activate after the effects of Bug Bite, Fling, Pluck, Stuff Cheeks, and Teatime if the eaten Berry had an effect on this Pokemon.",未実装
 ようりょくそ,,"If Sunny Day is active, this Pokemon's Speed is doubled. This effect is prevented if this Pokemon is holding a Utility Umbrella.",未実装
@@ -27,34 +27,34 @@ name,effect,description,implementationStatus
 しめりけ,,"While this Pokemon is active, Explosion, Mind Blown, Misty Explosion, Self-Destruct, and the Aftermath Ability are prevented from having an effect.",未実装
 まけんき,,This Pokemon's Attack is raised by 2 stages for each of its stat stages that is lowered by an opposing Pokemon.,未実装
 ばけのかわ,,"If this Pokemon is a Mimikyu, the first hit it takes in battle deals 0 neutral damage. Its disguise is then broken, it changes to Busted Form, and it loses 1/8 of its max HP. Confusion damage also breaks the disguise.",未実装
-ドラゴンスキン,,"This Pokemon's Normal-type moves become Dragon-type moves and have their power multiplied by 1.2. This effect comes after other effects that change a move's type, but before Ion Deluge and Electrify's effects.",未実装
+ドラゴンスキン,"if(ctx.effectTarget===ctx.attacker&&ctx.move.type===""ノーマル""){ctx.move.type=""ドラゴン"";ctx.move.powerMultiplier*=1.2;ctx.logs.push(""特性「ドラゴンスキン」：ノーマル技をドラゴンタイプに変化・威力1.2倍"");}","This Pokemon's Normal-type moves become Dragon-type moves and have their power multiplied by 1.2. This effect comes after other effects that change a move's type, but before Ion Deluge and Electrify's effects.",部分対応
 あめふらし,,"On switch-in, this Pokemon summons Rain Dance.",未実装
 ひでり,,"On switch-in, this Pokemon summons Sunny Day.",未実装
 かんそうはだ,,"This Pokemon is immune to Water-type moves and restores 1/4 of its maximum HP, rounded down, when hit by a Water-type move. The power of Fire-type moves is multiplied by 1.25 when used on this Pokemon. At the end of each turn, this Pokemon restores 1/8 of its maximum HP, rounded down, if the weather is Rain Dance, and loses 1/8 of its maximum HP, rounded down, if the weather is Sunny Day. The weather effects are prevented if this Pokemon is holding a Utility Umbrella.",未実装
 はやおき,,This Pokemon's sleep counter drops by 2 instead of 1.,未実装
-どしょく,,"This Pokemon is immune to Ground-type moves and restores 1/4 of its maximum HP, rounded down, when hit by a Ground-type move.",未実装
+どしょく,"if(ctx.effectTarget===ctx.defender&&ctx.move.type===""じめん""){ctx.defender.damageImmunity.push(""じめん"");ctx.logs.push(""特性「どしょく」でじめん技を無効化"");}","This Pokemon is immune to Ground-type moves and restores 1/4 of its maximum HP, rounded down, when hit by a Ground-type move.",部分対応
 でんきにかえる,,This Pokemon gains the Charge effect when it takes a hit from an attack.,未実装
 フェアリーオーラ,,"While this Pokemon is active, the power of Fairy-type moves used by active Pokemon is multiplied by 1.33.",未実装
-フィルター,,This Pokemon receives 3/4 damage from supereffective attacks.,未実装
+フィルター,"if(ctx.effectTarget===ctx.defender&&ctx.typeEffectiveness(ctx.move.type,ctx.defender)>1){ctx.damage.abilityMultiplier*=.75;ctx.logs.push(""特性「フィルター」：弱点ダメージ0.75倍"");}",This Pokemon receives 3/4 damage from supereffective attacks.,部分対応
 ほのおのからだ,,30% chance a Pokemon making contact with this Pokemon will be burned.,未実装
-もらいび,,"This Pokemon is immune to Fire-type moves. The first time it is hit by a Fire-type move, its offensive stat is multiplied by 1.5 while using a Fire-type attack as long as it remains active and has this Ability. If this Pokemon is frozen, it cannot be defrosted by Fire-type attacks.",未実装
+もらいび,"if(ctx.effectTarget===ctx.defender&&ctx.move.type===""ほのお""){ctx.defender.damageImmunity.push(""ほのお"");ctx.logs.push(""特性「もらいび」でほのお技を無効化"");}","This Pokemon is immune to Fire-type moves. The first time it is hit by a Fire-type move, its offensive stat is multiplied by 1.5 while using a Fire-type attack as long as it remains active and has this Ability. If this Pokemon is frozen, it cannot be defrosted by Fire-type attacks.",部分対応
 フラワーベール,,Grass-type Pokemon on this Pokemon's side cannot have their stat stages lowered by other Pokemon or have a non-volatile status condition inflicted on them by other Pokemon.,未実装
 てんきや,,"If this Pokemon is a Castform, its type changes to the current weather condition's type, except Sandstorm. This effect is prevented if this Pokemon is holding a Utility Umbrella and the weather is Rain Dance or Sunny Day.",未実装
 フレンドガード,,This Pokemon's allies receive 3/4 damage from other Pokemon's attacks.,未実装
 おみとおし,,"On switch-in, this Pokemon identifies the held items of all opposing Pokemon.",未実装
-ファーコート,,This Pokemon's Defense is doubled.,未実装
+ファーコート,"if(ctx.effectTarget===ctx.defender&&ctx.move.attackStat===""A""){ctx.defender.defenseMultiplier*=2;ctx.logs.push(""特性「ファーコート」：物理防御2倍"");}",This Pokemon's Defense is doubled.,部分対応
 はやてのつばさ,,"If this Pokemon is at full HP, its Flying-type moves have their priority increased by 1.",未実装
 くいしんぼう,,"When this Pokemon is holding a Berry that usually activates with 1/4 or less of its maximum HP, it is eaten at 1/2 or less of its maximum HP instead.",未実装
 ぬめぬめ,,Pokemon making contact with this Pokemon have their Speed lowered by 1 stage.,未実装
 こんじょう,,"If this Pokemon has a non-volatile status condition, its Attack is multiplied by 1.5. This Pokemon's physical attacks ignore the burn effect of halving damage.",未実装
 しゅうかく,,"If the last item this Pokemon used is a Berry, there is a 50% chance it gets restored at the end of each turn. If Sunny Day is active, this chance is 100%.",未実装
 いやしのこころ,,30% chance this Pokemon's ally has its non-volatile status condition cured at the end of each turn.,未実装
-たいねつ,,"If a Pokemon uses a Fire-type attack against this Pokemon, that Pokemon's offensive stat is halved when calculating the damage to this Pokemon. This Pokemon takes half of the usual burn damage, rounded down.",未実装
+たいねつ,"if(ctx.effectTarget===ctx.defender&&ctx.move.type===""ほのお""){ctx.damage.abilityMultiplier*=.5;ctx.logs.push(""特性「たいねつ」：ほのお技のダメージ半減"");}","If a Pokemon uses a Fire-type attack against this Pokemon, that Pokemon's offensive stat is halved when calculating the damage to this Pokemon. This Pokemon takes half of the usual burn damage, rounded down.",部分対応
 ヘヴィメタル,,"This Pokemon's weight is doubled. This effect is calculated after the effect of Autotomize, and before the effect of Float Stone.",未実装
 おもてなし,,"On switch-in, this Pokemon restores 1/4 of its ally's maximum HP, rounded down.",未実装
-ちからもち,,This Pokemon's Attack is doubled.,未実装
+ちからもち,"if(ctx.effectTarget===ctx.attacker&&ctx.move.attackStat===""A""){ctx.attacker.attackMultiplier*=2;ctx.logs.push(""特性「ちからもち」：物理攻撃2倍"");}",This Pokemon's Attack is doubled.,部分対応
 はらぺこスイッチ,,"If this Pokemon is a Morpeko, it changes formes between its Full Belly Mode and Hangry Mode at the end of each turn.",未実装
-はりきり,,This Pokemon's Attack is multiplied by 1.5 and the accuracy of its physical attacks is multiplied by 0.8.,未実装
+はりきり,"if(ctx.effectTarget===ctx.attacker&&ctx.move.attackStat===""A""){ctx.attacker.attackMultiplier*=1.5;ctx.logs.push(""特性「はりきり」：物理攻撃1.5倍"");}",This Pokemon's Attack is multiplied by 1.5 and the accuracy of its physical attacks is multiplied by 0.8.,部分対応
 うるおいボディ,,This Pokemon has its non-volatile status condition cured at the end of each turn if Rain Dance is active. This effect is prevented if this Pokemon is holding a Utility Umbrella.,未実装
 かいりきバサミ,,Prevents other Pokemon from lowering this Pokemon's Attack stat stage.,未実装
 アイスボディ,,"If Snow is active, this Pokemon restores 1/16 of its maximum HP, rounded down, at the end of each turn.",未実装
@@ -67,12 +67,12 @@ name,effect,description,implementationStatus
 せいしんりょく,,This Pokemon cannot be made to flinch. This Pokemon is immune to the effect of the Intimidate Ability.,未実装
 ふみん,,This Pokemon cannot fall asleep. Gaining this Ability while asleep cures it.,未実装
 いかく,,"On switch-in, this Pokemon lowers the Attack of opposing Pokemon by 1 stage. Pokemon with the Inner Focus, Oblivious, Own Tempo, or Scrappy Abilities and Pokemon behind a substitute are immune.",未実装
-てつのこぶし,,This Pokemon's punch-based attacks have their power multiplied by 1.2.,未実装
+てつのこぶし,"if(ctx.effectTarget===ctx.attacker&&[""アームハンマー"",""かみなりパンチ"",""きあいパンチ"",""グロウパンチ"",""コメットパンチ"",""シャドーパンチ"",""スカイアッパー"",""ドレインパンチ"",""ばくれつパンチ"",""ほのおのパンチ"",""マッハパンチ"",""メガトンパンチ"",""れいとうパンチ""].includes(ctx.move.name)){ctx.move.powerMultiplier*=1.2;ctx.logs.push(""特性「てつのこぶし」：パンチ技の威力1.2倍"");}",This Pokemon's punch-based attacks have their power multiplied by 1.2.,部分対応
 せいぎのこころ,,This Pokemon's Attack is raised by 1 stage after it is damaged by a Dark-type move.,未実装
 するどいめ,,Prevents other Pokemon from lowering this Pokemon's accuracy stat stage. This Pokemon ignores a target's evasiveness stat stage.,未実装
 ぶきよう,,"This Pokemon's held item has no effect. This Pokemon cannot use Fling successfully. Macho Brace, Power Anklet, Power Band, Power Belt, Power Bracer, Power Lens, and Power Weight still have their effects.",未実装
 リーフガード,,"If Sunny Day is active, this Pokemon cannot become affected by a non-volatile status condition or Yawn, and Rest will fail for it. This effect is prevented if this Pokemon is holding a Utility Umbrella.",未実装
-ふゆう,,"This Pokemon is immune to Ground-type attacks and the effects of Spikes, Toxic Spikes, Sticky Web, and the Arena Trap Ability. The effects of Gravity, Ingrain, Smack Down, Thousand Arrows, and Iron Ball nullify the immunity. Thousand Arrows can hit this Pokemon as if it did not have this Ability.",未実装
+ふゆう,"if(ctx.effectTarget===ctx.defender&&ctx.move.type===""じめん""){ctx.defender.damageImmunity.push(""じめん"");ctx.logs.push(""特性「ふゆう」でじめん技を無効化"");}","This Pokemon is immune to Ground-type attacks and the effects of Spikes, Toxic Spikes, Sticky Web, and the Arena Trap Ability. The effects of Gravity, Ingrain, Smack Down, Thousand Arrows, and Iron Ball nullify the immunity. Thousand Arrows can hit this Pokemon as if it did not have this Ability.",部分対応
 ライトメタル,,"This Pokemon's weight is halved, rounded down to a tenth of a kilogram. This effect is calculated after the effect of Autotomize, and before the effect of Float Stone. A Pokemon's weight will not drop below 0.1 kg.",未実装
 ひらいしん,,"This Pokemon is immune to Electric-type moves and raises its Special Attack by 1 stage when hit by an Electric-type move. If this Pokemon is not the target of a single-target Electric-type move used by another Pokemon, this Pokemon redirects that move to itself if it is within the range of that move. If multiple Pokemon could redirect with this Ability, it goes to the one with the highest Speed, or in the case of a tie to the one that has had this Ability active longer.",未実装
 じゅうなん,,This Pokemon cannot be paralyzed. Gaining this Ability while paralyzed cures it.,未実装
@@ -93,20 +93,20 @@ name,effect,description,implementationStatus
 ムラっけ,,"This Pokemon has a random stat, other than accuracy or evasiveness, raised by 2 stages and another stat lowered by 1 stage at the end of each turn.",未実装
 でんきエンジン,,This Pokemon is immune to Electric-type moves and raises its Speed by 1 stage when hit by an Electric-type move.,未実装
 じしんかじょう,,This Pokemon's Attack is raised by 1 stage if it attacks and knocks out another Pokemon.,未実装
-マルチスケイル,,"If this Pokemon is at full HP, damage taken from attacks is halved.",未実装
+マルチスケイル,"if(ctx.effectTarget===ctx.defender&&ctx.defender.hp===ctx.defender.maxHp){ctx.damage.abilityMultiplier*=.5;ctx.logs.push(""特性「マルチスケイル」：満タン時のダメージ半減"");}","If this Pokemon is at full HP, damage taken from attacks is halved.",部分対応
 ミイラ,,"Pokemon making contact with this Pokemon have their Ability changed to Mummy. Does not affect Pokemon with the As One, Battle Bond, Comatose, Disguise, Gulp Missile, Ice Face, Multitype, Mummy, Power Construct, RKS System, Schooling, Shields Down, Stance Change, Tera Shift, Zen Mode, or Zero to Hero Abilities.",未実装
 しぜんかいふく,,This Pokemon has its non-volatile status condition cured when it switches out.,未実装
 ノーガード,,Every move used by or against this Pokemon will always hit.,未実装
 どんかん,,This Pokemon cannot be infatuated or taunted. Gaining this Ability while infatuated or taunted cures it. This Pokemon is immune to the effect of the Intimidate Ability.,未実装
 びんじょう,,"When an opposing Pokemon has a stat stage raised, this Pokemon copies the effect.",未実装
 ぼうじん,,"This Pokemon is immune to powder moves, damage from Sandstorm, and the effects of Rage Powder and the Effect Spore Ability.",未実装
-しんりょく,,"When this Pokemon has 1/3 or less of its maximum HP, rounded down, its offensive stat is multiplied by 1.5 while using a Grass-type attack.",未実装
+しんりょく,"if(ctx.effectTarget===ctx.attacker&&ctx.move.type===""くさ""&&ctx.attacker.hp<=Math.floor(ctx.attacker.maxHp/3)){ctx.move.powerMultiplier*=1.5;ctx.logs.push(""特性「しんりょく」：くさ技の威力1.5倍"");}","When this Pokemon has 1/3 or less of its maximum HP, rounded down, its offensive stat is multiplied by 1.5 while using a Grass-type attack.",部分対応
 マイペース,,This Pokemon cannot be confused. Gaining this Ability while confused cures it. This Pokemon is immune to the effect of the Intimidate Ability.,未実装
 おやこあい,,"This Pokemon's damaging moves become multi-hit moves that hit twice. The second hit has its damage quartered. Does not affect Doom Desire, Dragon Darts, Dynamax Cannon, Endeavor, Explosion, Final Gambit, Fling, Future Sight, Ice Ball, Rollout, Self-Destruct, any multi-hit move, any move that has multiple targets, or any two-turn move.",未実装
 わるいてぐせ,,"If this Pokemon has no item and is hit by a contact move, it steals the attacker's item. This effect applies after all hits from a multi-hit move. This effect is prevented if the move had a secondary effect removed by the Sheer Force Ability.",未実装
 ものひろい,,"At the end of each turn, if this Pokemon is not holding an item and at least one adjacent Pokemon used an item during this turn, one of those Pokemon is selected at random and this Pokemon obtains that Pokemon's last used item. An item is not considered the last used if it was a popped Air Balloon, if the item was picked up by another Pokemon with this Ability, or if the item was lost to Bug Bite, Corrosive Gas, Covet, Incinerate, Knock Off, Pluck, or Thief. Items thrown with Fling can be picked up.",未実装
 かんつうドリル,,This Pokemon's contact moves ignore a target's protection and deal 1/4 the usual damage.,未実装
-フェアリースキン,,"This Pokemon's Normal-type moves become Fairy-type moves and have their power multiplied by 1.2. This effect comes after other effects that change a move's type, but before Ion Deluge and Electrify's effects.",未実装
+フェアリースキン,"if(ctx.effectTarget===ctx.attacker&&ctx.move.type===""ノーマル""){ctx.move.type=""フェアリー"";ctx.move.powerMultiplier*=1.2;ctx.logs.push(""特性「フェアリースキン」：ノーマル技をフェアリータイプに変化・威力1.2倍"");}","This Pokemon's Normal-type moves become Fairy-type moves and have their power multiplied by 1.2. This effect comes after other effects that change a move's type, but before Ion Deluge and Electrify's effects.",部分対応
 プラス,,"If an active ally has this Ability or the Minus Ability, this Pokemon's Special Attack is multiplied by 1.5.",未実装
 ポイズンヒール,,"If this Pokemon is poisoned, it restores 1/8 of its maximum HP, rounded down, at the end of each turn instead of losing HP.",未実装
 どくのトゲ,,30% chance a Pokemon making contact with this Pokemon will be poisoned.,未実装
@@ -114,7 +114,7 @@ name,effect,description,implementationStatus
 いたずらごころ,,"This Pokemon's non-damaging moves have their priority increased by 1. Opposing Dark-type Pokemon are immune to these moves, and any move called by these moves, if the resulting user of the move has this Ability.",未実装
 プレッシャー,,"If this Pokemon is the target of an opposing Pokemon's move, that move loses one additional PP. Imprison, Snatch, and Tera Blast also lose one additional PP when used by an opposing Pokemon, but Sticky Web does not.",未実装
 へんげんじざい,,"This Pokemon's type changes to match the type of the move it is about to use. This effect comes after all effects that change a move's type. This effect can only happen once per switch-in, and only if this Pokemon is not Terastallized.",未実装
-ヨガパワー,,This Pokemon's Attack is doubled.,未実装
+ヨガパワー,"if(ctx.effectTarget===ctx.attacker&&ctx.move.attackStat===""A""){ctx.attacker.attackMultiplier*=2;ctx.logs.push(""特性「ヨガパワー」：物理攻撃2倍"");}",This Pokemon's Attack is doubled.,部分対応
 きよめのしお,,"This Pokemon cannot become affected by a non-volatile status condition or Yawn. If a Pokemon uses a Ghost-type attack against this Pokemon, that Pokemon's offensive stat is halved when calculating the damage to this Pokemon.",未実装
 じょおうのいげん,,Priority moves used by opposing Pokemon targeting this Pokemon or its allies are prevented from having an effect.,未実装
 クイックドロウ,,This Pokemon has a 30% chance to move first in its priority bracket with attacking moves.,未実装
@@ -122,18 +122,18 @@ name,effect,description,implementationStatus
 あめうけざら,,"If Rain Dance is active, this Pokemon restores 1/16 of its maximum HP, rounded down, at the end of each turn. This effect is prevented if this Pokemon is holding a Utility Umbrella.",未実装
 レシーバー,,"This Pokemon copies the Ability of an ally that faints. Abilities that cannot be copied are As One, Battle Bond, Comatose, Commander, Disguise, Embody Aspect, Flower Gift, Forecast, Hunger Switch, Ice Face, Illusion, Imposter, Multitype, Neutralizing Gas, Poison Puppeteer, Power Construct, Power of Alchemy, Protosynthesis, Quark Drive, Receiver, RKS System, Schooling, Shields Down, Stance Change, Tera Shell, Tera Shift, Teraform Zero, Trace, Wonder Guard, Zen Mode, and Zero to Hero.",未実装
 すてみ,,This Pokemon's attacks with recoil or crash damage have their power multiplied by 1.2. Does not affect Struggle.,未実装
-フリーズスキン,,"This Pokemon's Normal-type moves become Ice-type moves and have their power multiplied by 1.2. This effect comes after other effects that change a move's type, but before Ion Deluge and Electrify's effects.",未実装
+フリーズスキン,"if(ctx.effectTarget===ctx.attacker&&ctx.move.type===""ノーマル""){ctx.move.type=""こおり"";ctx.move.powerMultiplier*=1.2;ctx.logs.push(""特性「フリーズスキン」：ノーマル技をこおりタイプに変化・威力1.2倍"");}","This Pokemon's Normal-type moves become Ice-type moves and have their power multiplied by 1.2. This effect comes after other effects that change a move's type, but before Ion Deluge and Electrify's effects.",部分対応
 さいせいりょく,,"This Pokemon restores 1/3 of its maximum HP, rounded down, when it switches out.",未実装
 じゅくせい,,"When this Pokemon eats certain Berries, the effects are doubled. Berries that restore HP or PP have the amount doubled, Berries that raise stat stages have the amount doubled, Berries that halve damage taken quarter it instead, and a Jaboca Berry or Rowap Berry has the attacker lose 1/4 of its maximum HP, rounded down.",未実装
 とうそうしん,,This Pokemon's attacks have their power multiplied by 1.25 against targets of the same gender or multiplied by 0.75 against targets of the opposite gender. There is no modifier if either this Pokemon or the target is genderless.,未実装
 いしあたま,,"This Pokemon does not take recoil damage, except Struggle. Does not affect Life Orb damage or crash damage.",未実装
 さめはだ,,"Pokemon making contact with this Pokemon lose 1/8 of their maximum HP, rounded down.",未実装
-すなのちから,,"If Sandstorm is active, this Pokemon's Ground-, Rock-, and Steel-type attacks have their power multiplied by 1.3. This Pokemon takes no damage from Sandstorm.",未実装
+すなのちから,"if(ctx.effectTarget===ctx.attacker&&[""じめん"",""いわ"",""はがね""].includes(ctx.move.type)&&ctx.weather===""sand""){ctx.move.powerMultiplier*=1.3;ctx.logs.push(""特性「すなのちから」：砂時の対象技1.3倍"");}","If Sandstorm is active, this Pokemon's Ground-, Rock-, and Steel-type attacks have their power multiplied by 1.3. This Pokemon takes no damage from Sandstorm.",部分対応
 すなかき,,"If Sandstorm is active, this Pokemon's Speed is doubled. This Pokemon takes no damage from Sandstorm.",未実装
 すなはき,,"When this Pokemon is hit by an attack, the effect of Sandstorm begins.",未実装
 すなおこし,,"On switch-in, this Pokemon summons Sandstorm.",未実装
 すながくれ,,"If Sandstorm is active, the accuracy of moves used against this Pokemon is multiplied by 0.8. This Pokemon takes no damage from Sandstorm.",未実装
-そうしょく,,This Pokemon is immune to Grass-type moves and raises its Attack by 1 stage when hit by a Grass-type move.,未実装
+そうしょく,"if(ctx.effectTarget===ctx.defender&&ctx.move.type===""くさ""){ctx.defender.damageImmunity.push(""くさ"");ctx.logs.push(""特性「そうしょく」でくさ技を無効化"");}",This Pokemon is immune to Grass-type moves and raises its Attack by 1 stage when hit by a Grass-type move.,部分対応
 きもったま,,This Pokemon can hit Ghost types with Normal- and Fighting-type moves. This Pokemon is immune to the effect of the Intimidate Ability.,未実装
 バリアフリー,,"On switch-in, the effects of Aurora Veil, Light Screen, and Reflect end for both sides.",未実装
 かげふみ,,"Prevents opposing Pokemon from choosing to switch out, unless they are holding a Shed Shell, are a Ghost type, or also have this Ability.",未実装
@@ -147,8 +147,8 @@ name,effect,description,implementationStatus
 スナイパー,,"If this Pokemon strikes with a critical hit, the damage is multiplied by 1.5.",未実装
 ゆきがくれ,,"If Snow is active, the accuracy of moves used against this Pokemon is multiplied by 0.8.",未実装
 ゆきふらし,,"On switch-in, this Pokemon summons Snow.",未実装
-サンパワー,,"If Sunny Day is active, this Pokemon's Special Attack is multiplied by 1.5 and it loses 1/8 of its maximum HP, rounded down, at the end of each turn. These effects are prevented if the Pokemon is holding a Utility Umbrella.",未実装
-ハードロック,,This Pokemon receives 3/4 damage from supereffective attacks.,未実装
+サンパワー,"if(ctx.effectTarget===ctx.attacker&&ctx.move.attackStat===""C""&&ctx.weather===""sun""){ctx.attacker.specialAttackMultiplier*=1.5;ctx.logs.push(""特性「サンパワー」：晴時の特攻1.5倍"");}","If Sunny Day is active, this Pokemon's Special Attack is multiplied by 1.5 and it loses 1/8 of its maximum HP, rounded down, at the end of each turn. These effects are prevented if the Pokemon is holding a Utility Umbrella.",部分対応
+ハードロック,"if(ctx.effectTarget===ctx.defender&&ctx.typeEffectiveness(ctx.move.type,ctx.defender)>1){ctx.damage.abilityMultiplier*=.75;ctx.logs.push(""特性「ハードロック」：弱点ダメージ0.75倍"");}",This Pokemon receives 3/4 damage from supereffective attacks.,部分対応
 ぼうおん,,"This Pokemon is immune to sound-based moves, unless it used the move.",未実装
 かそく,,This Pokemon's Speed is raised by 1 stage at the end of each full turn it has been on the field.,未実装
 とびだすハバネロ,,"If this Pokemon is hit by an attack, the attacker becomes burned.",未実装
@@ -166,16 +166,16 @@ name,effect,description,implementationStatus
 かんろなミツ,,"On switch-in, this Pokemon lowers the evasiveness of opponents 1 stage. Once per battle.",未実装
 そうだいしょう,,"This Pokemon's moves have their power multiplied by 1+(X*0.1), where X is the total number of times any Pokemon has fainted on the user's side when this Ability became active, and X cannot be greater than 5.",未実装
 サーフテール,,"If Electric Terrain is active, this Pokemon's Speed is doubled.",未実装
-むしのしらせ,,"When this Pokemon has 1/3 or less of its maximum HP, rounded down, its offensive stat is multiplied by 1.5 while using a Bug-type attack.",未実装
+むしのしらせ,"if(ctx.effectTarget===ctx.attacker&&ctx.move.type===""むし""&&ctx.attacker.hp<=Math.floor(ctx.attacker.maxHp/3)){ctx.move.powerMultiplier*=1.5;ctx.logs.push(""特性「むしのしらせ」：むし技の威力1.5倍"");}","When this Pokemon has 1/3 or less of its maximum HP, rounded down, its offensive stat is multiplied by 1.5 while using a Bug-type attack.",部分対応
 スイートベール,,"This Pokemon and its allies cannot fall asleep, but those already asleep do not wake up immediately. This Pokemon and its allies cannot use Rest successfully or become affected by Yawn, and those previously affected will not fall asleep.",未実装
 すいすい,,"If Rain Dance is active, this Pokemon's Speed is doubled. This effect is prevented if this Pokemon is holding a Utility Umbrella.",未実装
 きょうせい,,"If an ally uses its item, this Pokemon gives its item to that ally immediately. Does not activate if the ally's item was stolen or knocked off, or if the ally used an Eject Button or Eject Pack.",未実装
 シンクロ,,"If another Pokemon burns, paralyzes, poisons, or badly poisons this Pokemon, that Pokemon receives the same non-volatile status condition.",未実装
 ちどりあし,,This Pokemon's evasiveness is doubled as long as it is confused.,未実装
-テクニシャン,,"This Pokemon's moves of 60 power or less have their power multiplied by 1.5, including Struggle. This effect comes after a move's effect changes its own power.",未実装
+テクニシャン,"if(ctx.effectTarget===ctx.attacker&&Number(ctx.move.power)<=60){ctx.move.powerMultiplier*=1.5;ctx.logs.push(""特性「テクニシャン」：威力1.5倍"");}","This Pokemon's moves of 60 power or less have their power multiplied by 1.5, including Struggle. This effect comes after a move's effect changes its own power.",部分対応
 テレパシー,,This Pokemon does not take damage from attacks made by its allies.,未実装
-あついしぼう,,"If a Pokemon uses a Fire- or Ice-type attack against this Pokemon, that Pokemon's offensive stat is halved when calculating the damage to this Pokemon.",未実装
-げきりゅう,,"When this Pokemon has 1/3 or less of its maximum HP, rounded down, its offensive stat is multiplied by 1.5 while using a Water-type attack.",未実装
+あついしぼう,"if(ctx.effectTarget===ctx.defender&&[""ほのお"",""こおり""].includes(ctx.move.type)){ctx.damage.abilityMultiplier*=.5;ctx.logs.push(""特性「あついしぼう」：ほのお・こおり技のダメージ半減"");}","If a Pokemon uses a Fire- or Ice-type attack against this Pokemon, that Pokemon's offensive stat is halved when calculating the damage to this Pokemon.",部分対応
+げきりゅう,"if(ctx.effectTarget===ctx.attacker&&ctx.move.type===""みず""&&ctx.attacker.hp<=Math.floor(ctx.attacker.maxHp/3)){ctx.move.powerMultiplier*=1.5;ctx.logs.push(""特性「げきりゅう」：みず技の威力1.5倍"");}","When this Pokemon has 1/3 or less of its maximum HP, rounded down, its offensive stat is multiplied by 1.5 while using a Water-type attack.",部分対応
 かたいツメ,,This Pokemon's contact moves have their power multiplied by 1.3.,未実装
 どくげしょう,,"If this Pokemon is hit by a physical attack, Toxic Spikes are set on the opposing side.",未実装
 トレース,,"On switch-in, this Pokemon copies a random opposing Pokemon's Ability. Abilities that cannot be copied are As One, Battle Bond, Comatose, Commander, Disguise, Embody Aspect, Flower Gift, Forecast, Hunger Switch, Ice Face, Illusion, Imposter, Multitype, Neutralizing Gas, Poison Puppeteer, Power Construct, Power of Alchemy, Protosynthesis, Quark Drive, Receiver, RKS System, Schooling, Shields Down, Stance Change, Teraform Zero, Tera Shell, Tera Shift, Trace, Zen Mode, and Zero to Hero. If no opposing Pokemon has an Ability that can be copied, this Ability will activate as soon as one does.",未実装
@@ -183,10 +183,10 @@ name,effect,description,implementationStatus
 かるわざ,,"If this Pokemon loses its held item for any reason, its Speed is doubled as long as it remains active, has this Ability, and is not holding an item.",未実装
 きんちょうかん,,"While this Pokemon is active, it prevents opposing Pokemon from using their Berries. This Ability activates before hazards and other Abilities take effect.",未実装
 ふかしのこぶし,,"This Pokemon's contact moves ignore the target's protection, except Max Guard.",未実装
-ちくでん,,"This Pokemon is immune to Electric-type moves and restores 1/4 of its maximum HP, rounded down, when hit by an Electric-type move.",未実装
+ちくでん,"if(ctx.effectTarget===ctx.defender&&ctx.move.type===""でんき""){ctx.defender.damageImmunity.push(""でんき"");ctx.logs.push(""特性「ちくでん」ででんき技を無効化"");}","This Pokemon is immune to Electric-type moves and restores 1/4 of its maximum HP, rounded down, when hit by an Electric-type move.",部分対応
 さまようたましい,,"Pokemon making contact with this Pokemon have their Ability swapped with this one. Does not affect Pokemon with the Abilities As One, Battle Bond, Comatose, Commander, Disguise, Embody Aspect, Hunger Switch, Ice Face, Illusion, Multitype, Neutralizing Gas, Poison Puppeteer, Power Construct, Protosynthesis, Quark Drive, RKS System, Schooling, Shields Down, Stance Change, Tera Shell, Tera Shift, Teraform Zero, Wonder Guard, Zen Mode, or Zero to Hero.",未実装
-ちょすい,,"This Pokemon is immune to Water-type moves and restores 1/4 of its maximum HP, rounded down, when hit by a Water-type move.",未実装
-すいほう,,"This Pokemon's offensive stat is doubled while using a Water-type attack. If a Pokemon uses a Fire-type attack against this Pokemon, that Pokemon's offensive stat is halved when calculating the damage to this Pokemon. This Pokemon cannot be burned. Gaining this Ability while burned cures it.",未実装
+ちょすい,"if(ctx.effectTarget===ctx.defender&&ctx.move.type===""みず""){ctx.defender.damageImmunity.push(""みず"");ctx.logs.push(""特性「ちょすい」でみず技を無効化"");}","This Pokemon is immune to Water-type moves and restores 1/4 of its maximum HP, rounded down, when hit by a Water-type move.",部分対応
+すいほう,"if(ctx.effectTarget===ctx.attacker&&ctx.move.type===""みず""){ctx.move.powerMultiplier*=2;ctx.logs.push(""特性「すいほう」：みず技の威力2倍"");}else if(ctx.effectTarget===ctx.defender&&ctx.move.type===""ほのお""){ctx.damage.abilityMultiplier*=.5;ctx.logs.push(""特性「すいほう」：ほのお技のダメージ半減"");}","This Pokemon's offensive stat is doubled while using a Water-type attack. If a Pokemon uses a Fire-type attack against this Pokemon, that Pokemon's offensive stat is halved when calculating the damage to this Pokemon. This Pokemon cannot be burned. Gaining this Ability while burned cures it.",部分対応
 くだけるよろい,,"If a physical attack hits this Pokemon, its Defense is lowered by 1 stage and its Speed is raised by 2 stages.",未実装
 しろいけむり,,Prevents other Pokemon from lowering this Pokemon's stat stages.,未実装
 マイティチェンジ,,"If this Pokemon is a Palafin in Zero Form, switching out has it change to Hero Form.",未実装
