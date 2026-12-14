@@ -111,8 +111,7 @@ function updateStatDisplays(){
  if(maxHp!==null){
   currentHp.max=String(maxHp);
   const previousMax=state.currentHpMax;
-  if(currentHp.value===""||previousMax===null||Number(currentHp.value)>maxHp)currentHp.value=String(maxHp);
-  else if(previousMax!==null&&Number(currentHp.value)===previousMax)currentHp.value=String(maxHp);
+  if(currentHp.value!==""&&Number(currentHp.value)>maxHp)currentHp.value=String(maxHp);
   state.currentHpMax=maxHp;
  }else{currentHp.value="";currentHp.removeAttribute("max");state.currentHpMax=null;}
 }
@@ -160,7 +159,7 @@ function makePokemon(row,side){
   const move=selectedMove(); const attackKind=move?.attackStat==="C"?"special":"physical", defenseKind=move?.defenseStat==="D"?"special":"physical";
   return {
     pokemon:row.name,type1:row.type1,type2:row.type2||"",
-    hp:Math.min(calcStat(row.h,hpEff,1,true),Math.max(0,Number($("defenderCurrentHp").value)||0)),maxHp:calcStat(row.h,hpEff,1,true),hpRate:Math.min(calcStat(row.h,hpEff,1,true),Math.max(0,Number($("defenderCurrentHp").value)||0))/calcStat(row.h,hpEff,1,true),
+     hp: $("defenderCurrentHp").value===""?calcStat(row.h,hpEff,1,true):Math.min(calcStat(row.h,hpEff,1,true),Math.max(0,Number($("defenderCurrentHp").value))),maxHp:calcStat(row.h,hpEff,1,true),hpRate:($("defenderCurrentHp").value===""?1:Math.min(calcStat(row.h,hpEff,1,true),Math.max(0,Number($("defenderCurrentHp").value)))/calcStat(row.h,hpEff,1,true)),
     attack:side==="attacker"&&attackKind==="physical"?calcStat(row.a,atkEff,atkNature):calcStat(row.a,0,1),
     specialAttack:side==="attacker"&&attackKind==="special"?calcStat(row.c,atkEff,atkNature):calcStat(row.c,0,1),
     defense:side==="defender"&&defenseKind==="physical"?calcStat(row.b,defEff,defNature):calcStat(row.b,0,1),
