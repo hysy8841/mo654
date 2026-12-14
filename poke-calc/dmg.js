@@ -227,7 +227,7 @@ async function init(){
   setupSuggestions("attackerItem","attackerItemSuggestions",itemSuggestions,autoCalculate);
   setupSuggestions("defenderItem","defenderItemSuggestions",itemSuggestions,autoCalculate);
   ["attacker","defender"].forEach(id=>{$(id).addEventListener("change",()=>handlePokemonChange(id));$(id).addEventListener("input",()=>{updateAbilities();autoCalculate();});});
-  $("move").addEventListener("input",()=>{updateStatDisplays();autoCalculate();});
+  $("move").addEventListener("input",()=>{const ap=boxEntry($("attacker").value.trim()),dp=boxEntry($("defender").value.trim());if(ap)applyBoxEntry("attacker",ap);if(dp)applyBoxEntry("defender",dp);updateStatDisplays();autoCalculate();});
   ["attackerItem","defenderItem"].forEach(id=>$(id).addEventListener("input",autoCalculate));
   ["attackEffort","hpEffort","defenseEffort"].forEach(id=>$(id).addEventListener("input",()=>{updateEffortLabels();autoCalculate();}));
   document.querySelectorAll("[data-nature]").forEach(b=>b.addEventListener("click",()=>{setNature(b.dataset.nature,b.dataset.value);autoCalculate();}));
