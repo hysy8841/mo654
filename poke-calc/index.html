@@ -29,7 +29,9 @@ input,select,button{font:inherit;width:100%;padding:9px;border:1px solid color-m
 .rank{display:flex;align-items:center;gap:3px;flex:0 0 auto}
 .rank button{width:30px;min-width:30px;padding:4px 0}
 .rank-value{min-width:2.6em;text-align:center;font-size:.86rem;font-weight:600}
-.rank button:disabled{opacity:.35}\n.hp-current{width:60px;min-width:60px;max-width:60px;flex:0 0 60px;padding:5px 6px;text-align:right;font-size:.92rem}\n.hp-current-label{font-size:.78rem;opacity:.75;white-space:nowrap}
+.rank button:disabled{opacity:.35}
+.hp-current{width:60px;min-width:60px;max-width:60px;flex:0 0 60px;padding:5px 6px;text-align:right;font-size:.92rem}
+.hp-current-label{width:auto;min-width:0;padding:0;border:0;border-radius:0;background:transparent;color:inherit;font-size:.78rem;opacity:.75;white-space:nowrap;cursor:pointer}
 input[type=range]{padding:0;accent-color:#2878d0;margin:7px 0 12px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
 .checks label{display:flex;align-items:center;gap:7px}
@@ -70,7 +72,7 @@ ul{padding-left:1.3rem}
 <section class="panel">
 <h2>防御側</h2>
 <label for="defender">ポケモン</label><div class="pokemon-select-row"><div class="suggest"><input id="defender" autocomplete="off" placeholder="ポケモン名・NNを入力"><div id="defenderSuggestions" class="suggest-list" hidden></div></div><button type="button" id="defenderMegaToggle" class="mega-toggle" hidden>メガ</button></div>
-<div class="stat-line"><label for="hpEffort">H</label><span id="hpStatValue" class="stat-value">--- (32)</span><span class="hp-current-label">残HP</span><input id="defenderCurrentHp" class="hp-current" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="防御側の残りHP" placeholder="残HP"></div><input id="hpEffort" type="range" min="0" max="32" value="32"><div class="stat-line"><label id="defenseStatLabel" for="defenseEffort">B/D</label><span id="defenseStatValue" class="stat-value">--- (32)</span><div class="nature"><button type="button" data-nature="defenseNature" aria-label="防御側の性格補正を切り替え">1.0</button></div><div class="rank"><button type="button" id="defenseStageDown" aria-label="防御ランクを下げる">−</button><span id="defenseStageValue" class="rank-value">0</span><button type="button" id="defenseStageUp" aria-label="防御ランクを上げる">＋</button></div></div><input id="defenseEffort" type="range" min="0" max="32" value="32">
+<div class="stat-line"><label for="hpEffort">H</label><span id="hpStatValue" class="stat-value">--- (32)</span><button type="button" id="hpDisplayToggle" class="hp-current-label" aria-label="残HPと残パーセントの表示を切り替え">残HP</button><input id="defenderCurrentHp" class="hp-current" type="text" inputmode="decimal" autocomplete="off" aria-label="防御側の残りHP" placeholder="残HP"></div><input id="hpEffort" type="range" min="0" max="32" value="32"><div class="stat-line"><label id="defenseStatLabel" for="defenseEffort">B/D</label><span id="defenseStatValue" class="stat-value">--- (32)</span><div class="nature"><button type="button" data-nature="defenseNature" aria-label="防御側の性格補正を切り替え">1.0</button></div><div class="rank"><button type="button" id="defenseStageDown" aria-label="防御ランクを下げる">−</button><span id="defenseStageValue" class="rank-value">0</span><button type="button" id="defenseStageUp" aria-label="防御ランクを上げる">＋</button></div></div><input id="defenseEffort" type="range" min="0" max="32" value="32">
 <div class="row">
 <div><label for="defenderAbility">特性</label><select id="defenderAbility"></select></div>
 <div><label for="defenderItem">持ち物</label><div class="suggest"><input id="defenderItem" autocomplete="off" placeholder="持ち物を入力"><div id="defenderItemSuggestions" class="suggest-list" hidden></div></div></div>
