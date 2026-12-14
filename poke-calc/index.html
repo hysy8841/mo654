@@ -40,6 +40,10 @@ input[type=range]{padding:0;accent-color:#2878d0;margin:7px 0 12px}
 .condition-buttons button.active{background:#2878d0;color:white;border-color:#2878d0}
 .result{margin-top:14px}
 .damage{font-size:1.5rem;font-weight:700}
+.hp-bar{display:flex;width:100%;height:22px;margin:12px 0 7px;overflow:hidden;border-radius:6px;background:#7773;border:1px solid #8888}
+.hp-segment{height:100%;min-width:0;transition:width .15s ease}
+.hp-guaranteed{background:#35a853}.hp-random{background:#f2c744}.hp-certain{background:#df4545}.hp-before{background:#222}
+.hp-legend{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:.78rem;margin-bottom:10px}.hp-legend span{display:inline-flex;align-items:center;gap:4px}.hp-dot{display:inline-block;width:9px;height:9px;border-radius:2px}
 ul{padding-left:1.3rem}
 #error{color:#e66;white-space:pre-wrap}
 @media(max-width:380px){.stat-line{gap:5px}.stat-line label{font-size:1rem}.stat-value{font-size:.94rem}.nature button{min-width:42px;width:42px;padding:5px 3px}.hp-current{width:66px;flex-basis:66px;padding:5px 3px}}
@@ -78,7 +82,7 @@ ul{padding-left:1.3rem}
 <div class="condition-group"><label>フィールド</label><div class="condition-buttons" data-condition="field"><button type="button" data-value="none">なし</button><button type="button" data-value="electric">エレキ</button><button type="button" data-value="grassy">グラス</button><button type="button" data-value="psychic">サイコ</button><button type="button" data-value="misty">ミスト</button></div></div>
 </section>
 <section class="panel result" aria-live="polite">
-<h2>計算結果</h2><div id="damage" class="damage">---</div><div id="detail" class="muted">ポケモンと技を入力してください。</div>
+<h2>計算結果</h2><div id="damage" class="damage">---</div><div id="hpBar" class="hp-bar" role="img" aria-label="ダメージ後のHP内訳" hidden><div id="hpGuaranteed" class="hp-segment hp-guaranteed"></div><div id="hpRandom" class="hp-segment hp-random"></div><div id="hpCertain" class="hp-segment hp-certain"></div><div id="hpBefore" class="hp-segment hp-before"></div></div><div id="hpLegend" class="hp-legend" hidden><span><i class="hp-dot hp-guaranteed"></i>確定残HP</span><span><i class="hp-dot hp-random"></i>乱数部分</span><span><i class="hp-dot hp-certain"></i>確定部分</span><span><i class="hp-dot hp-before"></i>元々の残HP</span></div><div id="detail" class="muted">ポケモンと技を入力してください。</div>
 <h3>効果ログ</h3><ul id="logs"><li>まだ計算していません。</li></ul><div id="error" role="alert"></div>
 </section>
 </div>
