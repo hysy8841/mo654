@@ -28,17 +28,22 @@ function findByName(rows,name){return rows.find(r=>r.name===name)||null;}
 function boxEntry(name){return state.box.find(p=>p.nickname===name)||null;}
 function findPokemon(name){const p=boxEntry(name);return findByName(state.pokemon,p?p.species:name);}
 function normalizeKana(value){
- return String(value??"").normalize("NFKC").toLocaleLowerCase("ja").replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60));
+ // IMEの全角・半角差やカタカナ／ひらがなの違いを吸収して検索する。
+ return String(value??"").normalize("NFKC").toLowerCase()
+  .replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60))
+  .replace(/[\\s　・･ーｰ‐-]/g,"");
 }
 function setupSuggestions(inputId,listId,getItems,onChoose){
  const input=$(inputId),list=$(listId);
  if(!input||!list)return;
+ let composing=false;
  const hide=()=>{list.hidden=true;list.replaceChildren();};
  const show=()=>{
-  const q=normalizeKana(input.value.trim());
+  const q=normalizeKana(input.value);
   let items=[];
   try{
-   items=getItems().filter(x=>normalizeKana(x.label).includes(q)).slice(0,30);
+   const all=getItems();
+   items=(q?all.filter(x=>normalizeKana(x.label).includes(q)):all).slice(0,30);
   }catch(error){console.error("サジェスト生成エラー:",error);hide();return;}
   list.replaceChildren();
   items.forEach(item=>{
@@ -56,9 +61,11 @@ function setupSuggestions(inputId,listId,getItems,onChoose){
   });
   list.hidden=items.length===0;
  };
- input.addEventListener("input",show);
+ input.addEventListener("compositionstart",()=>{composing=true;});
+ input.addEventListener("compositionend",()=>{composing=false;requestAnimationFrame(show);});
+ input.addEventListener("input",()=>{if(!composing)show();});
+ input.addEventListener("keyup",()=>{if(!composing)show();});
  input.addEventListener("focus",show);
- input.addEventListener("compositionend",show);
  input.addEventListener("keydown",e=>{
   if(e.key==="Escape")hide();
   if(e.key==="Enter"&&!list.hidden){
@@ -71,7 +78,18 @@ function setupSuggestions(inputId,listId,getItems,onChoose){
  });
 }
 function pokemonSuggestions(){return [...state.box.map(p=>({label:p.nickname,value:p.nickname,note:p.species})),...state.pokemon.map(p=>({label:p.name,value:p.name}))];}
-function moveSuggestions(){return state.moves.map(p=>({label:p.name,value:p.name}));}
+function moveSuggestions(){
+ const registered=[];
+ for(const id of ["attacker","defender"]){
+  const p=boxEntry($(id).value.trim());
+  if(p)for(const name of p.moves||[]){
+   if(findByName(state.moves,name)&&!registered.some(x=>x.value===name))
+    registered.push({label:name,value:name,note:"登録技"});
+  }
+ }
+ const used=new Set(registered.map(x=>x.value));
+ return [...registered,...state.moves.filter(p=>!used.has(p.name)).map(p=>({label:p.name,value:p.name}))];
+}
 function itemSuggestions(){return state.items.map(p=>({label:p.name,value:p.name}));}
 function updateEffortLabels(){["attackEffort","hpEffort","defenseEffort"].forEach(id=>{const o=$(id+"Value");if(o)o.textContent=$(id).value;});}
 function updateStatDisplays(){
