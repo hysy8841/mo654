@@ -2,7 +2,7 @@
 
 const DATA_FILES = { pokemon:"./poke.csv", moves:"./move.csv", abilities:"./abil.csv", items:"./item.csv" };
 const $ = id => document.getElementById(id);
-const state = { pokemon:[], moves:[], abilities:[], items:[], attackNature:1, defenseNature:1 };
+const state = { pokemon:[], moves:[], abilities:[], items:[], attackNature:1, defenseNature:1, conditions:{weather:"none",field:"none",wall:"none"}, box:[] };
 
 function parseCSV(text) {
   const rows=[]; let row=[], cell="", quoted=false;
@@ -27,7 +27,7 @@ function fillSuggestions(id, rows){const list=$(id+"List");if(!list)return;list.
 function findByName(rows,name){return rows.find(r=>r.name===name)||null;}
 function natureValue(id){return Number(state[id]||1);}
 function setNature(id,value){state[id]=Number(value);document.querySelectorAll('[data-nature="'+id+'"]').forEach(b=>b.classList.toggle("active",Number(b.dataset.value)===Number(value)));}
-function selectedPokemon(id){return findByName(state.pokemon,$(id).value.trim());}
+function selectedPokemon(id){return findPokemon($(id).value.trim());}
 function selectedMove(){return findByName(state.moves,$("move").value.trim());}
 function numberInput(id,min,max){
   const el=$(id), n=Number(el.value);
@@ -164,15 +164,37 @@ function calculate(){
     if(!logs.length){const li=document.createElement("li");li.textContent="発動した効果はありません。";$("logs").append(li);}
   }catch(err){$("error").textContent=err.message||String(err);}
 }
+let calcQueued=false;
+function autoCalculate(){
+ updateStatDisplays();
+ if(calcQueued)return;calcQueued=true;
+ requestAnimationFrame(()=>{calcQueued=false;const a=selectedPokemon("attacker"),d=selectedPokemon("defender"),m=selectedMove();if(a&&d&&m)calculate();});
+}
+function handlePokemonChange(id){
+ updateAbilities();
+ const p=boxEntry($(id).value.trim());
+ if(p)applyBoxEntry(id==="attacker"?"attacker":"defender",p);
+ autoCalculate();
+}
 async function init(){
-  try{
-    [state.pokemon,state.moves,state.abilities,state.items]=await Promise.all([loadCSV(DATA_FILES.pokemon),loadCSV(DATA_FILES.moves),loadCSV(DATA_FILES.abilities),loadCSV(DATA_FILES.items)]);
-    fillSuggestions("pokemon",state.pokemon);fillSuggestions("move",state.moves);fillSuggestions("item",state.items);
-    ["attacker","defender"].forEach(id=>$(id).addEventListener("input",updateAbilities));
-    ["attackEffort","hpEffort","defenseEffort"].forEach(id=>$(id).addEventListener("input",()=>$(id+"Value").textContent=$(id).value));
-    document.querySelectorAll("[data-nature]").forEach(b=>b.addEventListener("click",()=>setNature(b.dataset.nature,b.dataset.value)));
-    setNature("attackNature",1);setNature("defenseNature",1);
-    $("calculate").addEventListener("click",calculate);
-  }catch(err){$("error").textContent=err.message||String(err);}
+ try{
+  [state.pokemon,state.moves,state.abilities,state.items]=await Promise.all([loadCSV(DATA_FILES.pokemon),loadCSV(DATA_FILES.moves),loadCSV(DATA_FILES.abilities),loadCSV(DATA_FILES.items)]);
+  try{state.box=JSON.parse(localStorage.getItem("poke-calc.box.v1")||"[]");if(!Array.isArray(state.box))state.box=[];}catch{state.box=[];}
+  setupSuggestions("attacker","attackerSuggestions",pokemonSuggestions,()=>handlePokemonChange("attacker"));
+  setupSuggestions("defender","defenderSuggestions",pokemonSuggestions,()=>handlePokemonChange("defender"));
+  setupSuggestions("move","moveSuggestions",moveSuggestions,()=>{updateStatDisplays();autoCalculate();});
+  setupSuggestions("attackerItem","attackerItemSuggestions",itemSuggestions,autoCalculate);
+  setupSuggestions("defenderItem","defenderItemSuggestions",itemSuggestions,autoCalculate);
+  ["attacker","defender"].forEach(id=>{$(id).addEventListener("change",()=>handlePokemonChange(id));$(id).addEventListener("input",()=>{updateAbilities();autoCalculate();});});
+  $("move").addEventListener("input",()=>{updateStatDisplays();autoCalculate();});
+  ["attackerItem","defenderItem"].forEach(id=>$(id).addEventListener("input",autoCalculate));
+  ["attackEffort","hpEffort","defenseEffort"].forEach(id=>$(id).addEventListener("input",()=>{updateEffortLabels();autoCalculate();}));
+  document.querySelectorAll("[data-nature]").forEach(b=>b.addEventListener("click",()=>{setNature(b.dataset.nature,b.dataset.value);autoCalculate();}));
+  document.querySelectorAll("[data-condition] button").forEach(b=>b.addEventListener("click",()=>{setCondition(b.closest("[data-condition]").dataset.condition,b.dataset.value);autoCalculate();}));
+  ["attackerAbility","defenderAbility","attackerAbilityOn","defenderAbilityOn","attackerItemOn","defenderItemOn"].forEach(id=>$(id).addEventListener("change",autoCalculate));
+  setNature("attackNature",1);setNature("defenseNature",1);
+  setCondition("weather","none");setCondition("field","none");setCondition("wall","none");
+  updateEffortLabels();updateAbilities();updateStatDisplays();
+ }catch(err){$("error").textContent=err.message||String(err);}
 }
 document.addEventListener("DOMContentLoaded",init);
