@@ -313,12 +313,11 @@ function stageMultiplier(stage){
  return n>=0?(2+n)/2:2/(2-n);
 }
 function updateStageControls(){
- for(const [key,label] of [["attackStage","attackStageValue"],["defenseStage","defenseStageValue"]]){
-  const value=state[key];
-  $(label).textContent=(value>0?"+":"")+value;
-  const prefix=key==="attackStage"?"attack":"defense";
-  $(prefix+"StageDown").disabled=value<=-6;
-  $(prefix+"StageUp").disabled=value>=6;
+ for(const key of ["attackStage","defenseStage"]){
+  const value=state[key],text=(value>0?"+":"")+value;
+  document.querySelectorAll('[data-stage-value="'+key+'"]').forEach(el=>el.textContent=text);
+  document.querySelectorAll('[data-stage-key="'+key+'"][data-stage-delta="-1"]').forEach(el=>el.disabled=value<=-6);
+  document.querySelectorAll('[data-stage-key="'+key+'"][data-stage-delta="1"]').forEach(el=>el.disabled=value>=6);
  }
 }
 function changeStage(key,delta){
@@ -519,11 +518,8 @@ async function init(){
 }
 document.addEventListener("DOMContentLoaded",()=>{
  // ランク操作はCSV読み込みに失敗しても反応するよう、初期化処理より先に登録する。
- $("attackStageDown").addEventListener("click",()=>changeStage("attackStage",-1));
- $("attackStageUp").addEventListener("click",()=>changeStage("attackStage",1));
- $("defenseStageDown").addEventListener("click",()=>changeStage("defenseStage",-1));
- $("defenseStageUp").addEventListener("click",()=>changeStage("defenseStage",1));
  document.querySelectorAll("[data-nature]").forEach(b=>b.addEventListener("click",()=>{cycleNature(b.dataset.nature);saveVisibleProfile(b.dataset.nature==="attackNature"?"attacker":"defender");}));
+ document.querySelectorAll("[data-stage-key]").forEach(b=>b.addEventListener("click",()=>changeStage(b.dataset.stageKey,Number(b.dataset.stageDelta))));
  updateStageControls();
  init();
 });
