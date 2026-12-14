@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ポケモンボックス | Pokémon Champions</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color-scheme:light dark}
+*{box-sizing:border-box}body{max-width:900px;margin:auto;padding:18px;line-height:1.6}
+h1{font-size:1.45rem;margin:0 0 6px}h2{font-size:1.1rem;margin:0 0 10px}
+.panel{border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:12px;padding:16px;margin:14px 0}
+textarea,input,button{font:inherit;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:8px;padding:9px}
+textarea{display:block;width:100%;min-height:150px;resize:vertical;font-family:ui-monospace,monospace;line-height:1.55}
+button{cursor:pointer}button.primary{background:#2878d0;color:white;border:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{width:auto}
+.entry{border-top:1px solid color-mix(in srgb,currentColor 20%,transparent);padding:12px 0}
+.entry:first-child{border-top:0}.entry-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.entry-title{font-weight:700}.sub{opacity:.75;font-size:.9rem;white-space:pre-wrap}
+.entry pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:6px 0}
+.small{font-size:.88rem;opacity:.75}#status{min-height:1.5em;color:#2878d0}#error{color:#e66;white-space:pre-wrap}
+a{color:inherit}
+</style>
+</head>
+<body>
+<h1>ポケモンボックス</h1>
+<p class="small">登録したポケモンは、このブラウザのローカルストレージに保存されます。他の端末・ブラウザとは共有されません。</p>
+<p><a href="../">← ダメージ計算へ戻る</a></p>
+<section class="panel">
+<h2>ポケモンを登録・編集</h2>
+<p class="small">1匹につき4行で入力します。複数匹をまとめて登録する場合は、空行で区切ってください。</p>
+<textarea id="source" spellcheck="false" placeholder="カイリュー NN @ いのちのたま マルチスケイル&#10;HA32 S2 pAC&#10;しんそく げきりん じしん りゅうのまい"></textarea>
+<div class="actions">
+<button class="primary" id="save">登録・更新</button>
+<button id="clear">入力をクリア</button>
+<button id="export">全データをコピー</button>
+</div>
+<p id="status" aria-live="polite"></p><p id="error" role="alert"></p>
+</section>
+<section class="panel">
+<h2>登録済みポケモン <span id="count" class="small"></span></h2>
+<div id="list"><p class="small">まだ登録されていません。</p></div>
+</section>
+<script>
+"use strict";
+const STORAGE_KEY="poke-calc.box.v1";
+const $=id=>document.getElementById(id);
+let entries=[];
+function parseBlock(block){
+ const lines=block.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(lines.length!==3)throw new Error("1匹のデータは3行で入力してください。");
+ const head=lines[0];
+ const m=head.match(/^(.+?)\s+([^\s@]+)(?:\s+@\s*(.+?))?$/);
+ if(!m)throw new Error("1行目は「ポケモン名 ニックネーム @ 持ち物 特性」の形式にしてください。");
+ const species=m[1].trim(),nickname=m[2].trim(),tail=(m[3]||"").trim();
+ let item="",ability="";
+ if(tail){
+   const parts=tail.split(/\s+/);
+   if(parts.length>2)throw new Error("持ち物名・特性名に空白を含める場合は、現状の形式では登録できません。");
+   item=parts[0]||"";ability=parts[1]||"";
+ }
+ const tokens=lines[1].split(/\s+/);
+ const stats={H:0,A:0,B:0,C:0,D:0,S:0};
+ let nature="";
+ for(const token of tokens){
+   if(/^p[A-Z]{2}$/.test(token)){nature=token;continue;}
+   const sm=token.match(/^([HABCDS]+)(\d+)$/);
+   if(!sm)throw new Error("能力ポイント「"+token+"」を読み取れません。例：HA32 S2");
+   const value=Number(sm[2]);
+   if(value<0||value>32)throw new Error("能力ポイントは0〜32で指定してください："+token);
+   for(const stat of sm[1]){
+     if(stats[stat]===undefined)throw new Error("不明な能力："+stat);
+     stats[stat]=value;
+   }
+ }
+ if(!nature)throw new Error("性格コードを指定してください（例：pAC）。");
+ if(!/^p[HABCDS]{2}$/.test(nature))throw new Error("性格コードは p＋上昇能力＋下降能力 の形式です。");
+ if(nature[1]===nature[2])throw new Error("性格の上昇・下降能力は別々に指定してください。");
+ const moves=lines[2].split(/\s+/);
+ if(moves.length!==4)throw new Error("技は4つ指定してください。");
+ return {id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),species,nickname,item,ability,stats,nature,moves,source:lines.join("\n")};
+}
+function parseAll(text){
+ const blocks=text.trim().split(/\n\s*\n/).filter(x=>x.trim());
+ if(!blocks.length)throw new Error("登録するポケモンのデータを入力してください。");
+ return blocks.map(parseBlock);
+}
+function saveAll(){
+ try{
+  const parsed=parseAll($("source").value);
+  const map=new Map(entries.map(x=>[x.nickname,x]));
+  for(const p of parsed){const old=map.get(p.nickname);if(old)p.id=old.id;map.set(p.nickname,p);}
+  entries=[...map.values()];
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(entries));
+  $("error").textContent="";$("status").textContent=parsed.length+"匹を保存しました。";$("source").value="";
+  render();
+ }catch(e){$("error").textContent=e.message;$("status").textContent="";}
+}
+function format(p){return p.source||[
+ p.species+" "+p.nickname+(p.item||p.ability?" @ "+[p.item,p.ability].filter(Boolean).join(" "):""),
+ Object.entries(p.stats).filter(([,v])=>v).map(([k,v])=>k+v).join(" ")+" "+p.nature,
+ p.moves.join(" ")
+].join("\n");}
+function render(){
+ $("count").textContent="("+entries.length+"匹)";
+ const root=$("list");root.replaceChildren();
+ if(!entries.length){root.innerHTML='<p class="small">まだ登録されていません。</p>';return;}
+ entries.forEach((p,i)=>{
+  const box=document.createElement("article");box.className="entry";
+  const head=document.createElement("div");head.className="entry-head";
+  const title=document.createElement("span");title.className="entry-title";title.textContent=p.nickname+"（"+p.species+"）";
+  const actions=document.createElement("div");actions.className="actions";
+  const edit=document.createElement("button");edit.textContent="編集";edit.addEventListener("click",()=>{$("source").value=format(p);$("source").focus();});
+  const del=document.createElement("button");del.textContent="削除";del.addEventListener("click",()=>{if(confirm(p.nickname+" を削除しますか？")){entries.splice(i,1);persist();}});
+  actions.append(edit,del);head.append(title,actions);
+  const detail=document.createElement("pre");detail.textContent=format(p);
+  box.append(head,detail);root.append(box);
+ });
+}
+function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(entries));render();$("status").textContent="保存しました。";}
+function load(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");entries=Array.isArray(data)?data:[];}catch{entries=[];}render();}
+$("save").addEventListener("click",saveAll);
+$("clear").addEventListener("click",()=>{$("source").value="";$("error").textContent="";$("status").textContent="";});
+$("export").addEventListener("click",async()=>{const text=entries.map(format).join("\n\n");try{await navigator.clipboard.writeText(text);$("status").textContent="登録データをコピーしました。";}catch{$("source").value=text;$("status").textContent="入力欄に全データを表示しました。";}});
+load();
+</script>
+</body></html>
