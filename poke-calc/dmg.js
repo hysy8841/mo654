@@ -453,7 +453,10 @@ function calculate(){
       case "ジャイロボール":{const as=attacker._statValues.S,ds=defender._statValues.S;move.power=as<=0?1:Math.min(150,Math.floor(25*ds/as)+1);break;}
       case "ボディプレス":move.useDefenseAsAttack=true;break;
       case "イカサマ":move.useTargetAttack=true;break;
-      case "ハードプレス":move.power=Math.max(1,Math.floor(100*targetRatio+0.5));break;
+      case "ハードプレス":case "にぎりつぶす":move.power=Math.max(1,Math.ceil((move.name==="ハードプレス"?100:120)*targetRatio-0.5));break;
+      case "ウェザーボール":if(state.conditions.weather!=="none"){move.power=100;move.type=({sun:"ほのお",rain:"みず",snow:"こおり",sand:"いわ"})[state.conditions.weather]||move.type;}break;
+      case "だいちのはどう":{const grounded=! [attacker.type1,attacker.type2].includes("ひこう")&&$("attackerAbility").value!=="ふゆう";if(grounded&&state.conditions.field!=="none"){move.power=100;move.type=({electric:"でんき",grassy:"くさ",misty:"フェアリー",psychic:"エスパー"})[state.conditions.field]||move.type;}break;}
+      case "じわれ":case "ハサミギロチン":case "つのドリル":case "ぜったいれいど":{const immune=$("defenderAbility").value==="がんじょう"||(move.name==="ぜったいれいど"&&[defender.type1,defender.type2].includes("こおり"));move.fixedDamage=immune?0:defender.maxHp;break;}
       case "がむしゃら":move.fixedDamage=Math.max(0,Math.floor(defender.hp-attacker.hp));break;
       case "いのちがけ":move.fixedDamage=Math.floor(attacker.hp);break;
       case "ナイトヘッド":case "ちきゅうなげ":move.fixedDamage=50;break;
@@ -495,7 +498,7 @@ function calculate(){
     const pct=defender.maxHp?(result.min/defender.maxHp*100).toFixed(1)+"〜"+(result.max/defender.maxHp*100).toFixed(1)+"%":"-";
     $("detail").textContent="防御側HP "+defender.maxHp+" / ダメージ割合 "+pct+" / タイプ相性 "+result.effectiveness+"倍";
     const logs=ctx.logs.slice();
-    if(["きしかいせい","じたばた","エレキボール","ジャイロボール","ハードプレス"].includes(move.name))logs.push("この技の威力："+move.power);
+    if(["きしかいせい","じたばた","エレキボール","ジャイロボール","ハードプレス","にぎりつぶす","ウェザーボール","だいちのはどう"].includes(move.name))logs.push("この技の威力："+move.power);
     if(result.effectiveness===0)logs.push("技は無効です。");else logs.push("タイプ相性："+result.effectiveness+"倍");
     logs.push("実数値：攻撃側 "+(attacker._statValues?.[move.attackStat]??attacker.attack)+" / 防御側 "+(defender._statValues?.[move.defenseStat]??defender.defense));
     if(ctx.weather!=="none")logs.push("天候："+({sun:"晴",rain:"雨",snow:"雪",sand:"砂"}[ctx.weather]||ctx.weather));
