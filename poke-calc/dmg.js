@@ -174,8 +174,7 @@ function applyAbility(ctx,abilityName,side,enabled){
  const entry=findByName(state.abilities,abilityName);if(!entry)return;
  ctx.effectTarget=ctx[side];
  const before=ctx.logs.length;
- if(entry.effect&&entry.effect.trim())runEffect(entry.effect,ctx);
- else applyBuiltinAbility(ctx,abilityName,side);
+ runEffect(entry.effect,ctx);
  if(ctx.logs.length===before)effectLog(ctx,"特性「"+abilityName+"」：この効果はまだ計算に未対応です");
 }
 function applyItem(ctx,itemName,side,enabled){
@@ -183,8 +182,7 @@ function applyItem(ctx,itemName,side,enabled){
  const entry=findByName(state.items,itemName);if(!entry)return;
  ctx.effectTarget=ctx[side];
  const before=ctx.logs.length;
- if(entry.effect&&entry.effect.trim())runEffect(entry.effect,ctx);
- else applyBuiltinItem(ctx,itemName,side);
+ runEffect(entry.effect,ctx);
  if(ctx.logs.length===before)effectLog(ctx,"持ち物「"+itemName+"」：この効果はまだ計算に未対応です");
 }
 function typeEffectiveness(moveType,defender){
@@ -245,6 +243,8 @@ function calculate(){
     move.category=move.attackStat==="A"?"physical":move.attackStat==="C"?"special":"status";
     if(move.calcStatus==="個別計算未対応")throw new Error("この技は個別計算に未対応です。");
     const ctx=createContext(attacker,defender,move);
+    ctx.effectTarget=ctx.attacker;
+    runEffect(move.effect,ctx);
     
     applyAbility(ctx,$("attackerAbility").value,"attacker",$("attackerAbilityOn").checked);
     applyAbility(ctx,$("defenderAbility").value,"defender",$("defenderAbilityOn").checked);
