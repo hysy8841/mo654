@@ -441,6 +441,7 @@ async function init(){
   setupSuggestions("defenderItem","defenderItemSuggestions",itemSuggestions,autoCalculate);
   ["attacker","defender"].forEach(id=>{$(id).addEventListener("change",()=>handlePokemonChange(id));$(id).addEventListener("input",()=>{state.megaForm[id]=0;updateMegaToggle(id);updateAbilities();autoCalculate();});});
   $("move").addEventListener("input",onMoveChanged);
+  $("move").addEventListener("change",onMoveChanged);
   ["attackerItem","defenderItem"].forEach(id=>$(id).addEventListener("input",autoCalculate));
   $("hpDisplayToggle").addEventListener("click",toggleHpDisplay);
   ["attackEffort","hpEffort","defenseEffort","defenderCurrentHp"].forEach(id=>$(id).addEventListener("input",()=>{updateEffortLabels();autoCalculate();}));
