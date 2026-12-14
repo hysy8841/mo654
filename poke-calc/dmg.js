@@ -179,27 +179,20 @@ function captureCombatantProfile(side,moveName=state.lastMove){
  const p=state.combatants[side];if(!p)return;
  const move=findByName(state.moves,moveName);
  if(side==="attacker"){
-  const stat=move?.attackStat==="C"?"C":"A";
-  p.stats[stat]=Number($("attackEffort").value)||0;
-  p.nature.attack=natureValue("attackNature");
-  p.stages.attack=state.attackStage;
-  p.item=$("attackerItem").value.trim();
-  p.ability=$("attackerAbility").value;
-  p.abilityOn=$("attackerAbilityOn").checked;
-  p.itemOn=$("attackerItemOn").checked;
+  const stat=move?.attackStat||"A";
+  p.stats[stat]=Number(["H","S"].includes(stat)?$("attackerExtraEffort").value:$("attackEffort").value)||0;
+  p.nature.attack=natureValue("attackNature");p.stages.attack=state.attackStage;
+  p.item=$("attackerItem").value.trim();p.ability=$("attackerAbility").value;
+  p.abilityOn=$("attackerAbilityOn").checked;p.itemOn=$("attackerItemOn").checked;
   if(move)p.move=moveName;
  }else{
-  const stat=move?.defenseStat==="D"?"D":"B";
+  const stat=move?.defenseStat||"B";
   p.stats.H=Number($("hpEffort").value)||0;
-  p.stats[stat]=Number($("defenseEffort").value)||0;
-  p.nature.defense=natureValue("defenseNature");
-  p.stages.defense=state.defenseStage;
-  p.item=$("defenderItem").value.trim();
-  p.ability=$("defenderAbility").value;
-  p.abilityOn=$("defenderAbilityOn").checked;
-  p.itemOn=$("defenderItemOn").checked;
-  p.currentHp=$("defenderCurrentHp").value;
-  p.hpDisplayMode=state.hpDisplayMode||"hp";
+  p.stats[stat]=Number(stat==="S"?$("defenderExtraEffort").value:$("defenseEffort").value)||0;
+  p.nature.defense=natureValue("defenseNature");p.stages.defense=state.defenseStage;
+  p.item=$("defenderItem").value.trim();p.ability=$("defenderAbility").value;
+  p.abilityOn=$("defenderAbilityOn").checked;p.itemOn=$("defenderItemOn").checked;
+  p.currentHp=$("defenderCurrentHp").value;p.hpDisplayMode=state.hpDisplayMode||"hp";
  }
 }
 function loadCombatantProfile(side){
@@ -416,17 +409,21 @@ function applyBattleConditions(ctx){
   if((ctx.wall==="special"||ctx.wall==="both")&&category==="special")ctx.damage.otherMultiplier*=.5;
 }
 function calculateDamage(ctx){
-  const move=ctx.move,atk=ctx.attacker,def=ctx.defender;
-  if(move.category==="status"||move.power<=0)return {min:0,max:0,effectiveness:1};
-  if(def.damageImmunity.includes(move.type))return {min:0,max:0,effectiveness:0};
-  const physical=move.attackStat==="A"||move.attackStat==="B";
-  const attack=(physical?atk.attack:atk.specialAttack)*(physical?atk.attackMultiplier:atk.specialAttackMultiplier)*stageMultiplier(atk.attackStage);
-  const defense=(physical?def.defense:def.specialDefense)*(physical?def.defenseMultiplier:def.specialDefenseMultiplier)*stageMultiplier(def.defenseStage);
-  const effectiveness=typeEffectiveness(move.type,def);
-  const stab=[atk.type1,atk.type2].includes(move.type)?(atk.stabMultiplier||1.5):1;
-  const fixed=Math.floor((Math.floor(2*50/5+2)*move.power*move.powerMultiplier*attack/Math.max(1,defense))/50+2);
-  const modifier=stab*effectiveness*move.damageMultiplier*ctx.damage.typeMultiplier*ctx.damage.weatherMultiplier*ctx.damage.fieldMultiplier*ctx.damage.abilityMultiplier*ctx.damage.itemMultiplier*ctx.damage.otherMultiplier;
-  return {min:Math.max(0,Math.floor(fixed*modifier*.85)),max:Math.max(0,Math.floor(fixed*modifier)),effectiveness};
+ const move=ctx.move,atk=ctx.attacker,def=ctx.defender;
+ if(move.category==="status"||move.power<=0)return {min:0,max:0,effectiveness:1};
+ if(def.damageImmunity.includes(move.type))return {min:0,max:0,effectiveness:0};
+ const attackKey=move.attackStat||"A",defenseKey=move.defenseStat||"B";
+ const attackBase=atk._statValues?.[attackKey]??atk.attack;
+ const defenseBase=def._statValues?.[defenseKey]??def.defense;
+ const attackMultiplier=attackKey==="C"?atk.specialAttackMultiplier:atk.attackMultiplier;
+ const defenseMultiplier=defenseKey==="D"?def.specialDefenseMultiplier:def.defenseMultiplier;
+ const attack=attackBase*attackMultiplier*stageMultiplier(atk.attackStage);
+ const defense=defenseBase*defenseMultiplier*stageMultiplier(def.defenseStage);
+ const effectiveness=typeEffectiveness(move.type,def);
+ const stab=[atk.type1,atk.type2].includes(move.type)?(atk.stabMultiplier||1.5):1;
+ const fixed=Math.floor((Math.floor(2*50/5+2)*move.power*move.powerMultiplier*attack/Math.max(1,defense))/50+2);
+ const modifier=stab*effectiveness*move.damageMultiplier*ctx.damage.typeMultiplier*ctx.damage.weatherMultiplier*ctx.damage.fieldMultiplier*ctx.damage.abilityMultiplier*ctx.damage.itemMultiplier*ctx.damage.otherMultiplier;
+ return {min:Math.max(0,Math.floor(fixed*modifier*.85)),max:Math.max(0,Math.floor(fixed*modifier)),effectiveness};
 }
 function calculate(){
   $("error").textContent="";
@@ -434,7 +431,7 @@ function calculate(){
     const attackerRow=selectedPokemon("attacker"),defenderRow=selectedPokemon("defender"),move=selectedMove();
     if(!attackerRow||!defenderRow||!move)throw new Error("攻撃側・防御側・技を選択してください。");
     const attacker=makePokemon(attackerRow,"attacker"),defender=makePokemon(defenderRow,"defender");
-    move.category=move.attackStat==="A"?"physical":move.attackStat==="C"?"special":"status";
+    move.category=move.category==="special"||move.attackStat==="C"?"special":move.attackStat?"physical":"status";
     if(move.calcStatus==="個別計算未対応")throw new Error("この技は個別計算に未対応です。");
     const ctx=createContext(attacker,defender,move);
     ctx.effectTarget=ctx.attacker;
