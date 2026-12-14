@@ -22,14 +22,14 @@ input,select,button{font:inherit;width:100%;padding:9px;border:1px solid color-m
 .suggest-list button:hover,.suggest-list button:focus{background:Highlight;color:HighlightText}
 .stat-line{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-top:8px}
 .stat-line label{flex:0 0 auto;margin:0;font-size:1.08rem;font-weight:700;min-width:1.5em}
-.stat-value{font-size:1.02rem;font-weight:600;white-space:nowrap;flex:1;text-align:right}
+.stat-value{font-size:1.02rem;font-weight:600;white-space:nowrap;flex:0 0 auto;text-align:left;margin-right:auto}
 .nature{display:flex;flex:0 0 auto}
 .nature button{width:48px;min-width:48px;margin:0;padding:5px 4px;font-size:.88rem;font-weight:600}
 .nature button.active{background:#2878d0;color:white;border-color:#2878d0}
 .rank{display:flex;align-items:center;gap:3px;flex:0 0 auto}
 .rank button{width:30px;min-width:30px;padding:4px 0}
 .rank-value{min-width:2.6em;text-align:center;font-size:.86rem;font-weight:600}
-.rank button:disabled{opacity:.35}
+.rank button:disabled{opacity:.35}\n.hp-current{width:76px;flex:0 0 76px;padding:5px 6px;text-align:right;font-size:.92rem}\n.hp-current-label{font-size:.78rem;opacity:.75;white-space:nowrap}
 input[type=range]{padding:0;accent-color:#2878d0;margin:7px 0 12px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
 .checks label{display:flex;align-items:center;gap:7px}
@@ -42,7 +42,7 @@ input[type=range]{padding:0;accent-color:#2878d0;margin:7px 0 12px}
 .damage{font-size:1.5rem;font-weight:700}
 ul{padding-left:1.3rem}
 #error{color:#e66;white-space:pre-wrap}
-@media(max-width:380px){.stat-line{gap:5px}.stat-line label{font-size:1rem}.stat-value{font-size:.94rem}.nature button{min-width:42px;width:42px;padding:5px 3px}}
+@media(max-width:380px){.stat-line{gap:5px}.stat-line label{font-size:1rem}.stat-value{font-size:.94rem}.nature button{min-width:42px;width:42px;padding:5px 3px}.hp-current{width:66px;flex-basis:66px;padding:5px 3px}}
 </style>
 </head>
 <body>
@@ -64,7 +64,7 @@ ul{padding-left:1.3rem}
 <section class="panel">
 <h2>防御側</h2>
 <label for="defender">ポケモン</label><div class="suggest"><input id="defender" autocomplete="off" placeholder="ポケモン名・NNを入力"><div id="defenderSuggestions" class="suggest-list" hidden></div></div>
-<div class="stat-line"><label for="hpEffort">H</label><span id="hpStatValue" class="stat-value">--- (32)</span></div><input id="hpEffort" type="range" min="0" max="32" value="32"><div class="stat-line"><label id="defenseStatLabel" for="defenseEffort">B/D</label><span id="defenseStatValue" class="stat-value">--- (32)</span><div class="nature"><button type="button" data-nature="defenseNature" aria-label="防御側の性格補正を切り替え">1.0</button></div><div class="rank"><button type="button" id="defenseStageDown" aria-label="防御ランクを下げる">−</button><span id="defenseStageValue" class="rank-value">0</span><button type="button" id="defenseStageUp" aria-label="防御ランクを上げる">＋</button></div></div><input id="defenseEffort" type="range" min="0" max="32" value="32">
+<div class="stat-line"><label for="hpEffort">H</label><span id="hpStatValue" class="stat-value">--- (32)</span><span class="hp-current-label">残HP</span><input id="defenderCurrentHp" class="hp-current" type="number" min="0" step="1" inputmode="numeric" aria-label="防御側の残りHP" placeholder="残HP"></div><input id="hpEffort" type="range" min="0" max="32" value="32"><div class="stat-line"><label id="defenseStatLabel" for="defenseEffort">B/D</label><span id="defenseStatValue" class="stat-value">--- (32)</span><div class="nature"><button type="button" data-nature="defenseNature" aria-label="防御側の性格補正を切り替え">1.0</button></div><div class="rank"><button type="button" id="defenseStageDown" aria-label="防御ランクを下げる">−</button><span id="defenseStageValue" class="rank-value">0</span><button type="button" id="defenseStageUp" aria-label="防御ランクを上げる">＋</button></div></div><input id="defenseEffort" type="range" min="0" max="32" value="32">
 <div class="row">
 <div><label for="defenderAbility">特性</label><select id="defenderAbility"></select></div>
 <div><label for="defenderItem">持ち物</label><div class="suggest"><input id="defenderItem" autocomplete="off" placeholder="持ち物を入力"><div id="defenderItemSuggestions" class="suggest-list" hidden></div></div></div>
