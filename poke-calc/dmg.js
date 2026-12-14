@@ -197,9 +197,9 @@ function calculate(){
     const logs=ctx.logs.slice();
     if(result.effectiveness===0)logs.push("技は無効です。");else logs.push("タイプ相性："+result.effectiveness+"倍");
     logs.push("実数値：攻撃側 "+(move.attackStat==="A"?attacker.attack:attacker.specialAttack)+" / 防御側 "+(move.defenseStat==="B"?defender.defense:defender.specialDefense));
-    if(ctx.weather!=="none")logs.push("天候："+$("weather").selectedOptions[0].textContent);
-    if(ctx.field!=="none")logs.push("フィールド："+$("field").selectedOptions[0].textContent);
-    if(ctx.wall!=="none")logs.push("壁："+$("wall").selectedOptions[0].textContent);
+    if(ctx.weather!=="none")logs.push("天候："+({sun:"晴れ",rain:"雨",snow:"雪",sand:"砂嵐"}[ctx.weather]||ctx.weather));
+    if(ctx.field!=="none")logs.push("フィールド："+({electric:"エレキ",grassy:"グラス",psychic:"サイコ",misty:"ミスト"}[ctx.field]||ctx.field));
+    if(ctx.wall!=="none")logs.push("壁："+ctx.wall);
     $("logs").replaceChildren();
     logs.forEach(msg=>{const li=document.createElement("li");li.textContent=msg;$("logs").append(li);});
     if(!logs.length){const li=document.createElement("li");li.textContent="発動した効果はありません。";$("logs").append(li);}
