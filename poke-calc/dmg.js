@@ -113,6 +113,12 @@ function updateStatDisplays(){
  const defenseEff=defenseExtra?Number($("defenderExtraEffort").value):Number($("defenseEffort").value);
  $("attackStatValue").textContent=a&&!attackExtra?calcStat(a[as.toLowerCase()],attackEff,natureValue("attackNature"))+" ("+attackEff+")":"--- ("+attackEff+")";
  $("defenseStatValue").textContent=d&&!defenseExtra?calcStat(d[ds.toLowerCase()],defenseEff,natureValue("defenseNature"))+" ("+defenseEff+")":"--- ("+defenseEff+")";
+ const hpMoves=["きしかいせい","じたばた","がむしゃら","いのちがけ"];
+ $("attackerHpStat").hidden=!hpMoves.includes(m?.name);
+ const attackerHpMax=a?calcStat(a.h,Number($("attackerHpEffort").value),1,true):0;
+ $("attackerHpStatValue").textContent=a?attackerHpMax+" ("+$("attackerHpEffort").value+")":"--- ("+$("attackerHpEffort").value+")";
+ $("attackerCurrentHp").max=String(attackerHpMax);
+ if($("attackerCurrentHp").value.trim()!==""&&Number($("attackerCurrentHp").value)>attackerHpMax)$("attackerCurrentHp").value=String(attackerHpMax);
  $("attackerExtraStat").hidden=!attackExtra;
  $("attackerExtraLabel").textContent=as;
  $("attackerExtraEffort").value=state.combatants.attacker?.stats?.[as]??0;
@@ -134,12 +140,13 @@ function updateStatDisplays(){
   state.currentHpMax=maxHp;
  }else{currentHp.value="";currentHp.removeAttribute("max");state.currentHpMax=null;}
 }
-function getCurrentHp(maxHp){
- const input=$("defenderCurrentHp"),value=input.value.trim();
+function getCurrentHp(maxHp,side="defender"){
+ const input=$(side==="attacker"?"attackerCurrentHp":"defenderCurrentHp"),value=input.value.trim();
  if(value==="")return maxHp;
  const n=Number(value);
  if(!Number.isFinite(n))return maxHp;
- return Math.max(0,Math.min(maxHp,state.hpDisplayMode==="percent"?maxHp*n/100:n));
+ const mode=side==="defender"?state.hpDisplayMode:"hp";
+ return Math.max(0,Math.min(maxHp,mode==="percent"?maxHp*n/100:n));
 }
 function toggleHpDisplay(){
  const maxHp=state.currentHpMax;
@@ -180,6 +187,8 @@ function captureCombatantProfile(side,moveName=state.lastMove){
  const move=findByName(state.moves,moveName);
  if(side==="attacker"){
   const stat=move?.attackStat||"A";
+  p.stats.H=Number($("attackerHpEffort").value)||0;
+  p.currentHp=$("attackerCurrentHp").value;
   p.stats[stat]=Number(["H","S"].includes(stat)?$("attackerExtraEffort").value:$("attackEffort").value)||0;
   p.nature.attack=natureValue("attackNature");p.stages.attack=state.attackStage;
   p.item=$("attackerItem").value.trim();p.ability=$("attackerAbility").value;
@@ -200,6 +209,8 @@ function loadCombatantProfile(side){
  const move=selectedMove();
  if(side==="attacker"){
   const stat=move?.attackStat||"A";
+  $("attackerHpEffort").value=p.stats.H??0;
+  $("attackerCurrentHp").value=p.currentHp??"";
   if(["H","S"].includes(stat))$("attackerExtraEffort").value=p.stats[stat]??0;
   else $("attackEffort").value=p.stats[stat]??0;
   setNature("attackNature",p.nature.attack??1);
@@ -307,19 +318,19 @@ function updateAbilities(){
 function makePokemon(row,side){
   const move=selectedMove(),atkStat=move?.attackStat||"A",defStat=move?.defenseStat||"B";
   const atkEff=side==="attacker"?Number(["H","S"].includes(atkStat)?$("attackerExtraEffort").value:$("attackEffort").value):0;
-  const hpEff=side==="defender"?numberInput("hpEffort",0,32):0;
+  const hpEff=side==="defender"?numberInput("hpEffort",0,32):numberInput("attackerHpEffort",0,32);
   const defEff=side==="defender"?Number(defStat==="S"?$("defenderExtraEffort").value:$("defenseEffort").value):0;
   const atkNature=side==="attacker"&&atkStat!=="H"?natureValue("attackNature"):1;
   const defNature=side==="defender"&&defStat!=="S"?natureValue("defenseNature"):1;
   const stats={};
   for(const key of ["H","A","B","C","D","S"]){
-   const effort=key==="H"?(side==="defender"?hpEff:0):side==="attacker"&&key===atkStat?atkEff:side==="defender"&&key===defStat?defEff:0;
+   const effort=key==="H"?hpEff:side==="attacker"&&key===atkStat?atkEff:side==="defender"&&key===defStat?defEff:0;
    const nature=key===atkStat&&side==="attacker"?atkNature:key===defStat&&side==="defender"?defNature:1;
    stats[key]=calcStat(row[key.toLowerCase()],effort,nature,key==="H");
   }
   return {
     pokemon:row.name,type1:row.type1,type2:row.type2||"",ability:side==="defender"?$("defenderAbility").value:"",
-    hp:getCurrentHp(stats.H),maxHp:stats.H,hpRate:getCurrentHp(stats.H)/stats.H,
+    hp:getCurrentHp(stats.H,side),maxHp:stats.H,hpRate:getCurrentHp(stats.H,side)/stats.H,
     attack:stats.A,specialAttack:stats.C,defense:stats.B,specialDefense:stats.D,speed:stats.S,
     damageImmunity:[],_statValues:stats
   };
@@ -410,14 +421,15 @@ function applyBattleConditions(ctx){
 }
 function calculateDamage(ctx){
  const move=ctx.move,atk=ctx.attacker,def=ctx.defender;
+ if(move.fixedDamage!==undefined){const n=Math.max(0,Math.floor(move.fixedDamage));return {min:n,max:n,effectiveness:1};}
  if(move.category==="status"||move.power<=0)return {min:0,max:0,effectiveness:1};
  if(def.damageImmunity.includes(move.type))return {min:0,max:0,effectiveness:0};
- const attackKey=move.attackStat||"A",defenseKey=move.defenseStat||"B";
- const attackBase=atk._statValues?.[attackKey]??atk.attack;
- const defenseBase=def._statValues?.[defenseKey]??def.defense;
- const attackMultiplier=attackKey==="C"?atk.specialAttackMultiplier:atk.attackMultiplier;
+ const attackKey=move.useDefenseAsAttack?"B":move.useTargetAttack?"A":move.attackStat||"A",defenseKey=move.defenseStat||"B";
+ const attackSource=move.useTargetAttack?def:atk;
+ const attackBase=move.useDefenseAsAttack?(atk._statValues?.B??atk.defense):attackSource._statValues?.[attackKey]??attackSource.attack;
+ const attackMultiplier=attackKey==="C"?attackSource.specialAttackMultiplier:attackSource.attackMultiplier;
  const defenseMultiplier=defenseKey==="D"?def.specialDefenseMultiplier:def.defenseMultiplier;
- const attack=attackBase*attackMultiplier*stageMultiplier(atk.attackStage);
+ const attack=attackBase*attackMultiplier*stageMultiplier(move.useDefenseAsAttack?state.defenseStage:move.useTargetAttack?def.attackStage:atk.attackStage);
  const defense=defenseBase*defenseMultiplier*stageMultiplier(def.defenseStage);
  const effectiveness=typeEffectiveness(move.type,def);
  const stab=[atk.type1,atk.type2].includes(move.type)?(atk.stabMultiplier||1.5):1;
@@ -432,7 +444,20 @@ function calculate(){
     if(!attackerRow||!defenderRow||!move)throw new Error("攻撃側・防御側・技を選択してください。");
     const attacker=makePokemon(attackerRow,"attacker"),defender=makePokemon(defenderRow,"defender");
     move.category=move.category==="special"||move.attackStat==="C"?"special":move.attackStat?"physical":"status";
-    if(move.calcStatus==="個別計算未対応")throw new Error("この技は個別計算に未対応です。");
+    const ratio=attacker.hpRate,targetRatio=defender.hpRate;
+    switch(move.name){
+      case "きしかいせい":case "じたばた":{const x=Math.floor(ratio*48);move.power=x<=1?200:x<=4?150:x<=9?100:x<=16?80:x<=32?40:20;break;}
+      case "エレキボール":{const as=attacker._statValues.S,ds=defender._statValues.S,r=ds<=0?Infinity:Math.floor(as/ds);move.power=r>=4?150:r===3?120:r===2?80:r===1?60:40;break;}
+      case "ジャイロボール":{const as=attacker._statValues.S,ds=defender._statValues.S;move.power=as<=0?1:Math.min(150,Math.floor(25*ds/as)+1);break;}
+      case "ボディプレス":move.useDefenseAsAttack=true;break;
+      case "イカサマ":move.useTargetAttack=true;break;
+      case "ハードプレス":move.power=Math.max(1,Math.floor(100*targetRatio+0.5));break;
+      case "がむしゃら":move.fixedDamage=Math.max(0,Math.floor(defender.hp-attacker.hp));break;
+      case "いのちがけ":move.fixedDamage=Math.floor(attacker.hp);break;
+      case "ナイトヘッド":case "ちきゅうなげ":move.fixedDamage=50;break;
+      case "いかりのまえば":move.fixedDamage=Math.max(1,Math.floor(defender.hp/2));break;
+      default:if(move.calcStatus==="個別計算未対応")throw new Error("この技は個別計算に未対応です。");
+    }
     const ctx=createContext(attacker,defender,move);
     ctx.effectTarget=ctx.attacker;
     runEffect(move.effect,ctx);
@@ -468,6 +493,7 @@ function calculate(){
     const pct=defender.maxHp?(result.min/defender.maxHp*100).toFixed(1)+"〜"+(result.max/defender.maxHp*100).toFixed(1)+"%":"-";
     $("detail").textContent="防御側HP "+defender.maxHp+" / ダメージ割合 "+pct+" / タイプ相性 "+result.effectiveness+"倍";
     const logs=ctx.logs.slice();
+    if(["きしかいせい","じたばた","エレキボール","ジャイロボール","ハードプレス"].includes(move.name))logs.push("この技の威力："+move.power);
     if(result.effectiveness===0)logs.push("技は無効です。");else logs.push("タイプ相性："+result.effectiveness+"倍");
     logs.push("実数値：攻撃側 "+(attacker._statValues?.[move.attackStat]??attacker.attack)+" / 防御側 "+(defender._statValues?.[move.defenseStat]??defender.defense));
     if(ctx.weather!=="none")logs.push("天候："+({sun:"晴",rain:"雨",snow:"雪",sand:"砂"}[ctx.weather]||ctx.weather));
@@ -502,7 +528,7 @@ async function init(){
   $("move").addEventListener("change",onMoveChanged);
   ["attackerItem","defenderItem"].forEach(id=>$(id).addEventListener("input",autoCalculate));
   $("hpDisplayToggle").addEventListener("click",toggleHpDisplay);
-  ["attackEffort","hpEffort","defenseEffort","attackerExtraEffort","defenderExtraEffort","defenderCurrentHp"].forEach(id=>$(id).addEventListener("input",()=>{updateEffortLabels();saveVisibleProfile(id==="attackEffort"||id==="attackerExtraEffort"?"attacker":"defender");updateStatDisplays();autoCalculate();}));
+  ["attackEffort","hpEffort","defenseEffort","attackerExtraEffort","defenderExtraEffort","defenderCurrentHp","attackerHpEffort","attackerCurrentHp"].forEach(id=>$(id).addEventListener("input",()=>{updateEffortLabels();saveVisibleProfile(id==="attackEffort"||id==="attackerExtraEffort"||id==="attackerHpEffort"||id==="attackerCurrentHp"?"attacker":"defender");updateStatDisplays();autoCalculate();}));
   ["attackerItem","defenderItem"].forEach(id=>$(id).addEventListener("input",()=>{saveVisibleProfile(id.startsWith("attacker")?"attacker":"defender");autoCalculate();}));
   ["attackerAbility","defenderAbility"].forEach(id=>$(id).addEventListener("change",()=>{const side=id.startsWith("attacker")?"attacker":"defender";if((state.megaForm[side]||0)===0)state.abilityMemory[side]=$(id).value;saveVisibleProfile(side);autoCalculate();}));
   ["attackerAbilityOn","defenderAbilityOn","attackerItemOn","defenderItemOn"].forEach(id=>$(id).addEventListener("change",()=>{saveVisibleProfile(id.startsWith("attacker")?"attacker":"defender");autoCalculate();}));
