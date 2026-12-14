@@ -2,7 +2,7 @@
 
 const DATA_FILES = { pokemon:"./poke.csv", moves:"./move.csv", abilities:"./abil.csv", items:"./item.csv" };
 const $ = id => document.getElementById(id);
-const state = { pokemon:[], moves:[], abilities:[], items:[], attackNature:1, defenseNature:1, attackStage:0, defenseStage:0, currentHpMax:null, conditions:{weather:"none",field:"none",wall:"none"}, box:[], megaForm:{attacker:0,defender:0} };
+const state = { pokemon:[], moves:[], abilities:[], items:[], attackNature:1, defenseNature:1, attackStage:0, defenseStage:0, currentHpMax:null, conditions:{weather:"none",field:"none",wall:"none"}, box:[], megaForm:{attacker:0,defender:0}, abilityMemory:{attacker:"",defender:""} };
 
 function parseCSV(text) {
   const rows=[]; let row=[], cell="", quoted=false;
@@ -31,7 +31,7 @@ function megaBaseName(row){if(!row?.name?.startsWith("メガ"))return null;let n
 function isMegaRow(row){const base=megaBaseName(row);return !!base&&(state.pokemon.some(p=>p.name===base)||(row.name==="メガニャオニクス"&&state.pokemon.some(p=>p.name==="ニャオニクス（メスのすがた）")));}
 function megaFormsFor(base){if(base.startsWith("ニャオニクス（"))return state.pokemon.filter(p=>p.name==="メガニャオニクス");return state.pokemon.filter(p=>isMegaRow(p)&&megaBaseName(p)===base);}
 function updateMegaToggle(id){const button=$(id+"MegaToggle"),base=findPokemon($(id).value.trim()),forms=base?megaFormsFor(base.name):[];if(!button)return;button.hidden=forms.length===0;if(!forms.length){state.megaForm[id]=0;return;}const index=Math.max(0,Math.min(forms.length,state.megaForm[id]||0));state.megaForm[id]=index;if(index===0)button.textContent="メガ";else{const name=forms[index-1].name;button.textContent=name.endsWith("Ｘ")?"メガX":name.endsWith("Ｙ")?"メガY":name.endsWith("Ｚ")?"メガZ":"通常";}button.setAttribute("aria-label",base.name+"のメガシンカ形態を切り替え");}
-function cycleMegaForm(id){const base=findPokemon($(id).value.trim());if(!base)return;const forms=megaFormsFor(base.name);if(!forms.length)return;state.megaForm[id]=((state.megaForm[id]||0)+1)%(forms.length+1);updateMegaToggle(id);updateAbilities();autoCalculate();}
+function cycleMegaForm(id){const base=findPokemon($(id).value.trim());if(!base)return;const forms=megaFormsFor(base.name);if(!forms.length)return;if((state.megaForm[id]||0)===0)state.abilityMemory[id]=$(id+"Ability").value;state.megaForm[id]=((state.megaForm[id]||0)+1)%(forms.length+1);updateMegaToggle(id);updateAbilities();autoCalculate();}
 function normalizeKana(value){
  // IME変換中のひらがな・確定後のカタカナを同じ読みとして比較する。
  return String(value??"").normalize("NFKC").toLowerCase()
@@ -148,13 +148,22 @@ function calcStat(base, effort, nature, isHP=false){
 function getAbilityNames(row){
   return ["abil1","abil2","abil3"].map(k=>row?.[k]).filter(Boolean);
 }
-function fillAbilitySelect(id,row){
+function fillAbilitySelect(id,row,preferred=""){
   const el=$(id), names=getAbilityNames(row); el.replaceChildren();
   const none=document.createElement("option");none.value="";none.textContent="特性なし";el.append(none);
   names.forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;el.append(o);});
-  if(names.length) el.value=names[0];
+  el.value=names.includes(preferred)?preferred:(names[0]||"");
 }
-function updateAbilities(){updateMegaToggle("attacker");updateMegaToggle("defender");fillAbilitySelect("attackerAbility",selectedPokemon("attacker"));fillAbilitySelect("defenderAbility",selectedPokemon("defender"));updateStatDisplays();}
+function updateAbilities(){
+ updateMegaToggle("attacker");updateMegaToggle("defender");
+ for(const side of ["attacker","defender"]){
+  const isMega=(state.megaForm[side]||0)>0;
+  const current=$(side+"Ability").value;
+  const preferred=isMega?current:(state.abilityMemory[side]||current);
+  fillAbilitySelect(side+"Ability",selectedPokemon(side),preferred);
+ }
+ updateStatDisplays();
+}
 function makePokemon(row,side){
   const atkEff=side==="attacker"?numberInput("attackEffort",0,32):0;
   const hpEff=side==="defender"?numberInput("hpEffort",0,32):0;
@@ -326,9 +335,12 @@ function autoCalculate(){
  requestAnimationFrame(()=>{calcQueued=false;const a=selectedPokemon("attacker"),d=selectedPokemon("defender"),m=selectedMove();if(a&&d&&m)calculate();});
 }
 function handlePokemonChange(id){
+ state.megaForm[id]=0;
+ state.abilityMemory[id]="";
  updateAbilities();
  const p=boxEntry($(id).value.trim());
  if(p)applyBoxEntry(id==="attacker"?"attacker":"defender",p);
+ state.abilityMemory[id]=$(id+"Ability").value;
  autoCalculate();
 }
 async function init(){
@@ -348,7 +360,8 @@ async function init(){
   ["attackEffort","hpEffort","defenseEffort","defenderCurrentHp"].forEach(id=>$(id).addEventListener("input",()=>{updateEffortLabels();autoCalculate();}));
   document.querySelectorAll("[data-nature]").forEach(b=>b.addEventListener("click",()=>cycleNature(b.dataset.nature)));
   document.querySelectorAll("[data-condition] button").forEach(b=>b.addEventListener("click",()=>{setCondition(b.closest("[data-condition]").dataset.condition,b.dataset.value);autoCalculate();}));
-  ["attackerAbility","defenderAbility","attackerAbilityOn","defenderAbilityOn","attackerItemOn","defenderItemOn"].forEach(id=>$(id).addEventListener("change",autoCalculate));
+  ["attackerAbility","defenderAbility"].forEach(id=>$(id).addEventListener("change",()=>{const side=id.startsWith("attacker")?"attacker":"defender";if((state.megaForm[side]||0)===0)state.abilityMemory[side]=$(id).value;autoCalculate();}));
+  ["attackerAbilityOn","defenderAbilityOn","attackerItemOn","defenderItemOn"].forEach(id=>$(id).addEventListener("change",autoCalculate));
   setNature("attackNature",1);setNature("defenseNature",1);
   updateStageControls();
   setCondition("weather","none");setCondition("field","none");setCondition("wall","none");
