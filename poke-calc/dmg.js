@@ -158,7 +158,7 @@ function makePokemon(row,side){
   const defNature=side==="defender"?natureValue("defenseNature"):1;
   const move=selectedMove(); const attackKind=move?.attackStat==="C"?"special":"physical", defenseKind=move?.defenseStat==="D"?"special":"physical";
   return {
-    pokemon:row.name,type1:row.type1,type2:row.type2||"",
+    pokemon:row.name,type1:row.type1,type2:row.type2||"",ability:side==="defender"?$("defenderAbility").value:"",
      hp: $("defenderCurrentHp").value===""?calcStat(row.h,hpEff,1,true):Math.min(calcStat(row.h,hpEff,1,true),Math.max(0,Number($("defenderCurrentHp").value))),maxHp:calcStat(row.h,hpEff,1,true),hpRate:($("defenderCurrentHp").value===""?1:Math.min(calcStat(row.h,hpEff,1,true),Math.max(0,Number($("defenderCurrentHp").value)))/calcStat(row.h,hpEff,1,true)),
     attack:side==="attacker"&&attackKind==="physical"?calcStat(row.a,atkEff,atkNature):calcStat(row.a,0,1),
     specialAttack:side==="attacker"&&attackKind==="special"?calcStat(row.c,atkEff,atkNature):calcStat(row.c,0,1),
@@ -243,6 +243,9 @@ function applyBattleConditions(ctx){
   if(ctx.weather==="sand"&&[ctx.defender.type1,ctx.defender.type2].includes("いわ")&&category==="special")ctx.damage.weatherMultiplier*=1.5;
   if(ctx.field==="electric"&&type==="でんき")ctx.damage.fieldMultiplier*=1.3;
   if(ctx.field==="grassy"&&type==="くさ")ctx.damage.fieldMultiplier*=1.3;
+  // Grassy Terrain halves Earthquake, Bulldoze and Magnitude against grounded targets.
+  const groundedTarget=![ctx.defender.type1,ctx.defender.type2].includes("ひこう")&&ctx.defender.ability!=="ふゆう";
+  if(ctx.field==="grassy"&&groundedTarget&&["じしん","じならし","マグニチュード"].includes(ctx.move.name))ctx.damage.fieldMultiplier*=.5;
   if(ctx.field==="psychic"&&type==="エスパー")ctx.damage.fieldMultiplier*=1.3;
   if(ctx.field==="misty"&&type==="ドラゴン")ctx.damage.fieldMultiplier*=.5;
   if((ctx.wall==="physical"||ctx.wall==="both")&&category==="physical")ctx.damage.otherMultiplier*=.5;
