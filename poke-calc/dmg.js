@@ -28,7 +28,7 @@ function findByName(rows,name){return rows.find(r=>r.name===name)||null;}
 function boxEntry(name){return state.box.find(p=>p.nickname===name)||null;}
 function findPokemon(name){const p=boxEntry(name);return findByName(state.pokemon,p?p.species:name);}
 function normalizeKana(value){
- // ひらがな・カタカナを同じ読みとして比較する。空白や中点も無視。
+ // IME変換中のひらがな・確定後のカタカナを同じ読みとして比較する。
  return String(value??"").normalize("NFKC").toLowerCase()
   .replace(/[\\u30A1-\\u30F6]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60))
   .replace(/[\\s　・･ーｰ‐-]/g,"");
@@ -65,14 +65,16 @@ function setupSuggestions(inputId,listId,getItems,onChoose){
   });
   list.hidden=items.length===0;
  };
- input.addEventListener("compositionstart",()=>{composing=true;});
- input.addEventListener("compositionend",()=>{composing=false;requestAnimationFrame(show);});
- input.addEventListener("input",()=>{if(!composing)show();});
- input.addEventListener("keyup",()=>{if(!composing)show();});
+ input.addEventListener("compositionstart",()=>{composing=true;show();});
+ input.addEventListener("compositionupdate",()=>{requestAnimationFrame(show);});
+ input.addEventListener("compositionend",()=>{composing=false;show();});
+ // 変換確定前の入力イベントも候補更新に使う。IMEの候補選択中はEnterで確定候補を横取りしない。
+ input.addEventListener("input",show);
+ input.addEventListener("keyup",show);
  input.addEventListener("focus",show);
  input.addEventListener("keydown",e=>{
   if(e.key==="Escape")hide();
-  if(e.key==="Enter"&&!list.hidden){
+  if(e.key==="Enter"&&!composing&&!list.hidden){
    const first=list.querySelector("button");
    if(first){e.preventDefault();first.click();}
   }
@@ -166,15 +168,79 @@ function createContext(attacker,defender,move){
  };
 }
 function runEffect(source,ctx){if(source&&source.trim()) new Function("ctx",source)(ctx);}
+function effectLog(ctx,text){ctx.logs.push(text);}
+function applyBuiltinAbility(ctx,name,side){
+ const self=ctx[side],opponent=ctx[side==="attacker"?"defender":"attacker"],move=ctx.move;
+ const type=move.type,power=Number(move.power)||0;
+ const physical=move.attackStat==="A",special=move.attackStat==="C";
+ const boost=(n,label)=>{if(physical)self.attackMultiplier*=n;else if(special)self.specialAttackMultiplier*=n;effectLog(ctx,"特性「"+name+"」："+label);};
+ const immune=t=>{if(type===t){ctx.defender.damageImmunity.push(type);effectLog(ctx,"特性「"+name+"」で技を無効化");}};
+ if(side==="attacker"){
+  if(name==="てきおうりょく"){self.stabMultiplier=2;effectLog(ctx,"特性「てきおうりょく」：タイプ一致補正を2倍");}
+  else if(name==="ちからもち"||name==="ヨガパワー"){if(physical)boost(2,"物理攻撃2倍");}
+  else if(name==="はりきり"){if(physical)boost(1.5,"物理攻撃1.5倍");}
+  else if(name==="テクニシャン"&&power<=60){move.powerMultiplier*=1.5;effectLog(ctx,"特性「テクニシャン」：威力1.5倍");}
+  else if(name==="てつのこぶし"&&["アームハンマー","かみなりパンチ","きあいパンチ","グロウパンチ","コメットパンチ","シャドーパンチ","スカイアッパー","ドレインパンチ","ばくれつパンチ","パンチグローブ対象技","ほのおのパンチ","マッハパンチ","メガトンパンチ","れいとうパンチ"].includes(move.name)){move.powerMultiplier*=1.2;effectLog(ctx,"特性「てつのこぶし」：パンチ技の威力1.2倍");}
+  else if(name==="もうか"&&type==="ほのお"&&self.hp<=Math.floor(self.maxHp/3)){move.powerMultiplier*=1.5;effectLog(ctx,"特性「もうか」：ほのお技の威力1.5倍");}
+  else if(name==="しんりょく"&&type==="くさ"&&self.hp<=Math.floor(self.maxHp/3)){move.powerMultiplier*=1.5;effectLog(ctx,"特性「しんりょく」：くさ技の威力1.5倍");}
+  else if(name==="げきりゅう"&&type==="みず"&&self.hp<=Math.floor(self.maxHp/3)){move.powerMultiplier*=1.5;effectLog(ctx,"特性「げきりゅう」：みず技の威力1.5倍");}
+  else if(name==="むしのしらせ"&&type==="むし"&&self.hp<=Math.floor(self.maxHp/3)){move.powerMultiplier*=1.5;effectLog(ctx,"特性「むしのしらせ」：むし技の威力1.5倍");}
+  else if(name==="サンパワー"&&special&&ctx.weather==="sun"){self.specialAttackMultiplier*=1.5;effectLog(ctx,"特性「サンパワー」：晴れ時の特攻1.5倍");}
+  else if(name==="すなのちから"&&["じめん","いわ","はがね"].includes(type)&&ctx.weather==="sand"){move.powerMultiplier*=1.3;effectLog(ctx,"特性「すなのちから」：砂嵐時の対象技1.3倍");}
+  else if(name==="アナライズ"&&self.speed<opponent.speed){move.powerMultiplier*=1.3;effectLog(ctx,"特性「アナライズ」：後攻時の技威力1.3倍");}
+  else if(name==="すいほう"&&type==="みず"){move.powerMultiplier*=2;effectLog(ctx,"特性「すいほう」：みず技の威力2倍");}
+  else if(name==="スカイスキン"&&type==="ノーマル"){move.type="ひこう";move.powerMultiplier*=1.2;effectLog(ctx,"特性「スカイスキン」：ノーマル技をひこうタイプに変化・威力1.2倍");}
+  else if(name==="フェアリースキン"&&type==="ノーマル"){move.type="フェアリー";move.powerMultiplier*=1.2;effectLog(ctx,"特性「フェアリースキン」：ノーマル技をフェアリータイプに変化・威力1.2倍");}
+  else if(name==="フリーズスキン"&&type==="ノーマル"){move.type="こおり";move.powerMultiplier*=1.2;effectLog(ctx,"特性「フリーズスキン」：ノーマル技をこおりタイプに変化・威力1.2倍");}
+  else if(name==="ドラゴンスキン"&&type==="ノーマル"){move.type="ドラゴン";move.powerMultiplier*=1.2;effectLog(ctx,"特性「ドラゴンスキン」：ノーマル技をドラゴンタイプに変化・威力1.2倍");}
+ }else{
+  if(name==="あついしぼう"&&["ほのお","こおり"].includes(type)){ctx.damage.abilityMultiplier*=.5;effectLog(ctx,"特性「あついしぼう」：ほのお・こおり技のダメージ半減");}
+  else if(name==="たいねつ"&&type==="ほのお"){ctx.damage.abilityMultiplier*=.5;effectLog(ctx,"特性「たいねつ」：ほのお技のダメージ半減");}
+  else if(name==="ファーコート"&&physical){self.defenseMultiplier*=2;effectLog(ctx,"特性「ファーコート」：物理防御2倍");}
+  else if(name==="マルチスケイル"&&self.hp===self.maxHp){ctx.damage.abilityMultiplier*=.5;effectLog(ctx,"特性「マルチスケイル」：満タン時のダメージ半減");}
+  else if(name==="フィルター"&&typeEffectiveness(type,self)>1){ctx.damage.abilityMultiplier*=.75;effectLog(ctx,"特性「フィルター」：弱点ダメージ0.75倍");}
+  else if(name==="ハードロック"&&typeEffectiveness(type,self)>1){ctx.damage.abilityMultiplier*=.75;effectLog(ctx,"特性「ハードロック」：弱点ダメージ0.75倍");}
+  else if(name==="ふゆう")immune("じめん");
+  else if(name==="ちくでん")immune("でんき");
+  else if(name==="ちょすい")immune("みず");
+  else if(name==="そうしょく")immune("くさ");
+  else if(name==="どしょく")immune("じめん");
+  else if(name==="もらいび"&&type==="ほのお"){ctx.defender.damageImmunity.push(type);effectLog(ctx,"特性「もらいび」でほのお技を無効化");}
+  else if(name==="すいほう"&&type==="ほのお"){ctx.damage.abilityMultiplier*=.5;effectLog(ctx,"特性「すいほう」：ほのお技のダメージ半減");}
+ }
+}
+const RESIST_BERRIES={"オッカのみ":"ほのお","イトケのみ":"みず","ソクノのみ":"でんき","リンドのみ":"くさ","ヨプのみ":"かくとう","ビアーのみ":"どく","シュカのみ":"じめん","バコウのみ":"ひこう","ヨロギのみ":"いわ","リリバのみ":"はがね","ハバンのみ":"ドラゴン","ナモのみ":"あく","カシブのみ":"ゴースト","ロゼルのみ":"フェアリー","ヤチェのみ":"こおり"};
+const TYPE_ITEMS={"りゅうのキバ":"ドラゴン","きせきのタネ":"くさ","しんぴのしずく":"みず","ようせいのハネ":"フェアリー","じしゃく":"でんき","くろいメガネ":"あく","もくたん":"ほのお","メタルコート":"はがね","とけないこおり":"こおり","するどいくちばし":"ひこう","くろおび":"かくとう","かたいいし":"いわ","のろいのおふだ":"ゴースト","シルクのスカーフ":"ノーマル","ぎんのこな":"むし","やわらかいすな":"じめん"};
+function applyBuiltinItem(ctx,name,side){
+ const self=ctx[side],move=ctx.move,physical=move.attackStat==="A",special=move.attackStat==="C";
+ if(side==="attacker"){
+  if(name==="こだわりハチマキ"&&physical){self.attackMultiplier*=1.5;effectLog(ctx,"こだわりハチマキ：攻撃1.5倍");}
+  else if(name==="こだわりメガネ"&&special){self.specialAttackMultiplier*=1.5;effectLog(ctx,"こだわりメガネ：特攻1.5倍");}
+  else if(name==="いのちのたま"){ctx.damage.itemMultiplier*=1.3;effectLog(ctx,"いのちのたま：与ダメージ1.3倍");}
+  else if(name==="たつじんのおび"&&typeEffectiveness(move.type,ctx.defender)>1){ctx.damage.itemMultiplier*=1.2;effectLog(ctx,"たつじんのおび：弱点ダメージ1.2倍");}
+  else if(name==="ちからのハチマキ"&&physical){self.attackMultiplier*=1.1;effectLog(ctx,"ちからのハチマキ：物理技のダメージ1.1倍");}
+  else if(name==="ものしりメガネ"&&special){self.specialAttackMultiplier*=1.1;effectLog(ctx,"ものしりメガネ：特殊技のダメージ1.1倍");}
+  else if(TYPE_ITEMS[name]===move.type){ctx.damage.itemMultiplier*=1.2;effectLog(ctx,"持ち物「"+name+"」：タイプ一致技のダメージ1.2倍");}
+  else if(name==="でんきだま"&&self.pokemon==="ピカチュウ"&&physical){self.attackMultiplier*=2;effectLog(ctx,"でんきだま：ピカチュウの攻撃2倍");}
+ }else{
+  if(name==="とつげきチョッキ"&&special){self.specialDefenseMultiplier*=1.5;effectLog(ctx,"とつげきチョッキ：特防1.5倍");}
+  else if(RESIST_BERRIES[name]===move.type&&typeEffectiveness(move.type,ctx.defender)>1){ctx.damage.itemMultiplier*=.5;effectLog(ctx,"持ち物「"+name+"」：弱点技のダメージ半減");}
+  else if(name==="ふうせん"&&move.type==="じめん"){ctx.defender.damageImmunity.push("じめん");effectLog(ctx,"ふうせん：じめん技を無効化");}
+ }
+}
 function applyAbility(ctx,abilityName,side,enabled){
-  if(!enabled||!abilityName)return;
-  const entry=findByName(state.abilities,abilityName);if(!entry)return;
-  ctx.effectTarget=ctx[side];runEffect(entry.effect,ctx);
+ if(!enabled||!abilityName)return;
+ const entry=findByName(state.abilities,abilityName);if(!entry)return;
+ ctx.effectTarget=ctx[side];
+ if(entry.effect&&entry.effect.trim())runEffect(entry.effect,ctx);
+ else applyBuiltinAbility(ctx,abilityName,side);
 }
 function applyItem(ctx,itemName,side,enabled){
-  if(!enabled||!itemName)return;
-  const entry=findByName(state.items,itemName);if(!entry)return;
-  ctx.effectTarget=ctx[side];runEffect(entry.effect,ctx);
+ if(!enabled||!itemName)return;
+ const entry=findByName(state.items,itemName);if(!entry)return;
+ ctx.effectTarget=ctx[side];
+ if(entry.effect&&entry.effect.trim())runEffect(entry.effect,ctx);
+ else applyBuiltinItem(ctx,itemName,side);
 }
 function typeEffectiveness(moveType,defender){
   const chart={
@@ -220,7 +286,7 @@ function calculateDamage(ctx){
   const attack=(physical?atk.attack:atk.specialAttack)*(physical?atk.attackMultiplier:atk.specialAttackMultiplier);
   const defense=(physical?def.defense:def.specialDefense)*(physical?def.defenseMultiplier:def.specialDefenseMultiplier);
   const effectiveness=typeEffectiveness(move.type,def);
-  const stab=[atk.type1,atk.type2].includes(move.type)?1.5:1;
+  const stab=[atk.type1,atk.type2].includes(move.type)?(atk.stabMultiplier||1.5):1;
   const fixed=Math.floor((Math.floor(2*50/5+2)*move.power*move.powerMultiplier*attack/Math.max(1,defense))/50+2);
   const modifier=stab*effectiveness*move.damageMultiplier*ctx.damage.typeMultiplier*ctx.damage.weatherMultiplier*ctx.damage.fieldMultiplier*ctx.damage.abilityMultiplier*ctx.damage.itemMultiplier*ctx.damage.otherMultiplier;
   return {min:Math.max(0,Math.floor(fixed*modifier*.85)),max:Math.max(0,Math.floor(fixed*modifier)),effectiveness};
