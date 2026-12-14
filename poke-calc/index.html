@@ -65,7 +65,12 @@ ul{padding-left:1.3rem}
 <label for="attacker">ポケモン</label><div class="pokemon-select-row"><div class="suggest"><input id="attacker" autocomplete="off" placeholder="ポケモン名・NNを入力"><div id="attackerSuggestions" class="suggest-list" hidden></div></div><button type="button" id="attackerMegaToggle" class="mega-toggle" hidden>メガ</button></div>
 <label for="move">技名</label><div class="suggest"><input id="move" autocomplete="off" placeholder="技名を入力"><div id="moveSuggestions" class="suggest-list" hidden></div></div>
 <div class="stat-line"><label id="attackStatLabel">攻撃補正</label><span id="attackStatValue" class="stat-value">A</span><div class="nature"><button type="button" data-nature="attackNature" aria-label="攻撃側の性格補正を切り替え">1.0</button></div><div class="rank"><button type="button" id="attackStageDown" aria-label="攻撃ランクを下げる">−</button><span id="attackStageValue" class="rank-value">0</span><button type="button" id="attackStageUp" aria-label="攻撃ランクを上げる">＋</button></div></div>
-${statRows("attacker")}
+<div class="stat-line"><label for="attackerEffortH">H</label><span id="attackerValueH" class="stat-value">--- (0)</span><input id="attackerEffortH" type="range" min="0" max="32" value="0"></div>
+<div class="stat-line"><label for="attackerEffortA">A</label><span id="attackerValueA" class="stat-value">--- (0)</span><input id="attackerEffortA" type="range" min="0" max="32" value="0"></div>
+<div class="stat-line"><label for="attackerEffortB">B</label><span id="attackerValueB" class="stat-value">--- (0)</span><input id="attackerEffortB" type="range" min="0" max="32" value="0"></div>
+<div class="stat-line"><label for="attackerEffortC">C</label><span id="attackerValueC" class="stat-value">--- (0)</span><input id="attackerEffortC" type="range" min="0" max="32" value="0"></div>
+<div class="stat-line"><label for="attackerEffortD">D</label><span id="attackerValueD" class="stat-value">--- (0)</span><input id="attackerEffortD" type="range" min="0" max="32" value="0"></div>
+<div class="stat-line"><label for="attackerEffortS">S</label><span id="attackerValueS" class="stat-value">--- (0)</span><input id="attackerEffortS" type="range" min="0" max="32" value="0"></div>
 <div class="stat-line"><label for="attackerCurrentHp">残HP</label><input id="attackerCurrentHp" class="hp-current" type="text" inputmode="decimal" autocomplete="off" aria-label="攻撃側の残りHP" placeholder="残HP"></div>
 <div class="row">
 <div><label for="attackerAbility">特性</label><select id="attackerAbility"></select></div>
@@ -77,7 +82,12 @@ ${statRows("attacker")}
 <h2>防御側</h2>
 <label for="defender">ポケモン</label><div class="pokemon-select-row"><div class="suggest"><input id="defender" autocomplete="off" placeholder="ポケモン名・NNを入力"><div id="defenderSuggestions" class="suggest-list" hidden></div></div><button type="button" id="defenderMegaToggle" class="mega-toggle" hidden>メガ</button></div>
 <div class="stat-line"><label id="defenseStatLabel">防御補正</label><span id="defenseStatValue" class="stat-value">B</span><div class="nature"><button type="button" data-nature="defenseNature" aria-label="防御側の性格補正を切り替え">1.0</button></div><div class="rank"><button type="button" id="defenseStageDown" aria-label="防御ランクを下げる">−</button><span id="defenseStageValue" class="rank-value">0</span><button type="button" id="defenseStageUp" aria-label="防御ランクを上げる">＋</button></div></div>
-${statRows("defender")}
+<div class="stat-line"><label for="defenderEffortH">H</label><span id="defenderValueH" class="stat-value">--- (0)</span><input id="defenderEffortH" type="range" min="0" max="32" value="0"></div>
+<div class="stat-line"><label for="defenderEffortA">A</label><span id="defenderValueA" class="stat-value">--- (0)</span><input id="defenderEffortA" type="range" min="0" max="32" value="0"></div>
+<div class="stat-line"><label for="defenderEffortB">B</label><span id="defenderValueB" class="stat-value">--- (0)</span><input id="defenderEffortB" type="range" min="0" max="32" value="0"></div>
+<div class="stat-line"><label for="defenderEffortC">C</label><span id="defenderValueC" class="stat-value">--- (0)</span><input id="defenderEffortC" type="range" min="0" max="32" value="0"></div>
+<div class="stat-line"><label for="defenderEffortD">D</label><span id="defenderValueD" class="stat-value">--- (0)</span><input id="defenderEffortD" type="range" min="0" max="32" value="0"></div>
+<div class="stat-line"><label for="defenderEffortS">S</label><span id="defenderValueS" class="stat-value">--- (0)</span><input id="defenderEffortS" type="range" min="0" max="32" value="0"></div>
 <div class="stat-line"><button type="button" id="hpDisplayToggle" class="hp-current-label" aria-label="残HPと残パーセントの表示を切り替え">残HP</button><input id="defenderCurrentHp" class="hp-current" type="text" inputmode="decimal" autocomplete="off" aria-label="防御側の残りHP" placeholder="残HP"></div>
 <div class="row">
 <div><label for="defenderAbility">特性</label><select id="defenderAbility"></select></div>
