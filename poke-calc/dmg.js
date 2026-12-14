@@ -66,13 +66,13 @@ function makePokemon(row,side){
   };
 }
 function createContext(attacker,defender,move){
-  return {
-    attacker:{...attacker,attackMultiplier:1,defenseMultiplier:1,specialAttackMultiplier:1,specialDefenseMultiplier:1},
-    defender:{...defender,attackMultiplier:1,defenseMultiplier:1,specialAttackMultiplier:1,specialDefenseMultiplier:1},
-    move:{...move,power:Number(move.power),powerMultiplier:1,damageMultiplier:1},
-    damage:{typeMultiplier:1,weatherMultiplier:1,fieldMultiplier:1,abilityMultiplier:1,itemMultiplier:1,otherMultiplier:1},
-    weather:$("weather").value,field:$("field").value,wall:$("wall").value,logs:[],effectTarget:null
-  };
+ return {
+  attacker:{...attacker,attackMultiplier:1,defenseMultiplier:1,specialAttackMultiplier:1,specialDefenseMultiplier:1},
+  defender:{...defender,attackMultiplier:1,defenseMultiplier:1,specialAttackMultiplier:1,specialDefenseMultiplier:1},
+  move:{...move,power:Number(move.power),powerMultiplier:1,damageMultiplier:1},
+  damage:{typeMultiplier:1,weatherMultiplier:1,fieldMultiplier:1,abilityMultiplier:1,itemMultiplier:1,otherMultiplier:1},
+  weather:state.conditions.weather,field:state.conditions.field,wall:state.conditions.wall,logs:[],effectTarget:null
+ };
 }
 function runEffect(source,ctx){if(source&&source.trim()) new Function("ctx",source)(ctx);}
 function applyAbility(ctx,abilityName,side,enabled){
