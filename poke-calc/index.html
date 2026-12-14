@@ -6,18 +6,39 @@
 <title>Pokémon Champions ダメージ計算</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color-scheme:light dark}
-*{box-sizing:border-box}body{max-width:1000px;margin:0 auto;padding:18px;line-height:1.55}
-h1{font-size:1.45rem;margin:0 0 8px}h2{font-size:1.12rem;margin:0 0 12px}
-.note,.muted{font-size:.88rem;opacity:.75}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+*{box-sizing:border-box}
+body{max-width:1000px;margin:0 auto;padding:18px;line-height:1.55}
+h1{font-size:1.45rem;margin:0 0 8px}
+h2{font-size:1.12rem;margin:0 0 12px}
+.note,.muted{font-size:.88rem;opacity:.75}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .panel{border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:12px;padding:16px}
 label{display:block;margin:10px 0 4px;font-size:.9rem}
-input,select,button{font:inherit;width:100%;padding:9px;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:8px;background:transparent;color:inherit}\n.suggest{position:relative}.suggest-list{position:absolute;z-index:20;top:100%;left:0;right:0;max-height:220px;overflow:auto;background:Canvas;color:CanvasText;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:8px;box-shadow:0 5px 18px #0003}.suggest-list button{display:block;text-align:left;border:0;border-radius:0;padding:8px 10px}.suggest-list button:hover,.suggest-list button:focus{background:Highlight;color:HighlightText}\n.stat-line{display:flex;align-items:center;justify-content:space-between;gap:8px}.stat-line label{margin:10px 0 4px}.stat-value{font-size:.9rem;white-space:nowrap}.condition-group{margin:10px 0}.condition-buttons{display:flex;gap:6px;flex-wrap:wrap}.condition-buttons button{width:auto;flex:1;min-width:65px;padding:8px 5px}.condition-buttons button.active{background:#2878d0;color:white;border-color:#2878d0}
-input[type=range]{padding:0;accent-color:#2878d0}
+input,select,button{font:inherit;width:100%;padding:9px;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:8px;background:transparent;color:inherit}
+.suggest{position:relative}
+.suggest-list{position:absolute;z-index:100;top:calc(100% + 3px);left:0;right:0;max-height:240px;overflow-y:auto;display:block;background:Canvas;color:CanvasText;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:8px;box-shadow:0 5px 18px #0003}
+.suggest-list[hidden]{display:none}
+.suggest-list button{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:9px 10px;background:transparent;color:inherit}
+.suggest-list button:hover,.suggest-list button:focus{background:Highlight;color:HighlightText}
+.stat-line{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-top:8px}
+.stat-line label{flex:0 0 auto;margin:0;font-size:1.08rem;font-weight:700;min-width:1.5em}
+.stat-value{font-size:1.02rem;font-weight:600;white-space:nowrap;flex:1;text-align:right}
+.nature{display:flex;gap:5px;flex:0 0 auto}
+.nature button{width:auto;min-width:42px;margin:0;padding:6px 7px}
+.nature button.active{background:#2878d0;color:white;border-color:#2878d0}
+input[type=range]{padding:0;accent-color:#2878d0;margin:7px 0 12px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
-.range-value{font-size:.88rem;text-align:right}.nature{display:flex;gap:6px}.nature button{margin:0;padding:7px}.nature button.active{background:#2878d0;color:white}
-.checks label{display:flex;align-items:center;gap:7px}.checks input{width:auto}
-button.primary{margin-top:16px;background:#2878d0;color:white;border:0;cursor:pointer}
-.result{margin-top:14px}.damage{font-size:1.5rem;font-weight:700}ul{padding-left:1.3rem}#error{color:#e66;white-space:pre-wrap}
+.checks label{display:flex;align-items:center;gap:7px}
+.checks input{width:auto}
+.condition-group{margin:10px 0}
+.condition-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.condition-buttons button{width:auto;flex:1;min-width:65px;padding:8px 5px}
+.condition-buttons button.active{background:#2878d0;color:white;border-color:#2878d0}
+.result{margin-top:14px}
+.damage{font-size:1.5rem;font-weight:700}
+ul{padding-left:1.3rem}
+#error{color:#e66;white-space:pre-wrap}
+@media(max-width:380px){.stat-line{gap:5px}.stat-line label{font-size:1rem}.stat-value{font-size:.94rem}.nature button{min-width:37px;padding:6px 4px}}
 </style>
 </head>
 <body>
