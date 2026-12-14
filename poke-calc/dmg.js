@@ -111,7 +111,7 @@ function updateStatDisplays(){
  if(maxHp!==null){
   currentHp.max=String(maxHp);
   const previousMax=state.currentHpMax;
-  if(currentHp.value!==""&&Number(currentHp.value)>maxHp)currentHp.value=String(maxHp);
+  if(currentHp.value.trim()!==""&&Number.isFinite(Number(currentHp.value))&&Number(currentHp.value)>maxHp)currentHp.value=String(maxHp);
   state.currentHpMax=maxHp;
  }else{currentHp.value="";currentHp.removeAttribute("max");state.currentHpMax=null;}
 }
