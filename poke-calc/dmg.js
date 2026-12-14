@@ -388,7 +388,7 @@ function calculateDamage(ctx){
  const attackMultiplier=attackKey==="C"?attackSource.specialAttackMultiplier:attackSource.attackMultiplier;
  const defenseMultiplier=defenseKey==="D"?def.specialDefenseMultiplier:def.defenseMultiplier;
  const defenseBase=def._statValues?.[defenseKey]??def.defense;
- const attack=attackBase*attackMultiplier*(move.useDefenseAsAttack?natureValue("attacker:B"):1)*stageMultiplier(move.useDefenseAsAttack?state.defenseStage:move.useTargetAttack?def.attackStage:atk.attackStage);
+ const attack=attackBase*attackMultiplier*stageMultiplier(move.useDefenseAsAttack?state.defenseStage:move.useTargetAttack?def.attackStage:atk.attackStage);
  const defense=defenseBase*defenseMultiplier*stageMultiplier(def.defenseStage);
  const effectiveness=typeEffectiveness(move.type,def);
  const stab=[atk.type1,atk.type2].includes(move.type)?(atk.stabMultiplier||1.5):1;
