@@ -445,6 +445,9 @@ function calculate(){
     const attackerRow=selectedPokemon("attacker"),defenderRow=selectedPokemon("defender"),move=selectedMove();
     if(!attackerRow||!defenderRow||!move)throw new Error("攻撃側・防御側・技を選択してください。");
     const attacker=makePokemon(attackerRow,"attacker"),defender=makePokemon(defenderRow,"defender");
+    if(move._basePower===undefined){move._basePower=Number(move.power);move._baseType=move.type;}
+    move.power=move._basePower;move.type=move._baseType;
+    delete move.fixedDamage;delete move.useDefenseAsAttack;delete move.useTargetAttack;
     move.category=move.category==="special"||move.attackStat==="C"?"special":move.attackStat?"physical":"status";
     const ratio=attacker.hpRate,targetRatio=defender.hpRate;
     switch(move.name){
