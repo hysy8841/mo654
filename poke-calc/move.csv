@@ -516,3 +516,4 @@ name,type,attackStat,defenseStat,power,accuracy,effect,calcStatus,description,ca
 ひっくりかえす,あく,,,0,,,,Reverses the target's stat stage changes.,status
 びりびりちくちく,でんき,A,B,80,100,,対応,Has a 30% chance to make the target flinch.,physical
 ふんどのこぶし,ゴースト,A,B,50,100,,対応,Power increases by 50 each time the user is hit by an attack, up to a maximum power of 350.,physical
+さいきのいのり,ノーマル,,,0,,,,Revives a fainted party Pokemon and restores half of its maximum HP.,status
