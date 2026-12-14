@@ -504,3 +504,15 @@ name,type,attackStat,defenseStat,power,accuracy,effect,calcStatus,description,ca
 あくび,ノーマル,,,0,,,状態技,"Causes the target to fall asleep at the end of the next turn. Fails when used if the target cannot fall asleep or if it already has a non-volatile status condition. At the end of the next turn, if the target is still active, does not have a non-volatile status condition, and can fall asleep, it falls asleep. If the target becomes affected, this effect cannot be prevented by Safeguard or a substitute, or by falling asleep and waking up during the effect.",status
 でんじほう,でんき,C,D,120,50,,対応,Has a 100% chance to paralyze the target.,special
 しねんのずつき,エスパー,A,B,80,90,,対応,Has a 20% chance to make the target flinch.,physical
+オーバードライブ,でんき,C,D,80,100,,対応,No additional effect.,special
+きょけんとつげき,ドラゴン,A,B,120,100,,対応,After using this move, the user becomes vulnerable until the end of the next turn; attacks against it cannot miss and deal double damage.,physical
+くらいつく,あく,A,B,80,100,,対応,Prevents the target and the user from switching out while both remain active.,physical
+ギアチェンジ,はがね,,,0,,,,Raises the user's Attack by 1 stage and Speed by 2 stages.,status
+ゴールドラッシュ,はがね,C,D,120,95,,対応,Lowers the user's Special Attack by 1 stage after dealing damage.,special
+スターアサルト,かくとう,A,B,170,100,,対応,The user must recharge on the following turn after using this move.,physical
+ソウルクラッシュ,フェアリー,A,B,75,100,,対応,Has a 100% chance to lower the target's Special Attack by 1 stage.,physical
+でんこうそうげき,でんき,A,B,120,100,,対応,If this move is successful, the user's Electric type is removed. The user becomes typeless if it has no other type.,physical
+どくばりセンボン,どく,A,B,60,100,,対応,Has a 50% chance to poison the target. Power doubles if the target is poisoned.,physical
+ひっくりかえす,あく,,,0,,,,Reverses the target's stat stage changes.,status
+びりびりちくちく,でんき,A,B,80,100,,対応,Has a 30% chance to make the target flinch.,physical
+ふんどのこぶし,ゴースト,A,B,50,100,,対応,Power increases by 50 each time the user is hit by an attack, up to a maximum power of 350.,physical
