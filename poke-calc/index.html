@@ -29,10 +29,7 @@ button.primary{margin-top:16px;background:#2878d0;color:white;border:0;cursor:po
 <h2>攻撃側</h2>
 <label for="attacker">ポケモン</label><div class="suggest"><input id="attacker" autocomplete="off" placeholder="ポケモン名・NNを入力"><div id="attackerSuggestions" class="suggest-list" hidden></div></div>
 <label for="move">技名</label><div class="suggest"><input id="move" autocomplete="off" placeholder="技名を入力"><div id="moveSuggestions" class="suggest-list" hidden></div></div>
-<div class="row">
-<div><label for="attackEffort">AC努力値 <output id="attackEffortValue">32</output></label><input id="attackEffort" type="range" min="0" max="32" value="32"></div>
-<div><label>AC性格補正</label><div class="nature"><button type="button" data-nature="attackNature" data-value="0.9">0.9</button><button type="button" data-nature="attackNature" data-value="1">1.0</button><button type="button" data-nature="attackNature" data-value="1.1">1.1</button></div></div>
-</div>
+<div class="stat-line"><label id="attackStatLabel" for="attackEffort">A/C</label><span id="attackStatValue" class="stat-value">--- (32)</span><div class="nature"><button type="button" data-nature="attackNature" data-value="0.9">0.9</button><button type="button" data-nature="attackNature" data-value="1">1.0</button><button type="button" data-nature="attackNature" data-value="1.1">1.1</button></div></div><input id="attackEffort" type="range" min="0" max="32" value="32">
 <div class="row">
 <div><label for="attackerAbility">特性</label><select id="attackerAbility"></select></div>
 <div><label for="attackerItem">持ち物</label><div class="suggest"><input id="attackerItem" autocomplete="off" placeholder="持ち物を入力"><div id="attackerItemSuggestions" class="suggest-list" hidden></div></div></div>
@@ -42,11 +39,7 @@ button.primary{margin-top:16px;background:#2878d0;color:white;border:0;cursor:po
 <section class="panel">
 <h2>防御側</h2>
 <label for="defender">ポケモン</label><div class="suggest"><input id="defender" autocomplete="off" placeholder="ポケモン名・NNを入力"><div id="defenderSuggestions" class="suggest-list" hidden></div></div>
-<div class="row">
-<div><label for="hpEffort">H努力値 <output id="hpEffortValue">32</output></label><input id="hpEffort" type="range" min="0" max="32" value="32"></div>
-<div><label for="defenseEffort">BD努力値 <output id="defenseEffortValue">32</output></label><input id="defenseEffort" type="range" min="0" max="32" value="32"></div>
-</div>
-<div><label>BD性格補正</label><div class="nature"><button type="button" data-nature="defenseNature" data-value="0.9">0.9</button><button type="button" data-nature="defenseNature" data-value="1">1.0</button><button type="button" data-nature="defenseNature" data-value="1.1">1.1</button></div></div>
+<div class="stat-line"><label for="hpEffort">H</label><span id="hpStatValue" class="stat-value">--- (32)</span></div><input id="hpEffort" type="range" min="0" max="32" value="32"><div class="stat-line"><label id="defenseStatLabel" for="defenseEffort">B/D</label><span id="defenseStatValue" class="stat-value">--- (32)</span><div class="nature"><button type="button" data-nature="defenseNature" data-value="0.9">0.9</button><button type="button" data-nature="defenseNature" data-value="1">1.0</button><button type="button" data-nature="defenseNature" data-value="1.1">1.1</button></div></div><input id="defenseEffort" type="range" min="0" max="32" value="32">
 <div class="row">
 <div><label for="defenderAbility">特性</label><select id="defenderAbility"></select></div>
 <div><label for="defenderItem">持ち物</label><div class="suggest"><input id="defenderItem" autocomplete="off" placeholder="持ち物を入力"><div id="defenderItemSuggestions" class="suggest-list" hidden></div></div></div>
