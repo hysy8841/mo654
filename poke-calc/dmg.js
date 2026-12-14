@@ -28,10 +28,14 @@ function findByName(rows,name){return rows.find(r=>r.name===name)||null;}
 function boxEntry(name){return state.box.find(p=>p.nickname===name)||null;}
 function findPokemon(name){const p=boxEntry(name);return findByName(state.pokemon,p?p.species:name);}
 function normalizeKana(value){
- // IMEの全角・半角差やカタカナ／ひらがなの違いを吸収して検索する。
+ // ひらがな・カタカナを同じ読みとして比較する。空白や中点も無視。
  return String(value??"").normalize("NFKC").toLowerCase()
-  .replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60))
+  .replace(/[\\u30A1-\\u30F6]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60))
   .replace(/[\\s　・･ーｰ‐-]/g,"");
+}
+function matchesKana(label,query){
+ const q=normalizeKana(query),candidate=normalizeKana(label);
+ return !q||candidate.startsWith(q)||candidate.includes(q);
 }
 function setupSuggestions(inputId,listId,getItems,onChoose){
  const input=$(inputId),list=$(listId);
@@ -43,7 +47,7 @@ function setupSuggestions(inputId,listId,getItems,onChoose){
   let items=[];
   try{
    const all=getItems();
-   items=(q?all.filter(x=>normalizeKana(x.label).includes(q)):all).slice(0,30);
+   items=(q?all.filter(x=>matchesKana(x.label,q)):all).slice(0,30);
   }catch(error){console.error("サジェスト生成エラー:",error);hide();return;}
   list.replaceChildren();
   items.forEach(item=>{
