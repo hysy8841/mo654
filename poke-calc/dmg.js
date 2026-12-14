@@ -25,6 +25,47 @@ async function loadCSV(path){
 }
 function fillSuggestions(id, rows){const list=$(id+"List");if(!list)return;list.replaceChildren();rows.forEach(row=>{const o=document.createElement("option");o.value=row.name;list.append(o);});}
 function findByName(rows,name){return rows.find(r=>r.name===name)||null;}
+function boxEntry(name){return state.box.find(p=>p.nickname===name)||null;}
+function findPokemon(name){const p=boxEntry(name);return findByName(state.pokemon,p?p.species:name);}
+function setupSuggestions(inputId,listId,getItems,onChoose){
+ const input=$(inputId),list=$(listId);
+ const hide=()=>{list.hidden=true;list.replaceChildren();};
+ const show=()=>{
+  const q=input.value.trim().toLocaleLowerCase("ja");
+  if(!q){hide();return;}
+  const items=getItems().filter(x=>x.label.toLocaleLowerCase("ja").includes(q)).slice(0,25);
+  list.replaceChildren();
+  items.forEach(item=>{const b=document.createElement("button");b.type="button";b.textContent=item.label+(item.note?"　"+item.note:"");b.addEventListener("mousedown",e=>e.preventDefault());b.addEventListener("click",()=>{input.value=item.value;hide();onChoose?.(item);input.dispatchEvent(new Event("change",{bubbles:true}));});list.append(b);});
+  list.hidden=!items.length;
+ };
+ input.addEventListener("input",show);input.addEventListener("focus",show);
+ input.addEventListener("keydown",e=>{if(e.key==="Escape")hide();if(e.key==="Enter"&&!list.hidden){const b=list.querySelector("button");if(b){e.preventDefault();b.click();}}});
+ document.addEventListener("click",e=>{if(!e.target.closest("#"+inputId)&&!e.target.closest("#"+listId))hide();});
+}
+function pokemonSuggestions(){return [...state.box.map(p=>({label:p.nickname,value:p.nickname,note:p.species})),...state.pokemon.map(p=>({label:p.name,value:p.name}))];}
+function moveSuggestions(){return state.moves.map(p=>({label:p.name,value:p.name}));}
+function itemSuggestions(){return state.items.map(p=>({label:p.name,value:p.name}));}
+function updateEffortLabels(){["attackEffort","hpEffort","defenseEffort"].forEach(id=>{const o=$(id+"Value");if(o)o.textContent=$(id).value;});}
+function updateStatDisplays(){
+ const a=selectedPokemon("attacker"),d=selectedPokemon("defender"),m=selectedMove();
+ const as=m?.attackStat==="C"?"C":"A",ds=m?.defenseStat==="D"?"D":"B";
+ $("attackStatLabel").textContent=as+" / "+(as==="A"?"C":"A");
+ $("defenseStatLabel").textContent=ds+" / "+(ds==="B"?"D":"B");
+ $("attackStatValue").textContent=a?calcStat(a[as.toLowerCase()],Number($("attackEffort").value),natureValue("attackNature"))+" ("+$("attackEffort").value+")":"--- ("+$("attackEffort").value+")";
+ $("defenseStatValue").textContent=d?calcStat(d[ds.toLowerCase()],Number($("defenseEffort").value),natureValue("defenseNature"))+" ("+$("defenseEffort").value+")":"--- ("+$("defenseEffort").value+")";
+ $("hpStatValue").textContent=d?calcStat(d.h,Number($("hpEffort").value),1,true)+" ("+$("hpEffort").value+")":"--- ("+$("hpEffort").value+")";
+}
+function applyBoxEntry(side,p){
+ const effort=k=>Number(p.stats?.[k]||0),stat=side==="attacker"?(selectedMove()?.attackStat||"A"):(selectedMove()?.defenseStat||"B");
+ if(side==="attacker"){$("attackEffort").value=effort(stat);setNature("attackNature",p.nature?.[1]===stat?1.1:p.nature?.[2]===stat?0.9:1);$("attackerItem").value=p.item||"";}
+ else{$("hpEffort").value=effort("H");$("defenseEffort").value=effort(stat);setNature("defenseNature",p.nature?.[1]===stat?1.1:p.nature?.[2]===stat?0.9:1);$("defenderItem").value=p.item||"";}
+ updateEffortLabels();updateStatDisplays();
+ const aid=side==="attacker"?"attackerAbility":"defenderAbility";
+ if(p.ability&&[...$(aid).options].some(o=>o.value===p.ability))$(aid).value=p.ability;
+}
+function handlePokemonChange(id){updateAbilities();const p=boxEntry($(id).value.trim());if(p)applyBoxEntry(id==="attacker"?"attacker":"defender",p);autoCalculate();}
+function setCondition(name,value){state.conditions[name]=value;document.querySelectorAll('[data-condition="'+name+'"] button').forEach(b=>b.classList.toggle("active",b.dataset.value===value));}
+
 function natureValue(id){return Number(state[id]||1);}
 function setNature(id,value){state[id]=Number(value);document.querySelectorAll('[data-nature="'+id+'"]').forEach(b=>b.classList.toggle("active",Number(b.dataset.value)===Number(value)));}
 function selectedPokemon(id){return findPokemon($(id).value.trim());}
@@ -47,7 +88,7 @@ function fillAbilitySelect(id,row){
   names.forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;el.append(o);});
   if(names.length) el.value=names[0];
 }
-function updateAbilities(){fillAbilitySelect("attackerAbility",selectedPokemon("attacker"));fillAbilitySelect("defenderAbility",selectedPokemon("defender"));}
+function updateAbilities(){fillAbilitySelect("attackerAbility",selectedPokemon("attacker"));fillAbilitySelect("defenderAbility",selectedPokemon("defender"));updateStatDisplays();}
 function makePokemon(row,side){
   const atkEff=side==="attacker"?numberInput("attackEffort",0,32):0;
   const hpEff=side==="defender"?numberInput("hpEffort",0,32):0;
