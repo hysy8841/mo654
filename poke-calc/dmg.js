@@ -3,7 +3,7 @@
 const DATA_FILES = { pokemon:"./poke.csv", moves:"./move.csv", abilities:"./abil.csv", items:"./item.csv" };
 const $ = id => document.getElementById(id);
 function on(id,type,handler){const el=$(id);if(!el){console.error("イベント登録対象が見つかりません:",id);return;}el.addEventListener(type,handler);}
-const state = { pokemon:[], moves:[], abilities:[], items:[], attackNature:1, defenseNature:1, attackStage:0, defenseStage:0, currentHpMax:null, conditions:{weather:"none",field:"none",wall:"none"}, box:[], megaForm:{attacker:0,defender:0}, abilityMemory:{attacker:"",defender:""}, combatants:{attacker:null,defender:null}, lastMove:"" };
+const state = { pokemon:[], moves:[], abilities:[], items:[], attackNature:1, defenseNature:1, attackStage:0, defenseStage:0, currentHpMax:null, conditions:{weather:"none",field:"none",wall:"none"}, box:[], megaForm:{attacker:0,defender:0}, abilityMemory:{attacker:"",defender:""}, combatants:{attacker:null,defender:null}, profileCache:{}, lastMove:"" };
 
 function parseCSV(text) {
   const rows=[]; let row=[], cell="", quoted=false;
@@ -161,10 +161,13 @@ function applyBoxEntry(side,p){
 }
 function combatantKey(side){return $(side).value.trim();}
 function makeCombatantProfile(side){
- const p=boxEntry(combatantKey(side));
+ const key=combatantKey(side);
+ const saved=state.profileCache[key];
+ if(saved)return JSON.parse(JSON.stringify(saved));
+ const box=boxEntry(key);
  const stats={H:0,A:0,B:0,C:0,D:0,S:0};
- if(p)for(const k of Object.keys(stats))if(Number.isFinite(Number(p.stats?.[k])))stats[k]=Math.max(0,Math.min(32,Number(p.stats[k])));
- return {key:combatantKey(side),move:$( "move" ).value.trim(),stats,nature:{attack:1,defense:1},stages:{attack:0,defense:0},item:"",ability:"",abilityOn:true,itemOn:true,currentHp:"",hpDisplayMode:"hp"};
+ if(box)for(const k of Object.keys(stats))if(Number.isFinite(Number(box.stats?.[k])))stats[k]=Math.max(0,Math.min(32,Number(box.stats[k])));
+ return {key,move:$("move").value.trim(),stats,nature:{attack:1,defense:1},stages:{attack:0,defense:0},item:"",ability:"",abilityOn:true,itemOn:true,currentHp:"",hpDisplayMode:"hp"};
 }
 function ensureCombatantProfiles(){
  for(const side of ["attacker","defender"]){
@@ -185,6 +188,7 @@ function captureCombatantProfile(side,moveName=state.lastMove){
   p.currentHp=$("defenderCurrentHp").value;p.hpDisplayMode=state.hpDisplayMode||"hp";
  }
  const move=findByName(state.moves,moveName);if(move)p.move=moveName;
+ state.profileCache[p.key]=JSON.parse(JSON.stringify(p));
 }
 function loadCombatantProfile(side){
  const p=state.combatants[side];if(!p)return;
@@ -216,8 +220,7 @@ function swapPokemonSides(){
  const profile=state.combatants.attacker;state.combatants.attacker=state.combatants.defender;state.combatants.defender=profile;
  const mega=state.megaForm.attacker;state.megaForm.attacker=state.megaForm.defender;state.megaForm.defender=mega;
  const remembered=state.abilityMemory.attacker;state.abilityMemory.attacker=state.abilityMemory.defender;state.abilityMemory.defender=remembered;
- const move=state.combatants.attacker?.move||state.combatants.defender?.move||$("move").value;
- if(move)$("move").value=move;
+ // 技は入れ替えず、現在選択されている技を維持する。
  state.lastMove=$("move").value.trim();
  updateAbilities();loadCombatantProfile("attacker");loadCombatantProfile("defender");autoCalculate();
 }
