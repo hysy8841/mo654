@@ -185,7 +185,7 @@ function applyBuiltinAbility(ctx,name,side){
   else if(name==="しんりょく"&&type==="くさ"&&self.hp<=Math.floor(self.maxHp/3)){move.powerMultiplier*=1.5;effectLog(ctx,"特性「しんりょく」：くさ技の威力1.5倍");}
   else if(name==="げきりゅう"&&type==="みず"&&self.hp<=Math.floor(self.maxHp/3)){move.powerMultiplier*=1.5;effectLog(ctx,"特性「げきりゅう」：みず技の威力1.5倍");}
   else if(name==="むしのしらせ"&&type==="むし"&&self.hp<=Math.floor(self.maxHp/3)){move.powerMultiplier*=1.5;effectLog(ctx,"特性「むしのしらせ」：むし技の威力1.5倍");}
-  else if(name==="サンパワー"&&special&&ctx.weather==="sun"){self.specialAttackMultiplier*=1.5;effectLog(ctx,"特性「サンパワー」：晴れ時の特攻1.5倍");}
+  else if(name==="サンパワー"&&special&&ctx.weather==="sun"){self.specialAttackMultiplier*=1.5;effectLog(ctx,"特性「サンパワー」：晴時の特攻1.5倍");}
   else if(name==="すなのちから"&&["じめん","いわ","はがね"].includes(type)&&ctx.weather==="sand"){move.powerMultiplier*=1.3;effectLog(ctx,"特性「すなのちから」：砂嵐時の対象技1.3倍");}
   else if(name==="アナライズ"&&self.speed<opponent.speed){move.powerMultiplier*=1.3;effectLog(ctx,"特性「アナライズ」：後攻時の技威力1.3倍");}
   else if(name==="すいほう"&&type==="みず"){move.powerMultiplier*=2;effectLog(ctx,"特性「すいほう」：みず技の威力2倍");}
@@ -317,9 +317,9 @@ function calculate(){
     const logs=ctx.logs.slice();
     if(result.effectiveness===0)logs.push("技は無効です。");else logs.push("タイプ相性："+result.effectiveness+"倍");
     logs.push("実数値：攻撃側 "+(move.attackStat==="A"?attacker.attack:attacker.specialAttack)+" / 防御側 "+(move.defenseStat==="B"?defender.defense:defender.specialDefense));
-    if(ctx.weather!=="none")logs.push("天候："+({sun:"晴れ",rain:"雨",snow:"雪",sand:"砂嵐"}[ctx.weather]||ctx.weather));
+    if(ctx.weather!=="none")logs.push("天候："+({sun:"晴",rain:"雨",snow:"雪",sand:"砂"}[ctx.weather]||ctx.weather));
     if(ctx.field!=="none")logs.push("フィールド："+({electric:"エレキ",grassy:"グラス",psychic:"サイコ",misty:"ミスト"}[ctx.field]||ctx.field));
-    if(ctx.wall!=="none")logs.push("壁："+ctx.wall);
+    if(ctx.wall!=="none")logs.push("壁："+({physical:"物理",special:"特殊",both:"両壁"}[ctx.wall]||ctx.wall));
     $("logs").replaceChildren();
     logs.forEach(msg=>{const li=document.createElement("li");li.textContent=msg;$("logs").append(li);});
     if(!logs.length){const li=document.createElement("li");li.textContent="発動した効果はありません。";$("logs").append(li);}
