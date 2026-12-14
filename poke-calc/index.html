@@ -56,9 +56,8 @@ button.primary{margin-top:16px;background:#2878d0;color:white;border:0;cursor:po
 </section>
 <section class="panel">
 <h2>場の状態</h2>
-<label for="weather">天候</label><select id="weather"><option value="none">無</option><option value="sun">晴</option><option value="rain">雨</option><option value="snow">雪</option><option value="sand">砂</option></select>
-<label for="field">フィールド</label><select id="field"><option value="none">なし</option><option value="electric">エレキ</option><option value="grassy">グラス</option><option value="psychic">サイコ</option><option value="misty">ミスト</option></select>
-<button class="primary" id="calculate">ダメージ計算</button>
+<div class="condition-group"><label>天候</label><div class="condition-buttons" data-condition="weather"><button type="button" data-value="none">なし</button><button type="button" data-value="sun">晴れ</button><button type="button" data-value="rain">雨</button><button type="button" data-value="snow">雪</button><button type="button" data-value="sand">砂嵐</button></div></div>
+<div class="condition-group"><label>フィールド</label><div class="condition-buttons" data-condition="field"><button type="button" data-value="none">なし</button><button type="button" data-value="electric">エレキ</button><button type="button" data-value="grassy">グラス</button><button type="button" data-value="psychic">サイコ</button><button type="button" data-value="misty">ミスト</button></div></div>
 </section>
 <section class="panel result" aria-live="polite">
 <h2>計算結果</h2><div id="damage" class="damage">---</div><div id="detail" class="muted">ポケモンと技を入力してください。</div>
