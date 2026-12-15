@@ -28,7 +28,7 @@ a{color:inherit}
 <section class="panel">
 <h2>ポケモンを登録・編集</h2>
 <p class="small">1匹につき4行で入力します。複数匹をまとめて登録する場合は、空行で区切ってください。</p>
-<textarea id="source" spellcheck="false" placeholder="カイリュー NN @ いのちのたま マルチスケイル&#10;HA32 S2 pAC&#10;しんそく げきりん じしん りゅうのまい"></textarea>
+<textarea id="source" spellcheck="false" aria-describedby="inputHint" placeholder="カイリュー NN @ いのちのたま マルチスケイル&#10;HA32 S2 pAC&#10;しんそく げきりん じしん りゅうのまい"></textarea>\n<div id="inputHint" role="tooltip" hidden>入力形式\n1行目：ポケモン名 ニックネーム @ 持ち物 特性\n2行目：能力ポイントと性格コード（例：HA32 S2 pAC）\n3行目：技を4つ\n複数匹は空行で区切ります。</div>
 <div class="actions">
 <button class="primary" id="save">登録・更新</button>
 <button id="clear">入力をクリア</button>
@@ -118,6 +118,26 @@ function render(){
 }
 function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(entries));render();$("status").textContent="保存しました。";}
 function load(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");entries=Array.isArray(data)?data:[];}catch{entries=[];}render();}
+const inputArea=$("source"), inputHint=$("inputHint");
+let hintTimer;
+function showInputHint(x,y){
+ inputHint.hidden=false;
+ const gap=14, pad=10;
+ const rect=inputHint.getBoundingClientRect();
+ let left=x+gap, top=y+gap;
+ if(left+rect.width>innerWidth-pad)left=Math.max(pad,x-rect.width-gap);
+ if(top+rect.height>innerHeight-pad)top=Math.max(pad,y-rect.height-gap);
+ inputHint.style.left=left+"px";inputHint.style.top=top+"px";
+}
+inputArea.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")showInputHint(e.clientX,e.clientY);});
+inputArea.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")showInputHint(e.clientX,e.clientY);});
+inputArea.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")inputHint.hidden=true;});
+inputArea.addEventListener("pointerdown",e=>{
+ if(e.pointerType!=="mouse"){
+  clearTimeout(hintTimer);showInputHint(e.clientX,e.clientY);
+  hintTimer=setTimeout(()=>{inputHint.hidden=true;},4000);
+ }
+});
 $("save").addEventListener("click",saveAll);
 $("clear").addEventListener("click",()=>{$("source").value="";$("error").textContent="";$("status").textContent="";});
 $("export").addEventListener("click",async()=>{const text=entries.map(format).join("\n\n");try{await navigator.clipboard.writeText(text);$("status").textContent="登録データをコピーしました。";}catch{$("source").value=text;$("status").textContent="入力欄に全データを表示しました。";}});
