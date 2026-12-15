@@ -30,7 +30,7 @@ a{color:inherit}
 <section class="panel">
 <h2>ポケモンを登録・編集</h2>
 <p class="small">1匹につき4行で入力します。複数匹をまとめて登録する場合は、空行で区切ってください。</p>
-<textarea id="source" spellcheck="false" aria-describedby="inputHint" placeholder="ポケモン名 NN @ 持ち物 特性&#10;HA32 S2 pAC&#10;しんそく げきりん じしん りゅうのまい"></textarea>\n<div id="inputHint" role="tooltip" hidden>入力形式\n1行目：ポケモン名 NN @ 持ち物 特性\n2行目：能力ポイントと性格コード（例：HA32 S2 pAC）\n3行目：技を4つ\n複数匹は空行で区切ります。</div>
+<textarea id="source" spellcheck="false" aria-describedby="inputHint" placeholder="ポケモン名 NN @ 持ち物 特性&#10;HA32 S2 pAC&#10;技1 技2 技3 技4"></textarea>\n<div id="inputHint" role="tooltip" hidden>入力形式\n1行目：ポケモン名 NN @ 持ち物 特性\n2行目：HA32 S2 pAC\n3行目：技1 技2 技3 技4\n複数匹は空行で区切ります。</div>
 <div class="actions">
 <button class="primary" id="save">登録・更新</button>
 <button id="clear">入力をクリア</button>
@@ -130,7 +130,7 @@ function updateInputHint(){
  const caret=inputArea.selectionStart??inputArea.value.length;
  const before=inputArea.value.slice(0,caret);
  const lineIndex=before.split(/\r?\n/).length-1;
- const labels=["ポケモン名 NN @ 持ち物 特性","能力ポイント・性格","技"];
+ const labels=["ポケモン名 NN @ 持ち物 特性","HA32 S2 pAC","技1 技2 技3 技4"];
  inputHint.textContent=labels[lineIndex%4]||"ポケモン名 NN @ 持ち物 特性";
  const style=getComputedStyle(inputArea), rect=inputArea.getBoundingClientRect();
  const copyProps=["font","fontFamily","fontSize","fontWeight","fontStyle","letterSpacing","lineHeight","textAlign","textIndent","textTransform","paddingTop","paddingRight","paddingBottom","paddingLeft","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderTopStyle","borderRightStyle","borderBottomStyle","borderLeftStyle","boxSizing","tabSize"];
