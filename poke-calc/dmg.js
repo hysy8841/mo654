@@ -3,7 +3,7 @@
 const DATA_FILES = { pokemon:"./poke.csv", moves:"./move.csv", abilities:"./abil.csv", items:"./item.csv" };
 const $ = id => document.getElementById(id);
 function on(id,type,handler){const el=$(id);if(!el){console.error("イベント登録対象が見つかりません:",id);return;}el.addEventListener(type,handler);}
-const state = { pokemon:[], moves:[], abilities:[], items:[], natures:{attacker:{A:1,B:1,C:1,D:1,S:1},defender:{A:1,B:1,C:1,D:1,S:1}}, stages:{attacker:{A:0,B:0,C:0,D:0,S:0},defender:{A:0,B:0,C:0,D:0,S:0}}, currentHpMax:null, conditions:{weather:"none",field:"none",wall:"none"}, box:[], megaForm:{attacker:0,defender:0}, abilityMemory:{attacker:"",defender:""}, combatants:{attacker:null,defender:null}, profileCache:{}, lastMove:"" };
+const state = { pokemon:[], moves:[], abilities:[], items:[], natures:{attacker:{A:1,B:1,C:1,D:1,S:1},defender:{A:1,B:1,C:1,D:1,S:1}}, stages:{attacker:{A:0,B:0,C:0,D:0,S:0},defender:{A:0,B:0,C:0,D:0,S:0}}, currentHpMax:null, hpDisplayMode:"hp", conditions:{weather:"none",field:"none",wall:"none"}, box:[], megaForm:{attacker:0,defender:0}, abilityMemory:{attacker:"",defender:""}, combatants:{attacker:null,defender:null}, profileCache:{}, lastMove:"" };
 
 function parseCSV(text) {
   const rows=[]; let row=[], cell="", quoted=false;
@@ -28,6 +28,8 @@ function fillSuggestions(id, rows){const list=$(id+"List");if(!list)return;list.
 function findByName(rows,name){return rows.find(r=>r.name===name)||null;}
 function boxEntry(name){return state.box.find(p=>p.nickname===name)||null;}
 function findPokemon(name){const p=boxEntry(name);return findByName(state.pokemon,p?p.species:name);}
+function selectedMove(){return findByName(state.moves,$("move")?.value.trim()||"");}
+function numberInput(id,min,max){const el=$(id);if(!el)return min;const value=Number(el.value);return Number.isFinite(value)?Math.max(min,Math.min(max,value)):min;}
 function selectedPokemon(side){
  const input=$(side);
  if(!input)return null;
