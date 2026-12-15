@@ -129,7 +129,7 @@ function updateInputHint(){
  if(document.activeElement!==inputArea){inputHint.hidden=true;return;}
  const caret=inputArea.selectionStart??inputArea.value.length;
  const before=inputArea.value.slice(0,caret);
- const lineIndex=before.split(/\\r?\\n/).length-1;
+ const lineIndex=before.split(/\r?\n/).length-1;
  const labels=["ポケモン名・ニックネーム・持ち物・特性","能力ポイント・性格","技"];
  inputHint.textContent=labels[lineIndex%4]||"ポケモン名・ニックネーム・持ち物・特性";
  const style=getComputedStyle(inputArea), rect=inputArea.getBoundingClientRect();
