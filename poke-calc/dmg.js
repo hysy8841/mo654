@@ -170,7 +170,7 @@ function makeCombatantProfile(side){
  const box=boxEntry(key);
  const stats={H:0,A:0,B:0,C:0,D:0,S:0};
  if(box)for(const k of Object.keys(stats))if(Number.isFinite(Number(box.stats?.[k])))stats[k]=Math.max(0,Math.min(32,Number(box.stats[k])));
- return {key,move:$("move").value.trim(),stats,nature:{A:1,B:1,C:1,D:1,S:1},stages:{attack:0,defense:0},item:"",ability:"",abilityOn:true,itemOn:true,currentHp:"",hpDisplayMode:"hp"};
+ return {key,move:$("move").value.trim(),stats,nature:{A:1,B:1,C:1,D:1,S:1},stages:{A:0,B:0,C:0,D:0,S:0},item:"",ability:"",abilityOn:true,itemOn:true,currentHp:"",hpDisplayMode:"hp"};
 }
 function ensureCombatantProfiles(){
  for(const side of ["attacker","defender"]){
@@ -295,8 +295,8 @@ function makePokemon(row,side){
 }
 function createContext(attacker,defender,move){
  return {
-  attacker:{...attacker,stages:{...state.stages.attacker},attackMultiplier:1,defenseMultiplier:1,specialAttackMultiplier:1,specialDefenseMultiplier:1},
-  defender:{...defender,stages:{...state.stages.defender},attackMultiplier:1,defenseMultiplier:1,specialAttackMultiplier:1,specialDefenseMultiplier:1},
+  attacker:{...attacker,stages:{...state.stages.attacker},attackStage:state.stages.attacker.A,defenseStage:state.stages.attacker.B,attackMultiplier:1,defenseMultiplier:1,specialAttackMultiplier:1,specialDefenseMultiplier:1},
+  defender:{...defender,stages:{...state.stages.defender},attackStage:state.stages.defender.A,defenseStage:state.stages.defender.B,attackMultiplier:1,defenseMultiplier:1,specialAttackMultiplier:1,specialDefenseMultiplier:1},
   move:{...move,power:Number(move.power),powerMultiplier:1,damageMultiplier:1},
   damage:{typeMultiplier:1,weatherMultiplier:1,fieldMultiplier:1,abilityMultiplier:1,itemMultiplier:1,otherMultiplier:1},
   weather:state.conditions.weather,field:state.conditions.field,wall:state.conditions.wall,logs:[],effectTarget:null,typeEffectiveness
