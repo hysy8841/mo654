@@ -121,12 +121,13 @@ function updateEffortLabels(){for(const side of ["attacker","defender"])for(cons
 function updateStatDisplays(){
  const move=selectedMove(),as=move?.attackStat||"A",ds=move?.defenseStat||"B";
  for(const side of ["attacker","defender"]){
-  const row=selectedPokemon(side),profile=state.combatants[side];
+  const row=selectedPokemon(side);
   for(const stat of ["H","A","B","C","D","S"]){
    const input=$(side+"Effort"+stat),value=$(side+"Value"+stat);
    if(!input||!value)continue;
    const effort=Number(input.value)||0;
-   value.textContent=row?calcStat(row[stat.toLowerCase()],effort,1,stat==="H")+" ("+effort+")":"--- ("+effort+")";
+   const nature=stat==="H"?1:natureValue(side+":"+stat);
+   value.textContent=row?calcStat(row[stat.toLowerCase()],effort,nature,stat==="H")+" ("+effort+")":"--- ("+effort+")";
   }
  }
  const a=selectedPokemon("attacker"),d=selectedPokemon("defender");
@@ -182,7 +183,14 @@ function makeCombatantProfile(side){
  const box=boxEntry(key);
  const stats={H:0,A:0,B:0,C:0,D:0,S:0};
  if(box)for(const k of Object.keys(stats))if(Number.isFinite(Number(box.stats?.[k])))stats[k]=Math.max(0,Math.min(32,Number(box.stats[k])));
- return {key,move:$("move").value.trim(),stats,nature:{A:1,B:1,C:1,D:1,S:1},stages:{A:0,B:0,C:0,D:0,S:0},item:"",ability:"",abilityOn:true,itemOn:true,currentHp:"",hpDisplayMode:"hp"};
+ const nature={A:1,B:1,C:1,D:1,S:1};
+ const natureCode=String(box?.nature||"");
+ const match=natureCode.match(/^p([HABCDS])([HABCDS])$/);
+ if(match){
+  if(nature[match[1]]!==undefined)nature[match[1]]=1.1;
+  if(nature[match[2]]!==undefined)nature[match[2]]=0.9;
+ }
+ return {key,move:$("move").value.trim(),stats,nature,stages:{A:0,B:0,C:0,D:0,S:0},item:"",ability:"",abilityOn:true,itemOn:true,currentHp:"",hpDisplayMode:"hp"};
 }
 function ensureCombatantProfiles(){
  for(const side of ["attacker","defender"]){
