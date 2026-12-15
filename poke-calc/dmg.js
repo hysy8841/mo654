@@ -210,7 +210,7 @@ function captureCombatantProfile(side,moveName=state.lastMove){
   p.item=$("defenderItem").value.trim();p.ability=$("defenderAbility").value;p.abilityOn=$("defenderAbilityOn").checked;p.itemOn=$("defenderItemOn").checked;
   p.currentHp=$("defenderCurrentHp").value;p.hpDisplayMode=state.hpDisplayMode||"hp";
  }
- const move=findByName(state.moves,moveName);if(move)p.move=moveName;
+ if(side==="attacker"){const move=findByName(state.moves,moveName);if(move)p.move=moveName;}
  state.profileCache[p.key]=JSON.parse(JSON.stringify(p));
 }
 function loadCombatantProfile(side){
@@ -231,10 +231,8 @@ function onMoveChanged(){
  const moveName=$("move").value.trim();
  if(!findByName(state.moves,moveName)){autoCalculate();return;}
  captureCombatantProfile("attacker",state.lastMove);
- captureCombatantProfile("defender",state.lastMove);
  state.lastMove=moveName;
  if(state.combatants.attacker)state.combatants.attacker.move=moveName;
- if(state.combatants.defender)state.combatants.defender.move=moveName;
  loadCombatantProfile("attacker");loadCombatantProfile("defender");autoCalculate();
 }
 function swapPokemonSides(){
@@ -243,8 +241,10 @@ function swapPokemonSides(){
  const profile=state.combatants.attacker;state.combatants.attacker=state.combatants.defender;state.combatants.defender=profile;
  const mega=state.megaForm.attacker;state.megaForm.attacker=state.megaForm.defender;state.megaForm.defender=mega;
  const remembered=state.abilityMemory.attacker;state.abilityMemory.attacker=state.abilityMemory.defender;state.abilityMemory.defender=remembered;
- // 技は入れ替えず、現在選択されている技を維持する。
- state.lastMove=$("move").value.trim();
+ // 入れ替え後に攻撃側となったポケモンが保存していた技を復元する。
+ const nextMove=state.combatants.attacker?.move||$("move").value.trim();
+ $("move").value=nextMove;
+ state.lastMove=nextMove;
  updateAbilities();loadCombatantProfile("attacker");loadCombatantProfile("defender");autoCalculate();
 }
 function handlePokemonChange(id){
