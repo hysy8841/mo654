@@ -121,25 +121,46 @@ function render(){
 function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(entries));render();$("status").textContent="保存しました。";}
 function load(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");entries=Array.isArray(data)?data:[];}catch{entries=[];}render();}
 const inputArea=$("source"), inputHint=$("inputHint");
-let hintTimer;
+const caretMirror=document.createElement("div");
+caretMirror.setAttribute("aria-hidden","true");
+Object.assign(caretMirror.style,{position:"fixed",left:"0",top:"0",visibility:"hidden",pointerEvents:"none",zIndex:"-1",whiteSpace:"pre-wrap",overflowWrap:"break-word",wordBreak:"normal",boxSizing:"border-box"});
+document.body.append(caretMirror);
+function updateInputHint(){
+ if(document.activeElement!==inputArea){inputHint.hidden=true;return;}
+ const style=getComputedStyle(inputArea), rect=inputArea.getBoundingClientRect();
+ const copyProps=["font","fontFamily","fontSize","fontWeight","fontStyle","letterSpacing","lineHeight","textAlign","textIndent","textTransform","paddingTop","paddingRight","paddingBottom","paddingLeft","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderTopStyle","borderRightStyle","borderBottomStyle","borderLeftStyle","boxSizing","tabSize"];
+ caretMirror.style.width=rect.width+"px";
+ for(const prop of copyProps)caretMirror.style[prop]=style[prop];
+ caretMirror.style.whiteSpace=style.whiteSpace==="pre"?"pre": "pre-wrap";
+ caretMirror.style.overflowWrap=style.overflowWrap;
+ caretMirror.style.wordBreak=style.wordBreak;
+ caretMirror.replaceChildren();
+ const pos=inputArea.selectionStart??inputArea.value.length;
+ caretMirror.append(document.createTextNode(inputArea.value.slice(0,pos)));
+ const marker=document.createElement("span");
+ marker.textContent="\u200b";
+ marker.style.display="inline-block";
+ marker.style.width="1px";
+ marker.style.height=style.lineHeight==="normal"?style.fontSize:style.lineHeight;
+ caretMirror.append(marker);
+ caretMirror.append(document.createTextNode(inputArea.value.slice(pos)||"\u200b"));
+ caretMirror.style.left=rect.left+"px";
+ caretMirror.style.top=(rect.top-inputArea.scrollTop)+"px";
+ const m=marker.getBoundingClientRect();
+ showInputHint(m.left,m.top+m.height/2);
+}
 function showInputHint(x,y){
  inputHint.hidden=false;
- const gap=14, pad=10;
- const rect=inputHint.getBoundingClientRect();
- let left=x+gap, top=y+gap;
+ inputHint.style.left="0px";inputHint.style.top="0px";
+ const rect=inputHint.getBoundingClientRect(),gap=12,pad=8;
+ let left=x+gap,top=y+gap;
  if(left+rect.width>innerWidth-pad)left=Math.max(pad,x-rect.width-gap);
  if(top+rect.height>innerHeight-pad)top=Math.max(pad,y-rect.height-gap);
  inputHint.style.left=left+"px";inputHint.style.top=top+"px";
 }
-inputArea.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")showInputHint(e.clientX,e.clientY);});
-inputArea.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")showInputHint(e.clientX,e.clientY);});
-inputArea.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")inputHint.hidden=true;});
-inputArea.addEventListener("pointerdown",e=>{
- if(e.pointerType!=="mouse"){
-  clearTimeout(hintTimer);showInputHint(e.clientX,e.clientY);
-  hintTimer=setTimeout(()=>{inputHint.hidden=true;},4000);
- }
-});
+["focus","click","keyup","input","select","scroll"].forEach(type=>inputArea.addEventListener(type,updateInputHint));
+inputArea.addEventListener("blur",()=>{inputHint.hidden=true;});
+window.addEventListener("resize",updateInputHint);
 $("save").addEventListener("click",saveAll);
 $("clear").addEventListener("click",()=>{$("source").value="";$("error").textContent="";$("status").textContent="";});
 $("export").addEventListener("click",async()=>{const text=entries.map(format).join("\n\n");try{await navigator.clipboard.writeText(text);$("status").textContent="登録データをコピーしました。";}catch{$("source").value=text;$("status").textContent="入力欄に全データを表示しました。";}});
