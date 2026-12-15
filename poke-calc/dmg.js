@@ -28,6 +28,16 @@ function fillSuggestions(id, rows){const list=$(id+"List");if(!list)return;list.
 function findByName(rows,name){return rows.find(r=>r.name===name)||null;}
 function boxEntry(name){return state.box.find(p=>p.nickname===name)||null;}
 function findPokemon(name){const p=boxEntry(name);return findByName(state.pokemon,p?p.species:name);}
+function selectedPokemon(side){
+ const input=$(side);
+ if(!input)return null;
+ const base=findPokemon(input.value.trim());
+ if(!base)return null;
+ const index=Number(state.megaForm[side]||0);
+ if(index<=0)return base;
+ const forms=megaFormsFor(base.name);
+ return forms[index-1]||base;
+}
 function megaBaseName(row){if(!row?.name?.startsWith("メガ"))return null;let name=row.name.slice(2).replace(/[ＸＹＺ]$/,"");if(row.name==="メガフラエッテ")name="フラエッテ（えいえんのはな）";if(row.name==="メガニャオニクス")name="ニャオニクス（オスのすがた）";if(row.name==="メガカエンジシ")name="カエンジシ（オスのすがた）";return name;}
 function isMegaRow(row){const base=megaBaseName(row);return !!base&&(state.pokemon.some(p=>p.name===base)||(row.name==="メガニャオニクス"&&state.pokemon.some(p=>p.name==="ニャオニクス（メスのすがた）")));}
 function megaFormsFor(base){if(base.startsWith("ニャオニクス（"))return state.pokemon.filter(p=>p.name==="メガニャオニクス");return state.pokemon.filter(p=>isMegaRow(p)&&megaBaseName(p)===base);}
