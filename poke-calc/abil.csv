@@ -11,7 +11,7 @@ name,effect,description,implementationStatus
 ぎゃくじょう,,"When this Pokemon has more than 1/2 its maximum HP and takes damage from an attack bringing it to 1/2 or less of its maximum HP, its Special Attack is raised by 1 stage. This effect applies after all hits from a multi-hit move. This effect is prevented if the move had a secondary effect removed by the Sheer Force Ability.",未実装
 はとむね,,Prevents other Pokemon from lowering this Pokemon's Defense stat stage.,未実装
 もうか,"if(ctx.effectTarget===ctx.attacker&&ctx.move.type===""ほのお""&&ctx.attacker.hp<=Math.floor(ctx.attacker.maxHp/3)){ctx.move.powerMultiplier*=1.5;ctx.logs.push(""特性「もうか」：ほのお技の威力1.5倍"");}","When this Pokemon has 1/3 or less of its maximum HP, rounded down, its offensive stat is multiplied by 1.5 while using a Fire-type attack.",部分対応
-ぼうだん,,This Pokemon is immune to bullet moves.,未実装
+ぼうだん,"if(ctx.effectTarget===ctx.defender&&ctx.move.attributes.includes(""bullet"")){ctx.defender.damageImmunityAttributes.push(""bullet"");ctx.logs.push(""特性「ぼうだん」で弾技を無効化"");}",This Pokemon is immune to bullet moves.,対応
 ほおぶくろ,,"If this Pokemon eats a held Berry, it restores 1/3 of its maximum HP, rounded down, in addition to the Berry's effect. This effect can also activate after the effects of Bug Bite, Fling, Pluck, Stuff Cheeks, and Teatime if the eaten Berry had an effect on this Pokemon.",未実装
 ようりょくそ,,"If Sunny Day is active, this Pokemon's Speed is doubled. This effect is prevented if this Pokemon is holding a Utility Umbrella.",未実装
 クリアボディ,,Prevents other Pokemon from lowering this Pokemon's stat stages.,未実装
@@ -67,7 +67,7 @@ name,effect,description,implementationStatus
 せいしんりょく,,This Pokemon cannot be made to flinch. This Pokemon is immune to the effect of the Intimidate Ability.,未実装
 ふみん,,This Pokemon cannot fall asleep. Gaining this Ability while asleep cures it.,未実装
 いかく,,"On switch-in, this Pokemon lowers the Attack of opposing Pokemon by 1 stage. Pokemon with the Inner Focus, Oblivious, Own Tempo, or Scrappy Abilities and Pokemon behind a substitute are immune.",未実装
-てつのこぶし,"if(ctx.effectTarget===ctx.attacker&&[""アームハンマー"",""かみなりパンチ"",""きあいパンチ"",""グロウパンチ"",""コメットパンチ"",""シャドーパンチ"",""スカイアッパー"",""ドレインパンチ"",""ばくれつパンチ"",""ほのおのパンチ"",""マッハパンチ"",""メガトンパンチ"",""れいとうパンチ""].includes(ctx.move.name)){ctx.move.powerMultiplier*=1.2;ctx.logs.push(""特性「てつのこぶし」：パンチ技の威力1.2倍"");}",This Pokemon's punch-based attacks have their power multiplied by 1.2.,部分対応
+てつのこぶし,"if(ctx.effectTarget===ctx.attacker&&ctx.move.attributes.includes(""punch"")){ctx.move.powerMultiplier*=1.2;ctx.logs.push(""特性「てつのこぶし」：パンチ技の威力1.2倍"");}",This Pokemon's punch-based attacks have their power multiplied by 1.2.,対応
 せいぎのこころ,,This Pokemon's Attack is raised by 1 stage after it is damaged by a Dark-type move.,未実装
 するどいめ,,Prevents other Pokemon from lowering this Pokemon's accuracy stat stage. This Pokemon ignores a target's evasiveness stat stage.,未実装
 ぶきよう,,"This Pokemon's held item has no effect. This Pokemon cannot use Fling successfully. Macho Brace, Power Anklet, Power Band, Power Belt, Power Bracer, Power Lens, and Power Weight still have their effects.",未実装
@@ -83,7 +83,7 @@ name,effect,description,implementationStatus
 マジシャン,,"If this Pokemon has no item, it steals the item off a Pokemon it hits with an attack. Does not affect Doom Desire and Future Sight. If multiple targets are hit by an attack the item is stolen from the fastest Pokemon, while considering the effect of Trick Room and prioritizing opposing Pokemon before allies.",未実装
 マグマのよろい,,This Pokemon cannot be frozen. Gaining this Ability while frozen cures it.,未実装
 ふしぎなうろこ,,"If this Pokemon has a non-volatile status condition, its Defense is multiplied by 1.5.",未実装
-メガランチャー,,"This Pokemon's pulse moves have their power multiplied by 1.5. Heal Pulse restores 3/4 of a target's maximum HP, rounded half down.",未実装
+メガランチャー,"if(ctx.effectTarget===ctx.attacker&&ctx.move.attributes.includes(""pulse"")){ctx.move.powerMultiplier*=1.5;ctx.logs.push(""特性「メガランチャー」：波動技の威力1.5倍"");}","This Pokemon's pulse moves have their power multiplied by 1.5. Heal Pulse restores 3/4 of a target's maximum HP, rounded half down.",対応
 メガソーラー,,This Pokemon's moves are used as if the effects of Sunny Day were active.,未実装
 ひとでなし,,This Pokemon's attacks are critical hits if the target is poisoned.,未実装
 ぎたい,,"This Pokemon's types change to match the active Terrain when this Pokemon acquires this Ability, or whenever a Terrain begins. Electric type during Electric Terrain, Grass type during Grassy Terrain, Fairy type during Misty Terrain, and Psychic type during Psychic Terrain. If this Ability is acquired without an active Terrain, or a Terrain ends, this Pokemon's types become the original types for its species.",未実装
@@ -137,7 +137,7 @@ name,effect,description,implementationStatus
 きもったま,,This Pokemon can hit Ghost types with Normal- and Fighting-type moves. This Pokemon is immune to the effect of the Intimidate Ability.,未実装
 バリアフリー,,"On switch-in, the effects of Aurora Veil, Light Screen, and Reflect end for both sides.",未実装
 かげふみ,,"Prevents opposing Pokemon from choosing to switch out, unless they are holding a Shed Shell, are a Ghost type, or also have this Ability.",未実装
-きれあじ,,This Pokemon's slicing moves have their power multiplied by 1.5.,未実装
+きれあじ,"if(ctx.effectTarget===ctx.attacker&&ctx.move.attributes.includes(""slicing"")){ctx.move.powerMultiplier*=1.5;ctx.logs.push(""特性「きれあじ」：切り技の威力1.5倍"");}",This Pokemon's slicing moves have their power multiplied by 1.5.,対応
 だっぴ,,This Pokemon has a 33% chance to have its non-volatile status condition cured at the end of each turn.,未実装
 ちからずく,,"This Pokemon's attacks with secondary effects have their power multiplied by 1.3, but the secondary effects are removed. If a secondary effect was removed, it also removes the user's Life Orb recoil and Shell Bell recovery, and prevents the target's Anger Shell, Berserk, Color Change, Emergency Exit, Pickpocket, Wimp Out, Red Card, Eject Button, Kee Berry, and Maranga Berry from activating.",未実装
 シェルアーマー,,This Pokemon cannot be struck by a critical hit.,未実装
@@ -149,7 +149,7 @@ name,effect,description,implementationStatus
 ゆきふらし,,"On switch-in, this Pokemon summons Snow.",未実装
 サンパワー,"if(ctx.effectTarget===ctx.attacker&&ctx.move.attackStat===""C""&&ctx.weather===""sun""){ctx.attacker.specialAttackMultiplier*=1.5;ctx.logs.push(""特性「サンパワー」：晴時の特攻1.5倍"");}","If Sunny Day is active, this Pokemon's Special Attack is multiplied by 1.5 and it loses 1/8 of its maximum HP, rounded down, at the end of each turn. These effects are prevented if the Pokemon is holding a Utility Umbrella.",部分対応
 ハードロック,"if(ctx.effectTarget===ctx.defender&&ctx.typeEffectiveness(ctx.move.type,ctx.defender)>1){ctx.damage.abilityMultiplier*=.75;ctx.logs.push(""特性「ハードロック」：弱点ダメージ0.75倍"");}",This Pokemon receives 3/4 damage from supereffective attacks.,部分対応
-ぼうおん,,"This Pokemon is immune to sound-based moves, unless it used the move.",未実装
+ぼうおん,"if(ctx.effectTarget===ctx.defender&&ctx.move.attributes.includes(""sound"")){ctx.defender.damageImmunityAttributes.push(""sound"");ctx.logs.push(""特性「ぼうおん」で音技を無効化"");}","This Pokemon is immune to sound-based moves, unless it used the move.",対応
 かそく,,This Pokemon's Speed is raised by 1 stage at the end of each full turn it has been on the field.,未実装
 とびだすハバネロ,,"If this Pokemon is hit by an attack, the attacker becomes burned.",未実装
 あとだし,,This Pokemon moves last among Pokemon using the same or greater priority moves.,未実装
@@ -160,7 +160,7 @@ name,effect,description,implementationStatus
 ふくつのこころ,,"If this Pokemon flinches, its Speed is raised by 1 stage.",未実装
 あくしゅう,,This Pokemon's attacks without a chance to make the target flinch gain a 10% chance to make the target flinch.,未実装
 ねんちゃく,,"This Pokemon cannot lose its held item due to another Pokemon's Ability or attack, unless the attack knocks out this Pokemon. A Sticky Barb will be transferred to other Pokemon regardless of this Ability.",未実装
-がんじょうあご,,This Pokemon's bite-based attacks have their power multiplied by 1.5.,未実装
+がんじょうあご,"if(ctx.effectTarget===ctx.attacker&&ctx.move.attributes.includes(""bite"")){ctx.move.powerMultiplier*=1.5;ctx.logs.push(""特性「がんじょうあご」：噛み技の威力1.5倍"");}",This Pokemon's bite-based attacks have their power multiplied by 1.5.,対応
 がんじょう,,"If this Pokemon is at full HP, it survives one hit with at least 1 HP. OHKO moves fail when used against this Pokemon.",未実装
 きょううん,,This Pokemon's critical hit ratio is raised by 1 stage.,未実装
 かんろなミツ,,"On switch-in, this Pokemon lowers the evasiveness of opponents 1 stage. Once per battle.",未実装
