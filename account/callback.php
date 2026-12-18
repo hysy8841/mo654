@@ -15,8 +15,8 @@ if(!is_file($configPath))fail('サーバー設定が見つかりません。',50
 $config=require $configPath;
 if(isset($_GET['error']))fail('Googleログインがキャンセルされたか、拒否されました。');
 $state=(string)($_GET['state']??'');
-$expected=(string)($_SESSION['account_oauth_state']??'');
-unset($_SESSION['account_oauth_state']);
+$expected=(string)($_COOKIE['mo654_oauth_state']??'');
+setcookie('mo654_oauth_state','',['expires'=>time()-3600,'path'=>'/','secure'=>true,'httponly'=>true,'samesite'=>'Lax']);
 if($state===''||$expected===''||!hash_equals($expected,$state))fail('認証状態を確認できませんでした。最初からログインしてください。');
 $code=(string)($_GET['code']??'');
 if($code==='')fail('Googleから認証コードを受け取れませんでした。');
