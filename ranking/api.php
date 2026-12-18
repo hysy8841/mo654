@@ -81,7 +81,7 @@ try {
             }
             return $data['profiles'][$key];
         });
-        response(['ok' => true, 'logged_in' => true, 'user_id' => $userId, 'display_name' => $profile['display_name']]);
+        response(['ok' => true, 'logged_in' => true, 'display_name' => $profile['display_name']]);
     }
 
     if ($action === 'set_name' && $method === 'POST') {
@@ -205,7 +205,7 @@ try {
                 'period' => $period,
                 'game_id' => $gameId,
                 'total_players' => count($rows),
-                'entries' => array_slice($rows, 0, $limit),
+                'entries' => array_map(function ($row) { unset($row['user_id']); return $row; }, array_slice($rows, 0, $limit)),
                 'my_best' => $myBest,
                 'my_rank' => $myRank
             ];
