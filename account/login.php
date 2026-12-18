@@ -13,7 +13,7 @@ $returnTo=(string)($_GET['return_to']??'/account/');
 if(!str_starts_with($returnTo,'/')||str_starts_with($returnTo,'//')||str_contains($returnTo,"\\")||preg_match('/[\r\n]/',$returnTo))$returnTo='/account/';
 $_SESSION['account_return_to']=$returnTo;
 $state=bin2hex(random_bytes(32));
-$_SESSION['account_oauth_state']=$state;
+setcookie('mo654_oauth_state',$state,['expires'=>time()+300,'path'=>'/','secure'=>true,'httponly'=>true,'samesite'=>'Lax']);
 $redirectUri=(string)($config['google_account_redirect_uri']??'https://app.mo654.com/account/callback.php');
 $params=['client_id'=>$clientId,'redirect_uri'=>$redirectUri,'response_type'=>'code','scope'=>'openid email profile','state'=>$state,'prompt'=>'select_account'];
 header('Location: https://accounts.google.com/o/oauth2/v2/auth?'.http_build_query($params));
