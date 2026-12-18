@@ -1,7 +1,7 @@
 "use strict";
 
 const DATA_FILES = { pokemon:"./poke.csv", moves:"./move.csv", abilities:"./abil.csv", items:"./item.csv" };
-const MOVE_ATTRIBUTE_LABELS = {contact:"接触",slicing:"切り",dance:"踊り",punch:"パンチ",sound:"音",bullet:"弾",pulse:"波動",healing:"回復",mental:"メンタル",wind:"風",powder:"粉",bite:"噛み",explosive:"爆発"};
+const MOVE_ATTRIBUTE_LABELS = {contact:"接触",slicing:"切り",dance:"踊り",punch:"パンチ",sound:"音",bullet:"弾",pulse:"波動",heal:"回復",mental:"メンタル",wind:"風",powder:"粉",bite:"噛み",bomb:"爆発"};
 const $ = id => document.getElementById(id);
 function on(id,type,handler){const el=$(id);if(!el){console.error("イベント登録対象が見つかりません:",id);return;}el.addEventListener(type,handler);}
 const state = { pokemon:[], moves:[], abilities:[], items:[], natures:{attacker:{A:1,B:1,C:1,D:1,S:1},defender:{A:1,B:1,C:1,D:1,S:1}}, stages:{attacker:{A:0,B:0,C:0,D:0,S:0},defender:{A:0,B:0,C:0,D:0,S:0}}, currentHpMax:null, hpDisplayMode:"hp", conditions:{weather:"none",field:"none",wall:"none"}, box:[], megaForm:{attacker:0,defender:0}, abilityMemory:{attacker:"",defender:""}, combatants:{attacker:null,defender:null}, profileCache:{}, lastMove:"" };
@@ -312,7 +312,7 @@ function makePokemon(row,side){
  if(side==="attacker"&&(atkStat==="A"||atkStat==="C"))stats[atkStat]=Math.floor((Number(row[atkStat.toLowerCase()])+20+numberInput(side+"Effort"+atkStat,0,32))*natureValue(side+":"+atkStat));
  if(side==="defender"&&(defStat==="B"||defStat==="D"))stats[defStat]=Math.floor((Number(row[defStat.toLowerCase()])+20+numberInput(side+"Effort"+defStat,0,32))*natureValue(side+":"+defStat));
  const hp= getCurrentHp(stats.H,side);
- return {pokemon:row.name,type1:row.type1,type2:row.type2||"",ability:side==="defender"?$("defenderAbility").value:"",hp,maxHp:stats.H,hpRate:stats.H?hp/stats.H:0,attack:stats.A,specialAttack:stats.C,defense:stats.B,specialDefense:stats.D,speed:stats.S,damageImmunity:[],_statValues:stats};
+ return {pokemon:row.name,type1:row.type1,type2:row.type2||"",ability:side==="defender"?$("defenderAbility").value:"",hp,maxHp:stats.H,hpRate:stats.H?hp/stats.H:0,attack:stats.A,specialAttack:stats.C,defense:stats.B,specialDefense:stats.D,speed:stats.S,damageImmunity:[],damageImmunityAttributes:[],_statValues:stats};
 }
 function createContext(attacker,defender,move){
  const attackerStages={...state.stages.attacker},defenderStages={...state.stages.defender};
@@ -405,7 +405,7 @@ function calculateDamage(ctx){
  const move=ctx.move,atk=ctx.attacker,def=ctx.defender;
  if(move.category==="status"||move.power<=0&&move.fixedDamage===undefined)return {min:0,max:0,effectiveness:1};
  const fixedEffectiveness=typeEffectiveness(move.type,def);
- if(def.damageImmunity.includes(move.type)||fixedEffectiveness===0)return {min:0,max:0,effectiveness:0};
+ if((def.damageImmunityAttributes||[]).some(attribute=>move.attributes.includes(attribute))||def.damageImmunity.includes(move.type)||fixedEffectiveness===0)return {min:0,max:0,effectiveness:0};
  if(move.fixedDamage!==undefined){const n=Math.max(0,Math.floor(move.fixedDamage));return {min:n,max:n,effectiveness:fixedEffectiveness};}
  const attackKey=move.useDefenseAsAttack?"B":move.useTargetAttack?"A":move.attackStat||"A",defenseKey=move.defenseStat||"B";
  const attackSource=move.useTargetAttack?def:atk;
