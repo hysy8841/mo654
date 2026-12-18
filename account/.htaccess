@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "\\.(md|example\\.php)$">
+ Require all denied
+</FilesMatch>

@@ -4,7 +4,7 @@
 return [
     'google_client_id' => 'YOUR_CLIENT_ID.apps.googleusercontent.com',
     'google_client_secret' => 'YOUR_CLIENT_SECRET',
-    'google_redirect_uri' => 'https://app.mo654.com/task/auth/google/callback.php',
+    'google_redirect_uri' => 'https://app.mo654.com/task/auth/google/callback.php',\n    'google_account_redirect_uri' => 'https://app.mo654.com/account/callback.php',
     // Brevo SMTP。実際の値はサーバー上のconfig.phpだけに設定してください。
     'brevo_smtp_host' => 'smtp-relay.brevo.com',
     'brevo_smtp_port' => 587,

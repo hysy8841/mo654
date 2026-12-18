@@ -16,10 +16,10 @@ Googleアカウントでログインし、予定・提出物をスペース単�
 1. PHP 8.1以上、cURL拡張が利用できるHTTPS対応サーバーへファイルをアップロードします。
 2. config.example.phpをconfig.phpにコピーし、Google OAuthクライアントIDを設定します。
 3. Google Cloud Consoleで「ウェブアプリ」用OAuth 2.0 クライアントを作成します。
-4. 承認済みのリダイレクトURIに `https://app.mo654.com/task/auth/google/callback.php` を登録します。JavaScript生成元の登録は不要です。
-5. config.example.phpをconfig.phpにコピーし、クライアントID・クライアントシークレット・リダイレクトURIを設定します。
-6. dataフォルダーにPHPから書き込みできるようにします（通常はフォルダー権限755、環境によりサーバー設定が必要です）。
-7. HTTPSで開き、Googleログインを確認します。
+4. 承認済みのリダイレクトURIに `https://app.mo654.com/account/callback.php` を登録します。JavaScript生成元の登録は不要です。\n5. 共通ログインの設定として、`config.php` に `google_account_redirect_uri` => `https://app.mo654.com/account/callback.php` を追加します。\n6. `app.mo654.com/account/` が共通アカウントページです。Taskのログインもここへ移動します。
+7. config.example.phpをconfig.phpにコピーし、クライアントID・クライアントシークレット・リダイレクトURIを設定します。
+8. dataフォルダーにPHPから書き込みできるようにします（通常はフォルダー権限755、環境によりサーバー設定が必要です）。
+9. HTTPSで `https://app.mo654.com/account/` を開き、Googleログインを確認します。
 
 ## データ保存
 - 全データは data/store.json に保存されます。

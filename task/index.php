@@ -7,10 +7,8 @@ if (!file_exists(__DIR__.'/config.php')) exit('config.php を設定してくだ�
 $c=require __DIR__.'/config.php';
 date_default_timezone_set('Asia/Tokyo');
 if (($_GET['action'] ?? '') === 'google_login') {
-    $state=bin2hex(random_bytes(32));
-    setcookie('oauth_state',$state,['expires'=>time()+600,'path'=>'/task/auth/google/','secure'=>true,'httponly'=>true,'samesite'=>'Lax']);
-    $params=['client_id'=>$c['google_client_id'],'redirect_uri'=>$c['google_redirect_uri'],'response_type'=>'code','scope'=>'openid email profile','state'=>$state,'prompt'=>'select_account'];
-    header('Location: https://accounts.google.com/o/oauth2/v2/auth?'.http_build_query($params)); exit;
+    header('Location: /account/login.php?return_to=' . rawurlencode('/task/'));
+    exit;
 }
 require __DIR__.'/lib.php';
 require_once __DIR__.'/mailer.php';
@@ -34,7 +32,7 @@ function dateOnly(string $v):string{if($v==='')return ''; $t=strtotime($v);if(!$
 if(!isset($_SESSION['csrf']))$_SESSION['csrf']=bin2hex(random_bytes(32));
 if($_SERVER['REQUEST_METHOD']==='POST'){
  try{csrf();$a=$_POST['action']??'';
- if($a==='logout'){$_SESSION=[];session_destroy();go();}
+ if($a==='logout'){$_SESSION=[];session_destroy();header('Location: /account/');exit;}
  if(!$me)throw new RuntimeException('ログインしてください。');$uid=(int)$me['id'];
  if($a==='test_mail'){
   $email=(string)($me['email']??'');
@@ -128,7 +126,7 @@ $pastItems=[];$pastTasks=[];
 $items=array_values(array_filter($items,function($item)use($today,&$pastItems){$date=substr((string)($item['end_at']??$item['event_at']),0,10);if($date!==''&&$date<$today){$pastItems[]=$item;return false;}return true;}));
 $tasks=array_values(array_filter($tasks,function($task)use($today,&$pastTasks){$date=substr((string)($task['deadline']??''),0,10);if($date!==''&&$date<$today){if(($task['status']??'')!=='提出済み')$pastTasks[]=$task;return false;}return true;}));
 ?><!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#355aa5"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-512.png"><link rel="icon" type="image/png" href="icon-512.png"><link rel="apple-touch-icon" href="icon-512.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Task"><title>Task</title><link rel="stylesheet" href="style.css"></head><body>
-<header><a href="./" class="logo">Task</a><button type="button" id="installPwaButton" class="install-pwa">ホーム画面に追加</button><?php if($me):?><span><?=h($me['username'])?></span><a class="link account-link" href="account.php">アカウント</a><?php endif;?></header>
+<header><a href="./" class="logo">Task</a><button type="button" id="installPwaButton" class="install-pwa">ホーム画面に追加</button><?php if($me):?><span><?=h($me['username'])?></span><a class="link account-link" href="/account/">アカウント</a><?php endif;?></header>
 <main><?php if($error):?><p class="alert error"><?=h($error)?></p><?php endif;?><?php if($ok):?><p class="alert"><?=h($ok)?></p><?php endif;?>
 <?php if(!$me):?><section class="login"><p class="tag">SCHEDULE & TASK MANAGER</p><h1>予定と課題と予定を、<br>ひとつの場所に。</h1><p>スペースごとに整理して、Googleアカウントで共有できます。</p><a class="google-login" href="?action=google_login">Googleアカウントでログイン</a><small>初回ログイン時に個人スペースを作成します。</small></section>
 <?php else:?>
