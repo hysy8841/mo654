@@ -1,4 +1,5 @@
 <?php
+// Restored deployment marker: ensure the task library is uploaded.
 declare(strict_types=1);
 
 /**
