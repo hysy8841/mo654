@@ -1,0 +1,203 @@
+:root{font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color:#242b3a;background:#f6f7fb}*{box-sizing:border-box}body{margin:0}header{height:58px;background:white;border-bottom:1px solid #e5e8ef;display:flex;align-items:center;gap:18px;padding:0 max(20px,calc((100% - 1160px)/2))}header span{margin-left:auto;color:#667085;font-size:13px}header form{margin-left:auto}.logo{font-size:22px;font-weight:800;color:#29477e;text-decoration:none}main{max-width:1160px;margin:30px auto;padding:0 20px}h1{font-size:27px}.login{max-width:450px;margin:10vh auto;background:white;padding:40px;border:1px solid #e6e9ef;border-radius:16px}.login h1{font-size:32px;line-height:1.45}.login p{color:#687286;line-height:1.8}.login small{display:block;color:#9299a8;margin-top:20px}.tag{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#8390a7}.layout{display:grid;grid-template-columns:225px 1fr;gap:20px}aside,.box{background:white;border:1px solid #e5e8ef;border-radius:12px;padding:16px}aside{height:max-content}.space{display:block;padding:10px;border-radius:8px;color:#30394d;text-decoration:none;font-size:14px}.space small{display:block;color:#8992a4;font-size:10px}.space.active{background:#edf2ff;color:#294b91;font-weight:700}.stack{display:flex;flex-direction:column;gap:10px;margin-top:15px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.heading{display:flex;align-items:center;justify-content:space-between}.heading h3{margin:0;font-size:17px}.box{margin-bottom:16px}.box article{padding:13px 0;border-top:1px solid #edf0f4;font-size:14px}.box article:first-of-type{margin-top:12px}.box article small{display:block;color:#788297;font-size:11px;margin-top:5px}.box article p{font-size:12px;color:#687286;white-space:pre-wrap;overflow-wrap:anywhere}.actions,.row,.member{display:flex;align-items:center;gap:10px}.actions form,.member form{margin:0}.member{justify-content:space-between;padding:9px 0;border-top:1px solid #eee;font-size:12px}.row{margin:12px 0;flex-wrap:wrap}.row input{flex:1;min-width:180px}.empty{color:#9299a8;font-size:13px;padding:15px 0}.link{border:0;background:none;color:#45619a;cursor:pointer;font:inherit;font-size:12px;padding:4px}.danger{color:#c34c56}button:not(.link){border:0;border-radius:7px;background:#355aa5;color:white;padding:9px 13px;font-weight:650;cursor:pointer}button.secondary{background:#e9edf4;color:#4b5870}input,textarea,select{width:100%;min-width:0;border:1px solid #dce1e9;border-radius:7px;padding:10px;font:inherit;color:#273044;background:white}label{font-size:12px;color:#596477;display:flex;flex-direction:column;gap:5px}.alert{padding:10px 13px;background:#e7f5eb;color:#286c43;border-radius:8px;font-size:13px}.alert.error{background:#fff0f0;color:#a33e46}.overlay{position:fixed;inset:0;background:#18233a88;display:grid;place-items:center;padding:15px}.overlay[hidden],[hidden]{display:none!important}.dialog{width:min(100%,460px);max-height:90vh;overflow:auto;background:white;border-radius:14px;padding:22px}.dialog h2{font-size:19px}.right{display:flex;justify-content:flex-end;gap:8px}.box summary{cursor:pointer;font-weight:700}@media(max-width:800px){main{margin:20px auto}.layout,.cols{grid-template-columns:1fr}.login{padding:28px 22px}.layout aside{order:0}}
+.google-login{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:1px solid #cfd5df;border-radius:7px;background:#fff;color:#303846;text-decoration:none;font-weight:650;font-size:14px}.google-login:hover{background:#f7f8fa}
+
+/* Home overview and space tabs */
+.overview{background:#fff;border:1px solid #e5e8ef;border-radius:12px;padding:16px;margin-bottom:28px}
+.filter{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid #edf0f4}
+.filter strong{font-size:13px}.check{display:flex;flex-direction:row;align-items:center;gap:5px;font-size:12px}.check input{width:auto}
+.overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-top:15px}
+.overview-grid .box{margin:0;padding:14px}.overview-grid h3{font-size:14px;margin:0 0 10px}.overview-grid article{padding:9px 0;border-top:1px solid #edf0f4;font-size:13px}.overview-grid article small{display:block;color:#788297;font-size:11px;margin-top:4px}
+.section-title{margin-top:28px;font-size:20px}
+.space-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid #dfe4ec;margin-bottom:16px}
+.space-tabs>a{padding:10px 15px;text-decoration:none;color:#5b6679;border-bottom:3px solid transparent;font-size:14px}
+.space-tabs>a.active{color:#294b91;border-color:#355aa5;font-weight:700}
+.new-space{display:flex;gap:6px;margin-left:auto;padding:5px 0}.new-space input{width:170px;padding:7px}.new-space button{padding:7px 10px}
+.share-box{margin-bottom:16px}.share-box summary{padding:2px 0}
+@media(max-width:800px){.overview-grid{grid-template-columns:1fr}.new-space{width:100%;margin:0}.new-space input{flex:1}}
+
+/* Home layout */
+.recent-section{background:#fff;border:1px solid #e5e8ef;border-radius:12px;padding:16px;margin:18px 0 28px}
+.recent-heading{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.recent-heading h2{font-size:19px;margin:0}
+.recent-filter{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.recent-filter button{padding:6px 10px}
+.recent-note{font-size:12px;color:#788297;margin:10px 0 12px}
+.recent-list article{padding:11px 0;border-top:1px solid #edf0f4;font-size:14px}
+.recent-list article small{display:block;color:#788297;font-size:11px;margin-top:4px}
+.recent-list article.urgent,.recent-list article.urgent small{color:#c62835}
+.space-tabs{align-items:center;gap:12px}.space-tabs strong{font-size:14px;margin-right:4px}
+.space-tabs>button{margin:5px 0;padding:6px 11px}
+.cols .heading button{min-width:34px;padding:6px 10px}
+.load-more{display:block;margin:12px auto 0;background:#edf1f7!important;color:#34425a!important}
+.paged-item[hidden]{display:none!important}
+@media(max-width:600px){.recent-heading{align-items:flex-start;flex-direction:column;gap:8px}.recent-filter{gap:9px}}
+
+.quick-status{margin-top:8px;max-width:180px}
+.quick-status select{padding:5px 8px;font-size:12px}
+.dialog-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.recent-list article.urgent .quick-status select{border-color:#c62835}
+
+.settings-box{margin-bottom:16px}.settings-box summary{padding:2px 0}.settings-group{padding-top:14px;margin-top:14px;border-top:1px solid #edf0f4}.settings-group h3{font-size:14px;margin:0 0 8px}.settings-group .row{margin:8px 0}.settings-group .row input[name="name"]{max-width:420px}.delete-space p{font-size:12px;color:#788297;margin:0 0 10px}.danger-button{background:#b9434d!important}
+
+.notification-settings{margin-bottom:16px}
+.settings-help{font-size:12px;color:#788297;margin:10px 0}
+.notification-form{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.notify-option{display:flex;flex-direction:row;align-items:center;gap:9px;color:#39445a;font-size:13px}
+.notify-option input{width:auto}
+.notification-form .right{margin-top:3px}
+
+.notification-table{width:100%;border-collapse:collapse;margin:12px 0}
+.notification-table th,.notification-table td{padding:10px 8px;border-bottom:1px solid var(--border,#ddd);text-align:center}
+.notification-table th:first-child{text-align:left}
+.notification-table td input{width:20px;height:20px;vertical-align:middle}
+.notification-table thead th{font-size:.9em;white-space:nowrap}
+@media(max-width:420px){.notification-table th,.notification-table td{padding:8px 5px;font-size:.9em}}
+
+.account-link{margin-left:auto;text-decoration:none}.previous-tasks{margin-top:18px}.previous-tasks h3{margin:0 0 12px;font-size:16px}.previous-tasks h4{font-size:13px;margin:8px 0}.previous-tasks article{padding:10px 0;border-top:1px solid #edf0f4}.previous-tasks article small{display:block;color:#788297;font-size:11px;margin-top:4px}
+
+/* Recent list pictogram icons and actions */
+.recent-title-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}.recent-title-actions h2{margin:0 8px 0 0}.recent-add{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:34px;padding:6px 10px!important;font-size:inherit}.recent-add-icon{display:inline-block;width:16px;height:16px;flex:0 0 16px;background-color:currentColor;mask-repeat:no-repeat;mask-position:center;mask-size:contain;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center;-webkit-mask-size:contain}.recent-list article.recent-item{display:flex;align-items:flex-start;gap:10px}.recent-icon{display:block;flex:0 0 22px;width:22px;height:22px;margin-top:1px;background-color:currentColor;mask-repeat:no-repeat;mask-position:center;mask-size:contain;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center;-webkit-mask-size:contain}.schedule-icon{mask-image:url('icons/schedule.svg');-webkit-mask-image:url('icons/schedule.svg')}.task-icon{mask-image:url('icons/task.svg');-webkit-mask-image:url('icons/task.svg')}.recent-content{min-width:0;flex:1}.recent-content>b{display:block}.recent-content>small{display:block;margin-top:4px}.recent-item.black{color:#20242b}.recent-item.orange{color:#e87918}.recent-item.red,.recent-item.urgent{color:#c62835}.recent-item.purple{color:#8446b8}.recent-item.green{color:#27834a}.recent-item .quick-status{color:#273044}.recent-item .quick-status select{color:inherit}
+@media(max-width:600px){.recent-title-actions{flex-wrap:nowrap}.recent-heading{align-items:flex-start;flex-direction:column;gap:10px}}
+
+/* Icons in schedule and task section headings */
+.cols .heading h3{display:inline-flex;align-items:center;gap:7px}
+.section-heading-icon{display:inline-block;width:18px;height:18px;flex:0 0 18px;background-color:currentColor;mask-repeat:no-repeat;mask-position:center;mask-size:contain;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center;-webkit-mask-size:contain}
+
+/* Recent items: separate colored marker for each row */
+.recent-list article.recent-item{
+  position:relative;
+  margin:0 0 9px;
+  padding:10px 12px;
+  border-top:0;
+  border-left:4px solid currentColor;
+}
+.recent-list article.recent-item:last-child{margin-bottom:0}
+
+
+/* PWA install action */
+.install-pwa{margin-left:auto;white-space:nowrap;padding:7px 10px!important;font-size:12px}
+.install-pwa[hidden]{display:none!important}
+@media(display-mode:standalone){.install-pwa{display:none!important}}
+
+/* Notes and read-first item dialogs */
+.item-title{display:block;padding:0!important;margin:0;border:0;background:transparent!important;color:#294b91!important;text-align:left;font:inherit;font-weight:700;cursor:pointer}
+.item-title:hover,.note-open:hover{text-decoration:underline}
+.notes-section{margin:18px 0 20px}
+.notes-section .heading{margin-bottom:8px}
+.note-card{padding:10px 0;border-top:1px solid #edf0f4}
+.note-open{display:block;width:100%;padding:0!important;background:transparent!important;color:inherit!important;text-align:left;font:inherit;font-weight:400}
+.note-render,.read-content{display:block;overflow-wrap:anywhere;line-height:1.7}
+.note-render h1,.read-content h1{font-size:1.45em;margin:8px 0}
+.note-render h2,.read-content h2{font-size:1.3em;margin:8px 0}
+.note-render h3,.read-content h3{font-size:1.15em;margin:7px 0}
+.note-render h4,.read-content h4{font-size:1.05em;margin:7px 0}
+.note-render p,.read-content p{margin:5px 0}
+.note-render ul,.note-render ol,.read-content ul,.read-content ol{padding-left:1.6em;margin:5px 0}
+.note-render a,.read-content a{color:#315da8;text-decoration:underline}
+.read-content{min-height:30px;padding:8px 2px;color:#273044}
+.read-content .read-meta{white-space:pre-wrap;color:#687286;font-size:13px}
+#content{min-height:220px;resize:vertical;font-family:ui-monospace,monospace;font-size:13px;line-height:1.6}
+
+.notes-overview-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.notes-overview-heading .recent-filter{margin-left:auto}.dialog-actions .right{justify-content:flex-start;margin-right:auto}
+
+/* Notes use the same row layout as Recent */
+.note-icon{mask-image:url('icons/note.svg');-webkit-mask-image:url('icons/note.svg')}
+.notes-list article.note-card.recent-note-item{display:flex;align-items:flex-start;gap:10px;margin:0 0 9px;padding:10px 12px;border-top:0;border-left:4px solid currentColor;color:#20242b}
+.notes-list article.note-card.recent-note-item:last-child{margin-bottom:0}
+.notes-list .recent-content{min-width:0;flex:1}
+.notes-list .note-open{display:block;width:100%;padding:0!important;background:transparent!important;color:inherit!important;text-align:left;font:inherit;font-weight:400}
+.notes-list .recent-content>small{display:block;margin-top:4px;color:#788297;font-size:11px}
+
+
+/* Note heading and add-button pictograms */
+.notes-overview-heading .heading button,.notes-section>.heading button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:34px;padding:6px 10px;font-size:inherit}
+
+
+/* Align the Recent heading row with the Notes heading row */
+.notes-overview-heading .heading,
+.notes-section > .heading{
+  justify-content:flex-start;
+  gap:8px;
+}
+.recent-heading{
+  justify-content:space-between;
+  gap:14px;
+}
+.recent-heading .recent-filter{
+  margin-left:auto;
+}
+@media(max-width:600px){
+  .recent-heading{
+    align-items:center;
+    flex-direction:row;
+    gap:14px;
+  }
+}
+
+/* Vertically align the Notes heading icon with its text */
+.section-heading-icon.note-icon{transform:translateY(-2px)}
+
+/* Match the Notes heading icon alignment to Schedule and Task */
+.notes-section > .heading h3{display:inline-flex;align-items:center;gap:7px}
+.notes-section > .heading .section-heading-icon{transform:none}
+
+/* Match space Notes list layout to Schedule and Task cards */
+.notes-section .notes-list .note-card{
+  padding:13px 0;
+  border-top:1px solid #edf0f4;
+  font-size:14px;
+}
+.notes-section .notes-list .note-card:first-child{margin-top:12px}
+.notes-section .notes-list .note-open{
+  width:100%;
+  min-height:0;
+  line-height:1.6;
+}
+
+
+/* Shared row styles: space lists */
+.space-list-item{
+  padding:13px 0;
+  border-top:1px solid #edf0f4;
+  font-size:14px;
+}
+.space-list-item:first-of-type{margin-top:12px}
+
+/* Shared row styles: Recent and overview Notes */
+.overview-row{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  margin:0 0 9px;
+  padding:10px 12px;
+  border-top:0;
+  border-left:4px solid currentColor;
+}
+.overview-row:last-child{margin-bottom:0}
+.overview-row .recent-content{min-width:0;flex:1}
+.overview-row .recent-content>small{display:block;margin-top:4px;color:#788297;font-size:11px}
+.overview-row .note-open{display:block;width:100%;padding:0!important;background:transparent!important;color:inherit!important;text-align:left;font:inherit;font-weight:400}
+
+/* Space Notes add button: text-only plus, aligned to the right */
+.space-notes-section>.heading{justify-content:space-between}
+.space-notes-section>.heading>button{margin-left:auto}
+
+/* Space note first line follows the Schedule/Task title row style */
+.notes-section .note-render > :first-child{
+  margin-top:0;
+  color:#294b91;
+  font-weight:700;
+}
+.notes-section .note-render > :first-child:last-child{margin-bottom:0}
+
+/* Markdown descriptions */
+.description-render{margin-top:5px;font-size:13px;color:#687286;overflow-wrap:anywhere;line-height:1.65}
+.description-render p{margin:4px 0}
+.description-render h1{font-size:1.35em;margin:7px 0}
+.description-render h2{font-size:1.2em;margin:7px 0}
+.description-render h3{font-size:1.1em;margin:6px 0}
+.description-render h4{font-size:1em;margin:6px 0}
+.description-render ul,.description-render ol{padding-left:1.5em;margin:4px 0}
+.description-render a{color:#315da8;text-decoration:underline}
+.markdown-help{font-size:11px;color:#788297}
+.space-tabs a.reordering{opacity:.55;outline:2px dashed #355aa5;outline-offset:2px}
+.space-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin;touch-action:pan-y}
+.space-tabs>a{flex:0 0 auto;user-select:none;-webkit-user-select:none;touch-action:pan-y}
