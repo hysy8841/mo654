@@ -1,6 +1,7 @@
 "use strict";
 
 const DATA_FILES = { pokemon:"./poke.csv", moves:"./move.csv", abilities:"./abil.csv", items:"./item.csv" };
+const MOVE_ATTRIBUTE_LABELS = {contact:"接触",slicing:"切り",dance:"踊り",punch:"パンチ",sound:"音",bullet:"弾",pulse:"波動",healing:"回復",mental:"メンタル",wind:"風",powder:"粉",bite:"噛み",explosive:"爆発"};
 const $ = id => document.getElementById(id);
 function on(id,type,handler){const el=$(id);if(!el){console.error("イベント登録対象が見つかりません:",id);return;}el.addEventListener(type,handler);}
 const state = { pokemon:[], moves:[], abilities:[], items:[], natures:{attacker:{A:1,B:1,C:1,D:1,S:1},defender:{A:1,B:1,C:1,D:1,S:1}}, stages:{attacker:{A:0,B:0,C:0,D:0,S:0},defender:{A:0,B:0,C:0,D:0,S:0}}, currentHpMax:null, hpDisplayMode:"hp", conditions:{weather:"none",field:"none",wall:"none"}, box:[], megaForm:{attacker:0,defender:0}, abilityMemory:{attacker:"",defender:""}, combatants:{attacker:null,defender:null}, profileCache:{}, lastMove:"" };
