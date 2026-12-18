@@ -318,7 +318,7 @@ function createContext(attacker,defender,move){
  return {
   attacker:{...attacker,stages:attackerStages,attackStage:attackerStages.A,defenseStage:attackerStages.B,attackMultiplier:1,defenseMultiplier:1,specialAttackMultiplier:1,specialDefenseMultiplier:1},
   defender:{...defender,stages:defenderStages,attackStage:defenderStages.A,defenseStage:defenderStages.B,attackMultiplier:1,defenseMultiplier:1,specialAttackMultiplier:1,specialDefenseMultiplier:1},
-  move:{...move,power:Number(move.power),powerMultiplier:1,damageMultiplier:1},
+  move:{...move,power:Number(move.power),attributes:String(move.attributes||"").split(";").map(x=>x.trim()).filter(Boolean),priority:Number(move.priority)||0,powerMultiplier:1,damageMultiplier:1},
   damage:{typeMultiplier:1,weatherMultiplier:1,fieldMultiplier:1,abilityMultiplier:1,itemMultiplier:1,otherMultiplier:1},
   weather:state.conditions.weather,field:state.conditions.field,wall:state.conditions.wall,logs:[],effectTarget:null,typeEffectiveness
  };
