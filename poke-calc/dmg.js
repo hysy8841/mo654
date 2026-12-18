@@ -21,9 +21,13 @@ function parseCSV(text) {
   return rows.filter(r=>r.some(v=>v.trim()!=="")).map(r=>Object.fromEntries(headers.map((h,i)=>[h.trim(),(r[i]??"").trim()])));
 }
 async function loadCSV(path){
-  const res=await fetch(path);
+  const url=path+(path.includes("?")?"&":"?")+"v=20261218-pokemon-datafix";
+  const res=await fetch(url,{cache:"no-store"});
   if(!res.ok) throw new Error("CSV読み込み失敗: "+path+" ("+res.status+")");
-  return parseCSV(await res.text());
+  const text=await res.text();
+  const rows=parseCSV(text);
+  if(!rows.length||!rows[0].name)throw new Error("CSVデータが空、または形式が不正です: "+path);
+  return rows;
 }
 function fillSuggestions(id, rows){const list=$(id+"List");if(!list)return;list.replaceChildren();rows.forEach(row=>{const o=document.createElement("option");o.value=row.name;list.append(o);});}
 function findByName(rows,name){return rows.find(r=>r.name===name)||null;}
